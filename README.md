@@ -1,3 +1,10 @@
+> **Fork of [Yeraze/meshmonitor](https://github.com/Yeraze/meshmonitor)** (tracking `main`, last synced `c771b3ac4`, 2026-12-19).
+> This fork improves the web interface. It is not the official MeshMonitor; report problems with these changes here, not upstream.
+>
+> | Change | Why | Status |
+> | --- | --- | --- |
+> | Publish this fork's own image ([`fork-image.yml`](.github/workflows/fork-image.yml)) | Run the interface changes from a ready-made image. It turns off the in-app update check, which follows upstream's releases | Fork-only |
+
 # MeshMonitor
 
 [![CI](https://github.com/Yeraze/meshmonitor/actions/workflows/ci.yml/badge.svg)](https://github.com/Yeraze/meshmonitor/actions/workflows/ci.yml)

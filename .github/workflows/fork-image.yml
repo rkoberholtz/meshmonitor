@@ -1,0 +1,171 @@
+name: Fork image
+
+# Publishes this fork's own container image. Upstream's docker-publish.yml runs
+# on a GitHub release, which also starts the desktop, LXC and bridge builds, so
+# the fork publishes from its own tags instead and leaves that file untouched.
+#
+#   git tag fork-v4.18.4-ui.1 && git push origin fork-v4.18.4-ui.1
+#     -> ghcr.io/<owner>/<repo>:4.18.4-ui.1 and :latest
+#   Run workflow (any branch) -> ghcr.io/<owner>/<repo>:edge, for trying a build
+#
+# A version tag is never replaced: publish a new version instead.
+
+on:
+  push:
+    tags: ['fork-v*']
+  workflow_dispatch:
+
+concurrency:
+  group: fork-image
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  meta:
+    if: github.repository != 'Yeraze/meshmonitor'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      packages: read
+    outputs:
+      image: ${{ steps.meta.outputs.image }}
+      version: ${{ steps.meta.outputs.version }}
+      release: ${{ steps.meta.outputs.release }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Work out the image name and version
+        id: meta
+        run: |
+          IMAGE="$REGISTRY/$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            case "$GITHUB_REF_NAME" in
+              fork-v*) VERSION="${GITHUB_REF_NAME#fork-v}"; RELEASE=true ;;
+              *) echo "::error::Only fork-v* tags are published"; exit 1 ;;
+            esac
+            if ! grep -qF "## [$VERSION]" CHANGELOG.md; then
+              echo "::error::CHANGELOG.md has no entry for $VERSION"; exit 1
+            fi
+            if docker buildx imagetools inspect "$IMAGE:$VERSION" >/dev/null 2>&1; then
+              echo "::error::$IMAGE:$VERSION is already published; use a new version"; exit 1
+            fi
+          else
+            VERSION=edge
+            RELEASE=false
+          fi
+          {
+            echo "image=$IMAGE"
+            echo "version=$VERSION"
+            echo "release=$RELEASE"
+          } >> "$GITHUB_OUTPUT"
+
+  # Each platform builds on its own native runner; upstream's QEMU build of
+  # arm64 takes over half an hour.
+  build:
+    needs: meta
+    strategy:
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-latest }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          submodules: recursive
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build the image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7
+        with:
+          context: .
+          load: true
+          tags: meshmonitor:smoke
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ needs.meta.outputs.version }}
+            org.opencontainers.image.licenses=BSD-3-Clause
+            org.opencontainers.image.description=Community fork of Yeraze/meshmonitor with UI changes
+          cache-from: type=gha,scope=fork-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=fork-${{ matrix.arch }}
+
+      # The app's update check follows upstream's releases, so it would tell
+      # users of this image to replace it with upstream's. Off by default here;
+      # VERSION_CHECK_DISABLED=false turns it back on.
+      - name: Turn off the upstream update check
+        run: |
+          printf 'FROM meshmonitor:smoke\nENV VERSION_CHECK_DISABLED=true\n' \
+            | docker buildx build --builder default -t meshmonitor:smoke -
+
+      # Start it the way a user would, before anything is published.
+      - name: Start the image and check that it serves the app
+        run: |
+          docker run -d --name smoke -p 8080:3001 meshmonitor:smoke
+          for _ in $(seq 1 60); do
+            if curl -fsS --max-time 5 http://localhost:8080/ -o index.html; then break; fi
+            sleep 2
+          done
+          if ! grep -q '<div id="root"' index.html; then
+            docker logs --tail 80 smoke
+            echo "::error::The image did not serve the app"; exit 1
+          fi
+          docker rm -f smoke
+
+      - name: Push this platform
+        run: |
+          docker tag meshmonitor:smoke "${{ needs.meta.outputs.image }}:${{ needs.meta.outputs.version }}-${{ matrix.arch }}"
+          docker push "${{ needs.meta.outputs.image }}:${{ needs.meta.outputs.version }}-${{ matrix.arch }}"
+
+  publish:
+    needs: [meta, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish the multi-platform tags
+        env:
+          IMAGE: ${{ needs.meta.outputs.image }}
+          VERSION: ${{ needs.meta.outputs.version }}
+          RELEASE: ${{ needs.meta.outputs.release }}
+        run: |
+          TAGS=(-t "$IMAGE:$VERSION")
+          if [ "$RELEASE" = "true" ]; then TAGS+=(-t "$IMAGE:latest"); fi
+          docker buildx imagetools create "${TAGS[@]}" "$IMAGE:$VERSION-amd64" "$IMAGE:$VERSION-arm64"
