@@ -13,11 +13,13 @@ import { useTranslation } from 'react-i18next';
 import { UiIcon, type UiIconName } from '../../components/icons';
 import { mapNav } from '../../components/nav/sourceNavEntries';
 import { useAuth } from '../../contexts/AuthContext';
+import { useUnreadCounts } from '../../hooks/useUnreadCounts';
+import { appBasename } from '../../init';
 import type { ResourceType } from '../../types/permission';
 import { useActivity } from '../activity/useActivity';
 import { canOpenActivity, isMeshtasticFamily, useDeviceTab } from './deviceTabs';
 import { lastChannel } from './lastChannel';
-import { useOpenDeviceUnread } from './shellUnread';
+import { useShowMqttMessages } from './shellUnread';
 import type { WorkspaceSource } from './useWorkspaceSources';
 import styles from './TabBar.module.css';
 
@@ -53,8 +55,11 @@ export default function PageTabBar({ device }: { device: WorkspaceSource | null 
   const { authStatus, hasPermission } = useAuth();
   const tab = useDeviceTab(device);
   const channels = useChannelsPath(device, tab('channels'));
-  const { data: unread } = useOpenDeviceUnread(device?.id);
-  const hasActivity = authStatus?.authenticated === true && !!device && canOpenActivity(hasPermission, device);
+  const signedIn = authStatus?.authenticated === true;
+  // The shell polls this only for the open device; the tabs keep their device's count on More and the all-devices pages too.
+  const excludeMqtt = !useShowMqttMessages(device?.id);
+  const { data: unread } = useUnreadCounts({ baseUrl: appBasename, sourceId: device?.id, excludeMqtt, enabled: signedIn && channels !== null });
+  const hasActivity = signedIn && !!device && canOpenActivity(hasPermission, device);
   const { unseenCount } = useActivity(device?.id, { enabled: hasActivity });
 
   const base = device && `/source/${encodeURIComponent(device.id)}`;

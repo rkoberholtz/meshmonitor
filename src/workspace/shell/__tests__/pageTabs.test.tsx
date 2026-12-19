@@ -136,6 +136,19 @@ describe('More', () => {
     expect(within(screen.getByRole('region', { name: 'This MeshMonitor' })).getByRole('link', { name: 'Users' })).toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: 'Account' })).getByRole('link', { name: 'Global Settings' })).toHaveAttribute('href', '/server');
     expect(current(await tabs())).toEqual(['More']);
+    // No device is open here, yet its channel unread stays on the tab.
+    expect(await within(await tabs()).findByRole('link', { name: 'Channels, 2 unread' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['MeshCore', SOURCE_IDS.heltec, ['packets', 'notifications', 'security', 'info']],
+    ['Reticulum', SOURCE_IDS.rns, ['dashboard', 'destinations', 'info']],
+  ])('lists the pages only a %s device has', async (_type, id, pages) => {
+    localStorage.setItem('mm.workspace.lastDevice', id);
+    renderPhone('/you/more');
+    await screen.findByRole('region', { name: 'Monitor' });
+    const hrefs = screen.getAllByRole('link').map((a) => a.getAttribute('href'));
+    for (const page of pages) expect(hrefs).toContain(`/source/${id}/${page}`);
   });
 
   it('switches device', async () => {

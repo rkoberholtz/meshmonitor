@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import { UiIcon, type UiIconName } from '../../components/icons';
 import { deviceConfigurationNav, globalSettingsNav } from '../../components/nav/sourceNavEntries';
+import type { ResourceType } from '../../types/permission';
 import { useActivity } from '../activity/useActivity';
 import { SignInDialog } from '../auth/SignInCard';
 import { useOverviewTools } from '../overview/overviewTools';
@@ -92,11 +93,16 @@ function DeviceGroups({ device }: { device: WorkspaceSource }) {
   const { authStatus, hasPermission } = useAuth();
   const tab = useDeviceTab(device);
   const tools = useDeviceTools(device.id, device.type);
-  const hasActivity = authStatus?.authenticated === true && canOpenActivity(hasPermission, device);
+  const signedIn = authStatus?.authenticated === true;
+  const can = (resource: ResourceType) => hasPermission(resource, 'read', { sourceId: device.id });
+  const hasActivity = signedIn && canOpenActivity(hasPermission, device);
   const { unseenCount } = useActivity(device.id, { enabled: hasActivity });
   const base = `/source/${encodeURIComponent(device.id)}`;
   const meshtastic = isMeshtasticFamily(device.type);
-  const nodes = familyOf(device.type) === 'reticulum' ? t('reticulum.nav.destinations', 'Destinations') : t('nodes.title');
+  // Pages TOOL_TABS has no entry for, under the gates of these types' own lists.
+  const meshcore = device.type === 'meshcore';
+  const reticulum = familyOf(device.type) === 'reticulum';
+  const nodes = reticulum ? t('reticulum.nav.destinations', 'Destinations') : t('nodes.title');
   return (
     <>
       <Group
@@ -105,7 +111,9 @@ function DeviceGroups({ device }: { device: WorkspaceSource }) {
           { key: 'home', to: base, label: t('workspace.more.device_home'), icon: 'home' },
           { key: 'nodes', to: tab('nodes'), label: nodes, icon: 'radioSignal' },
           { key: 'activity', to: hasActivity ? `${base}/activity` : null, label: t('workspace.tabs.activity'), icon: 'notifications', badge: unseenCount },
+          ...(reticulum ? [{ key: 'dashboard', to: can('dashboard') ? `${base}/dashboard` : null, label: t('nav.dashboard'), icon: 'dashboard' as const }] : []),
           ...(meshtastic ? tools.filter((i) => i.key !== 'security') : [{ key: 'info', to: tab('tools'), label: t('nav.info'), icon: 'info' as const }]),
+          ...(meshcore ? [{ key: 'packets', to: can('packetmonitor') ? `${base}/packets` : null, label: t('nav.packet_monitor'), icon: 'list' as const }] : []),
         ]}
       />
       <Group
@@ -114,6 +122,12 @@ function DeviceGroups({ device }: { device: WorkspaceSource }) {
           { key: 'config', to: tab('config'), label: deviceConfigurationNav(t).label, icon: 'configuration' },
           { key: 'automation', to: tab('automation'), label: t('nav.automation'), icon: 'bot' },
           ...tools.filter((i) => i.key === 'security'),
+          ...(meshcore
+            ? [
+                { key: 'notifications', to: signedIn ? `${base}/notifications` : null, label: t('nav.notifications'), icon: 'notifications' as const },
+                { key: 'security', to: can('security') ? `${base}/security` : null, label: t('nav.security'), icon: 'security' as const },
+              ]
+            : []),
         ]}
       />
     </>
