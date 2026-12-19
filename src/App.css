@@ -3298,7 +3298,6 @@ body {
   color: var(--color-text-subtle);
   font-family: var(--font-mono);
   white-space: nowrap;
-  opacity: 0.6;
   pointer-events: none; /* Allow clicking through to the input */
   background: var(--color-bg);
   padding: 2px 4px;
