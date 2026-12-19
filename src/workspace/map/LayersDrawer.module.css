@@ -47,17 +47,44 @@
   padding: 0 16px 16px;
 }
 
-.group {
-  margin-top: 16px;
+.group + .group {
+  border-top: 1px solid var(--color-surface);
 }
 
 .groupTitle {
-  margin: 0 0 8px 4px;
-  font-size: 12px;
+  margin: 0;
+  font-size: 15px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-text-subtle);
+}
+
+.groupToggle {
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.groupToggle:hover {
+  background: var(--color-surface-hover);
+}
+
+.summary {
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-text-muted);
 }
 
 .card,
@@ -71,6 +98,12 @@
   border: 1px solid var(--color-surface);
   border-radius: 12px;
   background: var(--color-bg);
+  margin-bottom: 12px;
+}
+
+/* The lists' own display would beat the attribute. */
+.card[hidden] {
+  display: none;
 }
 
 .item,
@@ -171,6 +204,7 @@
 
 .switch:focus-visible,
 .row:focus-visible,
+.groupToggle:focus-visible,
 .more:focus-visible,
 .close:focus-visible {
   outline: 2px solid var(--color-accent);
@@ -222,6 +256,7 @@
 }
 
 /* The phone Layers sheet (g2-layers): the same groups, with 52 px rows. */
-.phone .row {
+.phone .row,
+.phone .groupToggle {
   min-height: 52px;
 }

@@ -8,6 +8,7 @@ import { vi, onTestFinished } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { renderWorkspace, type RenderWorkspaceOptions } from '../../test/renderWorkspace';
 import { DEFAULT_CONFIG, type MapAnalysisConfig } from '../../../hooks/useMapAnalysisConfig';
+import { openEveryLayerGroup } from '../../test/layerGroups';
 import WorkspaceApp from '../../WorkspaceApp';
 
 export const CONFIG_KEY = 'mapAnalysis.config.v1';
@@ -26,6 +27,7 @@ export function storedConfig(): MapAnalysisConfig {
 
 export function renderOverview(route: string, opts: OverviewOptions = {}) {
   localStorage.clear();
+  openEveryLayerGroup();
   const layers = Object.fromEntries(
     Object.entries(DEFAULT_CONFIG.layers).map(([k, v]) => [k, { ...v, ...(opts.layers?.[k as keyof Layers] ?? {}) }]),
   );

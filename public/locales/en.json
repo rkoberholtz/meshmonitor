@@ -9996,6 +9996,8 @@
   "workspace.map.more_one": "{{count}} more",
   "workspace.map.more_other": "{{count}} more",
   "workspace.map.fewer": "Fewer",
+  "workspace.map.group_on": "{{on}} of {{total}} on",
+  "workspace.map.group_off": "Off",
   "workspace.map.tiles": "Tiles",
   "workspace.map.view": "View",
   "workspace.map.view_2d": "2D",
