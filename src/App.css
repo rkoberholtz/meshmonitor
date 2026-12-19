@@ -3491,22 +3491,19 @@ body {
    Kept additive so desktop is unaffected.
    ========================================================================== */
 
-@media (max-width: 768px) {
-  /* iOS Safari auto-zooms text inputs whose font-size < 16px on focus.
-     The viewport meta blocks this today, but enforcing 16px is the
-     accessibility-safe fix in case user-scalable=no is ever removed. */
-  input[type='text'],
-  input[type='email'],
-  input[type='password'],
-  input[type='number'],
-  input[type='search'],
-  input[type='tel'],
-  input[type='url'],
+/* iOS Safari auto-zooms text inputs whose font-size < 16px on focus. Pinch-zoom
+   is allowed (WCAG 1.4.4), so this rule is what prevents that. The touch query
+   covers iPads, which are wider than 768px. `!important` because many fields
+   set a smaller size in their own class or inline style. */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']),
   textarea,
   select {
-    font-size: max(16px, 1rem);
+    font-size: max(16px, 1rem) !important;
   }
+}
 
+@media (max-width: 768px) {
   /* Compact settings header on phones — 4rem logo + 2rem padding eats
      the whole top of the viewport. */
   .settings-header-card {

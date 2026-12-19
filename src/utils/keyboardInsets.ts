@@ -43,9 +43,15 @@ export function installKeyboardInsetsObserver(): void {
   const root = document.documentElement;
 
   const update = (): void => {
-    // Offset for when the user has scrolled inside the visual viewport
-    // (pinch-zoom or keyboard partially pushed offscreen).
-    const inset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    // Pinch-zoom also shrinks `vv.height`. It shrinks the width by the same
+    // factor and the keyboard never does, so the width gives the zoom to undo;
+    // otherwise a zoomed page would pad itself as if a keyboard were open.
+    // (`vv.scale` is not enough: a page that overflows sideways starts below 1.)
+    // While zoomed, `offsetTop` is where the user has panned to; otherwise it
+    // is the keyboard partially pushed offscreen.
+    const zoom = window.innerWidth / vv.width;
+    const covered = zoom > 1.01 ? vv.height * zoom : vv.height + vv.offsetTop;
+    const inset = Math.max(0, window.innerHeight - covered);
     root.style.setProperty('--keyboard-inset', `${Math.round(inset)}px`);
   };
 

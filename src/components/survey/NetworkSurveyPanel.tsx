@@ -129,7 +129,7 @@ export default function NetworkSurveyPanel({
       {failed && (
         <p className={styles.surveyError} role="alert" data-testid="survey-error">
           {t('survey.failed')}{' '}
-          <button type="button" onClick={() => void load()}>{t('survey.retry')}</button>
+          <button type="button" className="retry-btn" onClick={() => void load()}>{t('survey.retry')}</button>
         </p>
       )}
 

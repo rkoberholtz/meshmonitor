@@ -42,6 +42,21 @@ function setup(onSend = vi.fn(), disabled = false) {
 }
 
 describe('MessageComposeInput', () => {
+  it('names the icon-only send button when the host passes no label', () => {
+    const { container } = render(
+      <MessageComposeInput
+        listId="test-mention-list"
+        textareaRef={{ current: null }}
+        mentionCandidates={[]}
+        homoglyphEnabled={false}
+        placeholder="Say something"
+        disabled={false}
+        onSend={vi.fn()}
+      />,
+    );
+    expect(container.querySelector('.send-btn')?.getAttribute('aria-label')).toBe('common.send');
+  });
+
   it('typing updates the box and the store without re-rendering the host', () => {
     const { box, store, counts } = setup();
     const before = counts.host;
