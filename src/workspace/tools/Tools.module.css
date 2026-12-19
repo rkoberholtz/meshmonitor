@@ -282,7 +282,7 @@
   font-size: 14px;
 }
 
-/* Needs a look: one finding per row, a severity stripe at its start. */
+/* The rows of a Security list sheet. */
 .findings {
   list-style: none;
   margin: 0;
@@ -299,17 +299,6 @@
 .finding:last-child {
   border-bottom: 0;
 }
-
-.stripe {
-  flex: none;
-  width: 6px;
-  border-radius: 3px;
-  background: var(--color-surface);
-}
-
-.stripe[data-level='high'] { background: var(--color-error); }
-.stripe[data-level='medium'] { background: var(--color-warning); }
-.stripe[data-level='low'] { background: var(--color-text-subtle); }
 
 .findingBody {
   flex: 1;
@@ -346,13 +335,6 @@
   color: var(--color-text-subtle);
 }
 
-.who {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-}
-
 .whoLink {
   border: 0;
   padding: 0;
@@ -378,13 +360,6 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-}
-
-.nodeDmRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
 }
 
 .details {

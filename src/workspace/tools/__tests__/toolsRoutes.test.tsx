@@ -43,7 +43,8 @@ const meshcoreSecurity = {
 describe('Task 8.5 routes', () => {
   it('a MeshCore device\'s Security is the Workspace page with today\'s MeshCore sections', async () => {
     renderMeshCore(`${HELTEC}/security`, { fixtures: meshcoreSecurity });
-    expect(await screen.findByText('Path hash collisions')).toBeInTheDocument();
+    expect(await screen.findAllByText(/^Path hash collisions/)).toHaveLength(2);
+    expect(screen.getByText(/Same path hash \(3f\) as Penteli Repeater/)).toBeInTheDocument();
     expect(screen.getByText('This device changed its public key')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Key problems/ })).toBeNull();
     expect(screen.getByRole('button', { name: /^Noisy senders/ })).toBeInTheDocument();
@@ -54,7 +55,7 @@ describe('Task 8.5 routes', () => {
 
   it("a MeshCore DM button opens today's DM view on the contact with the notice", async () => {
     renderMeshCore(`${HELTEC}/security`, { fixtures: meshcoreSecurity });
-    fireEvent.click(await screen.findByRole('button', { name: 'Send a DM' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Send a DM to Glyfada Beach' }));
     expect(await screen.findByTestId('dm-contact')).toHaveTextContent(MC.glyfada);
     expect(screen.getByTestId('dm-draft')).toHaveTextContent(securityNotificationText('excessivePackets', { packetsPerHour: 90 }));
     expect(nonGets()).toEqual([]);

@@ -17,6 +17,7 @@ const ROUTE = `${G2}/security`;
 describe('security digest preview', () => {
   it('Preview builds the digest on a press, shows it, and Close hides it', async () => {
     renderTools(ROUTE);
+    fireEvent.click(await screen.findByRole('button', { name: 'Security Digest' }, { timeout: 10_000 }));
     const preview = await screen.findByRole('button', { name: 'Preview' }, { timeout: 10_000 });
     expect(nonGets()).toEqual([]);
     fireEvent.click(preview);

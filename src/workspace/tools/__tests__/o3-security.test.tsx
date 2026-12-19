@@ -16,7 +16,8 @@ import { fetched, G2, nonGets, renderTools } from './renderTools';
 vi.mock('../../../contexts/WebSocketContext', async (orig) => (await import('../../meshcore/__tests__/mocks')).wsMock(orig));
 
 const ROUTE = `${G2}/security`;
-const loaded = () => screen.findByText('Shared public key');
+const loaded = async () => (await screen.findAllByText(/^Shared public key/))[0];
+const openDigest = () => fireEvent.click(screen.getByRole('button', { name: 'Security Digest' }));
 
 describe('o3-security', () => {
   it('o3-security shows the board', async () => {
@@ -41,8 +42,10 @@ describe('o3-security', () => {
   it('16-05-security-digest shows the board', async () => {
     const { container } = renderTools(ROUTE, { phone: true });
     await loaded();
+    openDigest();
     await waitFor(() => expect(screen.getByDisplayValue('discord://1187/Xk9f')).toBeInTheDocument());
-    expectBoard('16-05-security-digest', container);
+    // The sheet is drawn in <body>, beside the page.
+    expectBoard('16-05-security-digest', container.ownerDocument.body);
   });
 
   it('opening Security reads today\'s calls and sends nothing', async () => {
@@ -80,11 +83,56 @@ describe('o3-security', () => {
     expect(box).toHaveValue('hello');
   });
 
+  it('the digest form stays out of the page until it is opened', async () => {
+    renderTools(ROUTE);
+    await loaded();
+    expect(screen.queryByRole('textbox')).toBeNull();
+    openDigest();
+    expect(await screen.findByRole('dialog', { name: 'Security Digest' })).toBeInTheDocument();
+  });
+
   it('each DM button says what Send will send, one node each', async () => {
     renderTools(ROUTE, { phone: true });
     await loaded();
     expect(screen.getByText('Opens a DM with the notice; Send sends 1 DM to Glyfada Beach')).toBeInTheDocument();
     expect(screen.getByText('Opens a DM with the notice; Send sends 1 DM to Lycabettus Hiker')).toBeInTheDocument();
+  });
+
+  it('lists every node and problem in the counts, a wrong clock included, serious ones first', async () => {
+    renderTools(ROUTE);
+    await loaded();
+    const rows = screen.getAllByRole('button', { name: /^View node / }).map((b) => b.getAttribute('aria-label')!.replace('View node ', ''));
+    expect(rows).toEqual(['Glyfada Beach', 'Lycabettus Hiker', 'Peristeri Home', 'Marousi Mobile', 'Halandri Relay', 'Kifisia Weather']);
+    expect(screen.getByRole('heading', { name: /Needs a look/ })).toHaveTextContent('6 nodes');
+    const row = (name: string) => screen.getByRole('heading', { name }).closest('li')!;
+    expect(row('Glyfada Beach')).toHaveTextContent('Same key as Lycabettus Hiker');
+    expect(row('Marousi Mobile')).toHaveTextContent('the limit is 60');
+    expect(row('Halandri Relay')).toHaveTextContent('7 minutes behind');
+    expect(row('Kifisia Weather')).toHaveTextContent('15 minutes ahead');
+  });
+
+  it('can be narrowed to one kind of problem', async () => {
+    renderTools(ROUTE);
+    await loaded();
+    const show = screen.getByRole('combobox', { name: 'Show' });
+    expect(within(show).getAllByRole('option').map((o) => o.textContent)).toEqual(['All issues', 'Key problems', 'Noisy senders', 'Clock off']);
+    fireEvent.change(show, { target: { value: 'clock' } });
+    expect(screen.getAllByRole('button', { name: /^View node / })).toHaveLength(2);
+    expect(screen.getByRole('heading', { name: /Needs a look/ })).toHaveTextContent('2 nodes');
+  });
+
+  it('View node opens the node page', async () => {
+    renderTools(ROUTE);
+    await loaded();
+    fireEvent.click(screen.getByRole('button', { name: 'View node Marousi Mobile' }));
+    await waitFor(() => expect(screen.queryByRole('heading', { name: /Needs a look/ })).toBeNull());
+    expect(nonGets()).toEqual([]);
+  });
+
+  it("the phone's Export button has a name", async () => {
+    renderTools(ROUTE, { phone: true });
+    await loaded();
+    expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument();
   });
 
   it('without messages:write the DM button is off with today\'s reason', async () => {
@@ -147,6 +195,7 @@ describe('o3-security', () => {
   it('the digest saves with today\'s two writes; Send now posts once to the digest route', async () => {
     const { log } = renderTools(ROUTE);
     await loaded();
+    openDigest();
     await waitFor(() => expect(screen.getByDisplayValue('discord://1187/Xk9f')).toBeInTheDocument());
     expect(screen.getByText('Send now posts it to the Apprise URL; nothing goes on the mesh')).toBeInTheDocument();
     const save = screen.getByRole('button', { name: 'Save' });

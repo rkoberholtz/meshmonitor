@@ -36,7 +36,7 @@ const security = {
 describe('MeshCore DM draft', () => {
   it("today's MeshCore DM view opens on the contact with the notice in its composer and sends nothing", async () => {
     renderMeshCore(`${HELTEC}/security`, { fixtures: security });
-    fireEvent.click(await screen.findByRole('button', { name: 'Send a DM' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Send a DM to Glyfada Beach' }));
     const notice = securityNotificationText('excessivePackets', { packetsPerHour: 90 });
     await waitFor(() => expect(screen.getByDisplayValue(notice)).toBeInTheDocument(), { timeout: 8000 });
     // The only write is today's read-state mark on entering the DM view; nothing is sent.
