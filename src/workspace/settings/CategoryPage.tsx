@@ -21,16 +21,18 @@
  * Summaries and On/Off tags show only for what was read.
  */
 import { Suspense, lazy, useState, type CSSProperties } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { UiIcon } from '../../components/icons';
+import { UiIcon, type UiIconName } from '../../components/icons';
 import { rebootExpectation } from '../../utils/configRebootRules';
 import bar from '../patterns/PhoneBar.module.css';
+import RowMenu from '../patterns/RowMenu';
 import StateView from '../patterns/StateView';
 import { useIsPhone } from '../shell/useIsPhone';
 import { SettingsCategoryContext } from './kit/useFieldRegistry';
 import { moduleAvailable, moduleOn, type CategoryDef, type CategoryGroup, type CategoryTarget } from './categories';
 import { useSharedDeviceConfig } from './sharedDeviceConfig';
+import { useRadioSaveQueue } from './useRadioSaveQueue';
 import { usePins } from './usePins';
 import { deviceSummary } from './deviceSummaries';
 import PinsInUseCard from './PinsInUseCard';
@@ -156,6 +158,9 @@ export default function CategoryPage({ def, group, sub = '', categories, sourceI
             )}
           </div>
           {ownActions && <div ref={setSlot} className={styles.headActions} />}
+          {def?.scope === 'radio' && def.group !== 'maintenance' && !remote && !header && config && (
+            <RadioActions base={base} categories={categories} />
+          )}
           {pinnable && <PinButton id={def.id} name={label} />}
         </header>
       )}
@@ -170,6 +175,41 @@ export default function CategoryPage({ def, group, sub = '', categories, sourceI
       {isPhone && ownActions && <div ref={setSlot} className={styles.headActions} data-phone="" />}
       <div className={styles.body}>{body}</div>
     </main>
+  );
+}
+
+/**
+ * Desktop, this radio's pages: today's reload (held while edits are queued, which it would overwrite),
+ * and the ways to its import, export and backups, without a trip to Maintenance.
+ */
+function RadioActions({ base, categories }: { base: string; categories: CategoryDef[] }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const config = useSharedDeviceConfig();
+  const queued = (useRadioSaveQueue()?.queue.length ?? 0) > 0;
+  if (!config || config.state.loading) return null;
+  const { state, saves } = config;
+  const go = (id: string, path: string, label: string, icon: UiIconName) =>
+    categories.some((c) => c.id === id) ? [{ key: id, label, icon, onSelect: () => void navigate(`${base}/${path}`) }] : [];
+  const items = [
+    ...go('channels', 'channels/share', t('config.import_export_title'), 'link'),
+    ...go('maintenance/backup', 'maintenance/backup', t('backup_management.title'), 'database'),
+  ];
+  return (
+    <div className={styles.headActions}>
+      <button type="button" className={styles.action} title={t(queued ? 'workspace.settings.reload_held' : 'workspace.settings.reload_hint')} disabled={state.isReloading || queued} onClick={() => void saves.reload()}>
+        <UiIcon name="refresh" size={16} />
+        {t(state.isReloading ? 'config.reloading' : 'config.reload_config')}
+      </button>
+      {items.length > 0 && (
+        <RowMenu
+          label={t('workspace.settings.import_export')}
+          items={items}
+          triggerClassName={styles.action}
+          trigger={<>{t('workspace.settings.import_export')}<UiIcon name="chevronDown" size={16} /></>}
+        />
+      )}
+    </div>
   );
 }
 

@@ -45,13 +45,13 @@ import StateView from '../patterns/StateView';
 import RebootWait from '../patterns/RebootWait';
 import { Redirect } from '../rehost/pages';
 import { useIsPhone } from '../shell/useIsPhone';
-import { readOnlyFor, resolveSettingsPath, type CategoryTarget } from './categories';
+import { CATEGORIES, moduleAvailable, moduleOn, readOnlyFor, resolveSettingsPath, type CategoryTarget } from './categories';
 import CategoryPage from './CategoryPage';
 import SettingsList from './SettingsList';
 import { DeviceConfigContext } from './sharedDeviceConfig';
 import { useVisibleCategories } from './useVisibleCategories';
 import { RadioSaveQueueContext, useRadioSaveQueueState } from './useRadioSaveQueue';
-import { setDirtyCategories } from './dirtyCategoriesStore';
+import { setCategoryEdits, setModuleStates } from './settingsListStore';
 import RadioSaveBar from './RadioSaveBar';
 import LeaveGuard from './LeaveGuard';
 import { useSecuritySaveGuard } from './securitySaveGuard';
@@ -199,12 +199,30 @@ function RadioConfig({ sourceId, deviceName, base, compact, remote, nodes, remot
     runBatch,
     guards: { security: security.guard },
   });
-  // The settings list's change dots: this radio's queued categories, none while a remote node is configured.
-  const dirtyIds = remote ? '' : [...new Set(queue.queue.map((e) => e.categoryId))].join('\n');
+  // The settings list's edit counts and module states: this radio's, none while a remote node is configured.
+  // The store drops a publish that changes nothing, so these may run on every render.
   useEffect(() => {
-    setDirtyCategories(sourceId, dirtyIds ? dirtyIds.split('\n') : []);
-    return () => setDirtyCategories(sourceId, []);
-  }, [sourceId, dirtyIds]);
+    const counts = new Map<string, number>();
+    if (!remote) for (const e of queue.queue) counts.set(e.categoryId, (counts.get(e.categoryId) ?? 0) + e.changes.length);
+    setCategoryEdits(sourceId, counts);
+  });
+  useEffect(() => {
+    const states = new Map<string, boolean>();
+    if (!remote && !state.loading && state.configFromRadio) {
+      for (const c of CATEGORIES) {
+        const on = c.group === 'modules' && moduleAvailable(c.id, state.supportedModules) ? moduleOn(c.id, state) : null;
+        if (on !== null) states.set(c.id, on);
+      }
+    }
+    setModuleStates(sourceId, states);
+  });
+  useEffect(
+    () => () => {
+      setCategoryEdits(sourceId, new Map());
+      setModuleStates(sourceId, new Map());
+    },
+    [sourceId],
+  );
   // Today's MeshBeacon section never saved an over-long message (the device drops the whole config
   // silently): while MeshBeacon is queued on firmware that has it, that holds Save on every page as
   // an invalid field does, with the same words, so nothing is skipped without a reason on screen.
