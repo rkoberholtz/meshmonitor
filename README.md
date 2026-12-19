@@ -3,6 +3,7 @@
 >
 > | Change | Why | Status |
 > | --- | --- | --- |
+> | Pinch-zoom, a named Send button, and theme colours for links, the configuration status box and Retry buttons | Accessibility and legibility | To send upstream |
 > | Publish this fork's own image ([`fork-image.yml`](.github/workflows/fork-image.yml)) | Run the interface changes from a ready-made image. It turns off the in-app update check, which follows upstream's releases | Fork-only |
 
 # MeshMonitor

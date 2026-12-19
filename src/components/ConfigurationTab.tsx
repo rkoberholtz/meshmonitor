@@ -434,9 +434,9 @@ const ConfigurationTab: React.FC<ConfigurationTabProps> = ({ baseUrl = '', nodes
             padding: '1rem',
             marginBottom: '1rem',
             borderRadius: '4px',
-            backgroundColor: statusIsError ? '#ffebee' : '#e8f5e9',
-            color: statusIsError ? '#c62828' : '#2e7d32',
-            border: `1px solid ${statusIsError ? '#ef5350' : '#66bb6a'}`
+            backgroundColor: 'var(--color-bg)',
+            color: 'var(--color-text)',
+            border: `1px solid var(${statusIsError ? '--color-error' : '--color-success'})`
           }}
         >
           {statusMessage}

@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+Changes in this fork, on top of upstream 4.18.4-rc1.
+
+### Added
+- This fork's own container image, `ghcr.io/rkoberholtz/meshmonitor`, for amd64 and arm64. The in-app update check is off by default in it, because that check follows upstream's releases.
+
+### Fixed
+- Pages can be zoomed on phones and tablets.
+- The Send button has a name for screen readers.
+- MQTT help links, the map API key link, the configuration status box and two Retry buttons follow the theme.
+
 ## [4.18.3] - 2026-12-18
 
 Adds the opt-in Workspace layout, lookup-only MQTT bridges, longer telemetry retention, and MeshCore passive path learning. Removes MeshCore Auto-Pathfinding and switches Auto Traceroute off on upgrade. See the [v4.18.3 release notes](https://github.com/Yeraze/meshmonitor/releases/tag/v4.18.3) and the [release post](https://meshmonitor.org/blog/2026-12-18-v4.18.3-release) for the full list.

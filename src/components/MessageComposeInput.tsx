@@ -347,7 +347,7 @@ const MessageComposeInput: React.FC<MessageComposeInputProps> = ({
         aria-busy={sending || undefined}
         className="send-btn"
         title={title}
-        aria-label={sendAriaLabel}
+        aria-label={sendAriaLabel ?? t('common.send')}
         aria-describedby={overLimitHint ? overLimitHintId : undefined}
       >
         <UiIcon name="send" size={16} />

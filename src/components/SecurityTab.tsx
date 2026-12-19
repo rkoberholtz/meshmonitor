@@ -157,7 +157,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onOpenNode, onOpenDmWi
     return (
       <div className="security-tab">
         <div className="error">{t('security.error_loading', { error })}</div>
-        <button onClick={fetchSecurityData}>{t('security.retry')}</button>
+        <button type="button" className="retry-btn" onClick={fetchSecurityData}>{t('security.retry')}</button>
       </div>
     );
   }
