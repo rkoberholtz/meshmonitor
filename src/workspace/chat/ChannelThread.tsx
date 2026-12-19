@@ -55,16 +55,20 @@ import { getMessageSortTime } from '../../utils/messageSort';
 import { resolveUnreadAnchorId, shouldSuppressDivider } from '../../utils/unreadAnchor';
 import { useUserPreferences } from '../prefs/useUserPreferences';
 import { useShellDevices } from '../shell/shellDevices';
+import { rememberChannel } from '../shell/lastChannel';
 import { useIsPhone } from '../shell/useIsPhone';
+import { useNavStyle } from '../shell/useNavStyle';
 import BeaconsPage from './BeaconsPage';
 import ChatProviders from './ChatProviders';
 import ChannelHeaderMenu from './ChannelHeaderMenu';
 import ChannelInfoSheet from './ChannelInfoSheet';
+import ChannelList from './ChannelList';
 import Composer from './Composer';
 import MessageRowD, { type RowTranslationActions } from './MessageRowD';
 import type { MessageActionContext } from './messageActions';
 import { useMessageActions } from './useMessageActions';
 import ReadOnlyNote from './ReadOnlyNote';
+import Sheet from '../patterns/Sheet';
 import StateView from '../patterns/StateView';
 import OfflineBanner from '../devices/OfflineBanner';
 import { composerGate } from './composerGate';
@@ -103,6 +107,10 @@ function ChannelThread({ channel, view: page, deviceName }: ChannelThreadProps) 
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const isPhone = useIsPhone();
+  // The phone's page tabs open a channel directly, so its title switches channel.
+  const pageTabs = useNavStyle() === 'menu';
+  const [pickerOpen, setPickerOpen] = useState(false);
+  useEffect(() => setPickerOpen(false), [channel]);
   const { authStatus, hasPermission, loading: authLoading } = useAuth();
   const { sourceId, sourceType } = useSource();
   const { sources } = useShellDevices();
@@ -141,6 +149,10 @@ function ChannelThread({ channel, view: page, deviceName }: ChannelThreadProps) 
     channelDatabaseEntries: dbEntries,
     hasPermission: (resource, action) => hasPermission(resource, action, scope),
   });
+  // Where the phone's Channels tab comes back to; a channel that can no longer be read is forgotten.
+  useEffect(() => {
+    if (sourceId && !authLoading && !dbPending) rememberChannel(sourceId, canRead ? channel : null);
+  }, [sourceId, authLoading, dbPending, canRead, channel]);
   const canWrite = hasPermission(`channel_${channel}` as ResourceType, 'write', scope);
   // The native send takes messages:write on the source; channel_N is grantable only for device channels 0-7.
   const nativeDbChannel = isMqtt && mqttNativeEnabled && dbChannel;
@@ -310,7 +322,7 @@ function ChannelThread({ channel, view: page, deviceName }: ChannelThreadProps) 
 
   const header = (
     <header className={styles.header}>
-      {isPhone && (
+      {isPhone && !(pageTabs && page === 'thread') && (
         <Link className={styles.icon} to={page === 'beacons' ? `${base}/channel/${channel}` : base}>
           <UiIcon name="back" size={22} />
           <span className={styles.srOnly}>{t('common.back')}</span>
@@ -318,7 +330,16 @@ function ChannelThread({ channel, view: page, deviceName }: ChannelThreadProps) 
       )}
       <div className={styles.titles}>
         <h1 className={styles.title}>
-          {isPhone && page === 'beacons' ? t('beacons.button') : `# ${name}`}
+          {isPhone && page === 'beacons' ? (
+            t('beacons.button')
+          ) : isPhone && pageTabs ? (
+            <button type="button" className={styles.picker} aria-haspopup="dialog" aria-label={t('workspace.chat.switch_channel', { name })} onClick={() => setPickerOpen(true)}>
+              <span>{`# ${name}`}</span>
+              <UiIcon name="chevronDown" size={18} />
+            </button>
+          ) : (
+            `# ${name}`
+          )}
         </h1>
         {!(isPhone && page === 'beacons') && (
           <p className={styles.subtitle}>
@@ -495,6 +516,9 @@ function ChannelThread({ channel, view: page, deviceName }: ChannelThreadProps) 
         }}
         actions={isPhone ? menuActions : undefined}
       />
+      <Sheet open={pickerOpen} onClose={() => setPickerOpen(false)} title={t('channels.title')}>
+        <ChannelList sourceId={sourceId ?? ''} sourceType={sourceType ?? ''} onNavigate={() => setPickerOpen(false)} large />
+      </Sheet>
       {messageActions.sheets}
     </section>
   );

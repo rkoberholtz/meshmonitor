@@ -160,9 +160,9 @@ export default function LayoutPage() {
 
       <h2 className={styles.groupTitle}>{t('workspace.layout.in_workspace')}</h2>
       <div className={styles.group}>
-        {!isPhone && select(t('workspace.layout.navigation'), asNavStyle(prefs[NAV_STYLE_KEY]), NAV_STYLE_KEY, [
-          ['icons', t('workspace.layout.navigation_icons')],
-          ['menu', t('workspace.layout.navigation_menu')],
+        {select(t('workspace.layout.navigation'), asNavStyle(prefs[NAV_STYLE_KEY]), NAV_STYLE_KEY, [
+          ['icons', t(isPhone ? 'workspace.layout.navigation_home' : 'workspace.layout.navigation_icons')],
+          ['menu', t(isPhone ? 'workspace.layout.navigation_pages' : 'workspace.layout.navigation_menu')],
         ])}
         {select(t('workspace.layout.messages_as'), messageStyle, 'workspace.messageStyle', [
           ['rows', t('workspace.layout.messages_rows')],

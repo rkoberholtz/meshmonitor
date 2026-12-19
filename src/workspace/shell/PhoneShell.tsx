@@ -26,7 +26,9 @@ import { isMeshtasticFamily, overviewStatus, statusLabel } from './deviceTabs';
 import ConnectionCard from '../devices/ConnectionCard';
 import DeviceSwitcherSheet from './DeviceSwitcherSheet';
 import { ShellDevicesContext, useShellDevices } from './shellDevices';
+import PageTabBar from './PageTabBar';
 import TabBar, { type PhoneTab } from './TabBar';
+import { useNavStyle } from './useNavStyle';
 import type { WorkspaceSource } from './useWorkspaceSources';
 import styles from './PhoneShell.module.css';
 import { isMeshCoreMqttFedSourceType } from '../../utils/meshcoreSourceTypes';
@@ -62,6 +64,8 @@ export default function PhoneShell({ sources, openId, home, mode, phone, childre
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [cardOpen, setCardOpen] = useState(false);
   const shell = useShellDevices();
+  const pageTabs = useNavStyle() === 'menu';
+  const tabDevice = home ?? sources.find((s) => s.status !== 'disabled') ?? null;
   // Following a row (or any link) closes the switcher and the Connection card.
   useEffect(() => {
     setSwitcherOpen(false);
@@ -202,7 +206,7 @@ export default function PhoneShell({ sources, openId, home, mode, phone, childre
         )}
         {phone && source && <ConnectionCard source={source} open={cardOpen} onClose={() => setCardOpen(false)} />}
         {children}
-        {phone && <TabBar home={home} device={home ?? sources.find((s) => s.status !== 'disabled') ?? null} active={activeTab(pathname, mode, source?.type)} />}
+        {phone && (pageTabs ? <PageTabBar device={tabDevice} /> : <TabBar home={home} device={tabDevice} active={activeTab(pathname, mode, source?.type)} />)}
         {phone && (
         <DeviceSwitcherSheet
           open={switcherOpen}
