@@ -52,7 +52,7 @@
 }
 .body[data-phone] .button, .foot[data-phone] .button, .actions[data-phone] .button { min-height: 44px; }
 .button:disabled { opacity: 0.5; cursor: not-allowed; }
-.danger { background: var(--color-error); border-color: var(--color-error); color: var(--color-bg-sunken); }
+.danger { background: var(--color-error); border-color: var(--color-error); color: var(--on-error); }
 
 .confirmBody { display: flex; flex-direction: column; gap: 8px; }
 .confirmText { margin: 0; color: var(--color-text); font-weight: 700; }

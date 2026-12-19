@@ -162,7 +162,7 @@
 .primary {
   border-color: var(--color-accent);
   background: var(--color-accent);
-  color: var(--color-bg-sunken);
+  color: var(--color-accent-text);
 }
 
 .dangerButton {
@@ -212,7 +212,7 @@
   padding: 1px 8px;
   border-radius: 6px;
   background: var(--color-warning);
-  color: var(--color-bg-sunken);
+  color: var(--on-warning);
   font-size: 12px;
   font-weight: 600;
 }
@@ -332,12 +332,12 @@
 
 .chip[data-tone='accent'] {
   background: var(--color-accent);
-  color: var(--color-bg-sunken);
+  color: var(--color-accent-text);
 }
 
 .chip[data-tone='on'] {
   background: var(--color-success);
-  color: var(--color-bg-sunken);
+  color: var(--on-success);
 }
 
 .collision {
@@ -574,12 +574,12 @@
 
 .step[data-state='now'] .stepDot {
   background: var(--color-accent);
-  color: var(--color-bg-sunken);
+  color: var(--color-accent-text);
 }
 
 .step[data-state='done'] .stepDot {
   background: var(--color-success);
-  color: var(--color-bg-sunken);
+  color: var(--on-success);
 }
 
 /* Phone (D8): 44 px targets. CategoryPage's <main> carries data-phone from useIsPhone(). */

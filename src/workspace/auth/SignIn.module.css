@@ -39,7 +39,7 @@
   height: 64px;
   border-radius: 16px;
   background: var(--device-3);
-  color: var(--color-bg-sunken);
+  color: var(--on-device-3);
 }
 
 .logoImage {
@@ -235,7 +235,7 @@
 .btn[data-variant='primary'] {
   border-color: var(--color-accent);
   background: var(--color-accent);
-  color: var(--color-bg-sunken);
+  color: var(--color-accent-text);
 }
 
 .btn:disabled {

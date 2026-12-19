@@ -43,5 +43,5 @@
 }
 .body[data-phone] .button, .foot[data-phone] .button { min-height: 44px; }
 .button:disabled { opacity: 0.5; cursor: not-allowed; }
-.primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-bg-sunken); }
+.primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-text); }
 .danger { color: var(--color-error); border-color: var(--color-error); }

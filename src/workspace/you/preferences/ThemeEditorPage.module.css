@@ -207,17 +207,17 @@
 
 .count[data-tone='good'] {
   background: var(--color-success);
-  color: var(--color-bg-sunken);
+  color: var(--on-success);
 }
 
 .count[data-tone='warn'] {
   background: var(--color-warning);
-  color: var(--color-bg-sunken);
+  color: var(--on-warning);
 }
 
 .count[data-tone='bad'] {
   background: var(--color-error);
-  color: var(--color-bg-sunken);
+  color: var(--on-error);
 }
 
 .issues {

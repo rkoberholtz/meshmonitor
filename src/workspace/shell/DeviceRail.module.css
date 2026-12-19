@@ -31,8 +31,8 @@
   font-family: inherit;
   font-size: 13px;
   font-weight: 700;
-  /* Device colours are the chart hues, which every theme sets against --color-bg. */
-  color: var(--color-bg);
+  /* On a device colour, deviceFill() sets the text colour that goes with it. */
+  color: var(--color-text);
   text-decoration: none;
   cursor: pointer;
 }
@@ -47,10 +47,10 @@
   outline-offset: 3px;
 }
 
-/* Offline devices stay, greyed (note ds6). */
+/* Offline devices stay, greyed (note ds6): no colour, and text that still reads. */
 .square[data-status='offline'] {
-  filter: grayscale(1);
-  opacity: 0.6;
+  border: 1px dashed var(--color-text-subtle);
+  background: var(--color-surface);
 }
 
 .plain {
@@ -86,7 +86,7 @@
   border-radius: 9px;
   border: 2px solid var(--color-bg-sunken);
   background: var(--color-error);
-  color: var(--color-bg-sunken);
+  color: var(--on-error);
   font-size: 10px;
   font-weight: 700;
   display: flex;

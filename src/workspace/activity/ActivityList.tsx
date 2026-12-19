@@ -31,6 +31,7 @@ import { channelsQuery } from '../meshcore/meshcoreQueries';
 import type { Activity } from './useActivity';
 import rowStyles from '../chat/MessageRowD.module.css';
 import styles from './ActivityFeed.module.css';
+import { deviceFill } from '../patterns/deviceFill';
 
 /** "Push for replies, reactions and mentions: Settings › Notifications" (e6's footer). */
 export function PushLine({ sourceId, onNavigate }: { sourceId: string; onNavigate?: () => void }) {
@@ -157,7 +158,7 @@ export function ActivityList({ sourceId, deviceName, protocol, activity, phone, 
                         <>
                           <span className={styles.dot} aria-hidden="true" />
                           <span className={styles.avatar}>
-                            <span className={rowStyles.avatar} style={{ background: avatarToken(item.fromId) }} aria-hidden="true">
+                            <span className={rowStyles.avatar} style={deviceFill(avatarToken(item.fromId))} aria-hidden="true">
                               {abbrevOf(name)}
                             </span>
                             <span className={styles.kind} data-kind={item.kind} aria-hidden="true">

@@ -83,23 +83,27 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-bg);
+  color: var(--color-text);
 }
 
 .icon[data-tone='account'] {
   background: var(--device-1);
+  color: var(--on-device-1);
 }
 
 .icon[data-tone='prefs'] {
   background: var(--device-4);
+  color: var(--on-device-4);
 }
 
 .icon[data-tone='notify'] {
   background: var(--device-2);
+  color: var(--on-device-2);
 }
 
 .icon[data-tone='server'] {
   background: var(--device-6);
+  color: var(--on-device-6);
 }
 
 .icon[data-tone='plain'] {

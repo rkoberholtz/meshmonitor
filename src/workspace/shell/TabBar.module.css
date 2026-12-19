@@ -65,7 +65,7 @@
   border-radius: 9px;
   border: 2px solid var(--color-bg-raised);
   background: var(--color-error);
-  color: var(--color-bg-sunken);
+  color: var(--on-error);
   font-size: 10px;
   font-weight: 700;
   display: flex;

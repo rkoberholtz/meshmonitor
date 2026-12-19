@@ -49,7 +49,7 @@
   padding: 1px 8px;
   border-radius: 6px;
   background: var(--color-success);
-  color: var(--color-bg-sunken);
+  color: var(--on-success);
   font-size: 13px;
   font-weight: 600;
 }
@@ -195,7 +195,7 @@
   padding: 1px 8px;
   border-radius: 6px;
   background: var(--color-warning);
-  color: var(--color-bg-sunken);
+  color: var(--on-warning);
   font-size: 12px;
   font-weight: 600;
 }
@@ -247,13 +247,13 @@
 .step[data-state='done'] .stepDot {
   border-color: var(--color-success);
   background: var(--color-success);
-  color: var(--color-bg-sunken);
+  color: var(--on-success);
 }
 
 .step[data-state='failed'] .stepDot {
   border-color: var(--color-error);
   background: var(--color-error);
-  color: var(--color-bg-sunken);
+  color: var(--on-error);
 }
 
 .progress {

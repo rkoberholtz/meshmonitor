@@ -174,7 +174,7 @@
   align-items: center;
   justify-content: center;
   background: var(--color-danger);
-  color: var(--color-bg);
+  color: var(--on-danger);
   font-size: 12px;
   font-weight: 700;
 }

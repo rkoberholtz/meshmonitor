@@ -126,7 +126,7 @@
 .on,
 .on:hover {
   background: var(--color-accent);
-  color: var(--color-bg-sunken);
+  color: var(--color-accent-text);
   font-weight: 600;
 }
 

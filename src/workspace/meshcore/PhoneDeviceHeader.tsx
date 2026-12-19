@@ -11,6 +11,7 @@ import ConnectionCard from '../devices/ConnectionCard';
 import { statusLabel } from '../shell/deviceTabs';
 import { useShellDevices } from '../shell/shellDevices';
 import styles from './MeshCoreHome.module.css';
+import { deviceFill } from '../patterns/deviceFill';
 
 export default function PhoneDeviceHeader({ sourceId, detail, children }: { sourceId: string; detail?: string | null; children?: ReactNode }) {
   const { t } = useTranslation();
@@ -24,7 +25,7 @@ export default function PhoneDeviceHeader({ sourceId, detail, children }: { sour
       <header className={styles.header}>
         <div className={styles.ident}>
           <button type="button" className={styles.name} onClick={openSwitcher} aria-haspopup="dialog" aria-label={t('workspace.switcher.open', { name: source.name })}>
-            <span className={styles.square} style={{ background: source.colorToken }} aria-hidden="true">{source.abbrev}</span>
+            <span className={styles.square} style={deviceFill(source.colorToken)} aria-hidden="true">{source.abbrev}</span>
             <span className={styles.nameText}>{source.name}</span>
             <UiIcon name="chevronDown" size={18} />
           </button>

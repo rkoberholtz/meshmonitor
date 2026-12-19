@@ -49,13 +49,13 @@
   align-items: center;
   justify-content: center;
   background: var(--color-surface);
-  color: var(--color-bg);
+  color: var(--color-text);
 }
 
-.toolIcon[data-tone='blue'] { background: var(--color-info); }
-.toolIcon[data-tone='green'] { background: var(--color-success); }
-.toolIcon[data-tone='peach'] { background: var(--color-warning); }
-.toolIcon[data-tone='purple'] { background: var(--color-accent-alt); }
+.toolIcon[data-tone='blue'] { background: var(--color-info); color: var(--on-info); }
+.toolIcon[data-tone='green'] { background: var(--color-success); color: var(--on-success); }
+.toolIcon[data-tone='peach'] { background: var(--color-warning); color: var(--on-warning); }
+.toolIcon[data-tone='purple'] { background: var(--color-accent-alt); color: var(--on-accent-alt); }
 .toolIcon[data-tone='muted'] { color: var(--color-text); }
 
 .toolText {

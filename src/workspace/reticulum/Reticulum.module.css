@@ -139,7 +139,7 @@
 .primary {
   border: 0;
   background: var(--color-accent);
-  color: var(--color-bg-sunken);
+  color: var(--color-accent-text);
   font-weight: 600;
 }
 
@@ -282,7 +282,7 @@
 .convoOn,
 .convoOn:hover {
   background: var(--color-accent);
-  color: var(--color-bg-sunken);
+  color: var(--color-accent-text);
 }
 
 .convoLarge {
@@ -333,7 +333,7 @@
   justify-content: center;
   border-radius: 10px;
   background: var(--device-6);
-  color: var(--color-bg-sunken);
+  color: var(--on-device-6);
   font-weight: 700;
   font-size: 13px;
 }
@@ -352,41 +352,49 @@
 .avatar[data-tone='1'],
 .avatarLarge[data-tone='1'] {
   background: var(--device-1);
+  color: var(--on-device-1);
 }
 
 .avatar[data-tone='2'],
 .avatarLarge[data-tone='2'] {
   background: var(--device-2);
+  color: var(--on-device-2);
 }
 
 .avatar[data-tone='3'],
 .avatarLarge[data-tone='3'] {
   background: var(--device-3);
+  color: var(--on-device-3);
 }
 
 .avatar[data-tone='4'],
 .avatarLarge[data-tone='4'] {
   background: var(--device-4);
+  color: var(--on-device-4);
 }
 
 .avatar[data-tone='5'],
 .avatarLarge[data-tone='5'] {
   background: var(--device-5);
+  color: var(--on-device-5);
 }
 
 .avatar[data-tone='6'],
 .avatarLarge[data-tone='6'] {
   background: var(--device-6);
+  color: var(--on-device-6);
 }
 
 .avatar[data-tone='7'],
 .avatarLarge[data-tone='7'] {
   background: var(--device-7);
+  color: var(--on-device-7);
 }
 
 .avatar[data-tone='8'],
 .avatarLarge[data-tone='8'] {
   background: var(--device-8);
+  color: var(--on-device-8);
 }
 
 .avatar[data-anon],
@@ -854,7 +862,7 @@
 
 .pill[data-on] {
   background: var(--color-success);
-  color: var(--color-bg-sunken);
+  color: var(--on-success);
 }
 
 .stats {
@@ -1042,7 +1050,7 @@
 .segment[aria-current='page'],
 .segmentButton[aria-selected='true'] {
   background: var(--color-accent);
-  color: var(--color-bg-sunken);
+  color: var(--color-accent-text);
 }
 
 /* The map (9-05, 9-14). */

@@ -358,7 +358,7 @@
 
 .badge[data-state='violation'] {
   background: var(--color-danger);
-  color: var(--color-bg);
+  color: var(--on-danger);
 }
 
 /* Packet Detail: a side panel on desktop, a sheet on the phone. */

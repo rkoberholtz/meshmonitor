@@ -116,15 +116,15 @@
 
 /* The board's per-type colours as role tokens, by Meshtastic PortNum family (packetRows.ts); encrypted and other types stay muted. */
 .type[data-family] {
-  color: var(--color-bg);
+  color: var(--color-text);
 }
 
-.type[data-family='text'] { background: var(--color-info); }
-.type[data-family='telemetry'] { background: var(--color-warning); }
-.type[data-family='traceroute'] { background: var(--color-accent-alt); }
-.type[data-family='nodeinfo'] { background: var(--color-accent); }
-.type[data-family='position'] { background: var(--color-success); }
-.type[data-family='routing'] { background: var(--color-caution); }
+.type[data-family='text'] { background: var(--color-info); color: var(--on-info); }
+.type[data-family='telemetry'] { background: var(--color-warning); color: var(--on-warning); }
+.type[data-family='traceroute'] { background: var(--color-accent-alt); color: var(--on-accent-alt); }
+.type[data-family='nodeinfo'] { background: var(--color-accent); color: var(--color-accent-text); }
+.type[data-family='position'] { background: var(--color-success); color: var(--on-success); }
+.type[data-family='routing'] { background: var(--color-caution); color: var(--on-caution); }
 
 .spoof {
   display: inline-flex;

@@ -21,6 +21,8 @@ const TEXT_ON: Record<string, string> = {
   '--color-danger': '--on-danger',
   '--color-warning': '--on-warning',
   '--color-caution': '--on-caution',
+  '--color-info': '--on-info',
+  ...Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`--device-${i + 1}`, `--on-device-${i + 1}`])),
 };
 
 type Vars = Record<string, string>;
@@ -63,7 +65,7 @@ const cssFiles = readdirSync(resolve('src'), { recursive: true, encoding: 'utf8'
 /** Every rule that fills with one role, with the text colour it sets, if any. */
 const filled = cssFiles.flatMap((file) =>
   [...read(file).matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(([, selector, body]) => {
-    const fill = /(?:^|[;\s])background(?:-color)?\s*:\s*var\((--color-[\w-]+)\)/.exec(body)?.[1];
+    const fill = /(?:^|[;\s])background(?:-color)?\s*:\s*var\((--(?:color|device)-[\w-]+)\)/.exec(body)?.[1];
     if (!fill || !(fill in TEXT_ON)) return [];
     const color = /(?:^|[;\s])color\s*:\s*([^;]+?)\s*(?:!important)?\s*(?:;|$)/.exec(body)?.[1];
     return [{ at: `${file} ${selector.trim().replace(/\s+/g, ' ')}`, fill, color }];
@@ -87,7 +89,8 @@ describe('text on filled controls', () => {
 
   it('lets a custom theme keep deciding through its accent text colour', () => {
     for (const token of Object.values(TEXT_ON)) {
-      if (token === '--color-accent-text') continue;
+      // Device squares have their own hues, which a custom theme's accent says nothing about.
+      if (token === '--color-accent-text' || token.startsWith('--on-device-')) continue;
       expect(all.base[token], token).toBe('var(--color-accent-text)');
     }
   });
@@ -107,5 +110,25 @@ describe('text on filled controls', () => {
       ({ at, fill, color }) => ['--color-accent-hover', '--color-danger'].includes(fill) && at.includes(':hover') && !color,
     );
     expect(missing.map((m) => m.at)).toEqual([]);
+  });
+
+  // Page background colours were the Workspace's text on fills: they pass on a dark theme's pastels and fail on most light fills.
+  it('the Workspace never writes in a page background colour', () => {
+    const wrong = cssFiles
+      .filter((f) => f.startsWith('src/workspace/'))
+      .flatMap((f) => [...read(f).matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+        .filter(([, , body]) => /(?:^|[;\s])color\s*:\s*var\(--color-bg(?:-\w+)?\)/.test(body))
+        .map(([, selector]) => `${f} ${selector.trim()}`));
+    expect(wrong).toEqual([]);
+  });
+
+  it('a device square takes its text colour from deviceFill, not a bare background', () => {
+    const wrong = readdirSync(resolve('src/workspace'), { recursive: true, encoding: 'utf8' })
+      .filter((f) => f.endsWith('.tsx') && !f.includes('__tests__'))
+      .flatMap((f) => readFileSync(resolve('src/workspace', f), 'utf8').split('\n')
+        // A swatch is a bare colour sample: it holds no text.
+        .filter((line) => /background:[^}]*(?:colorToken|avatarToken|--device-)/.test(line) && !line.includes('swatch'))
+        .map((line) => `${f}: ${line.trim()}`));
+    expect(wrong).toEqual([]);
   });
 });

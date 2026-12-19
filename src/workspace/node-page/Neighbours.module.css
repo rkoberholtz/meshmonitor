@@ -79,7 +79,7 @@
   align-items: center;
   justify-content: center;
   background: var(--color-surface);
-  color: var(--color-bg);
+  color: var(--color-text);
   font-size: 12px;
   font-weight: 700;
 }

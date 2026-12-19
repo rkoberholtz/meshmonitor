@@ -36,6 +36,7 @@ import type { WorkspaceSource } from '../shell/useWorkspaceSources';
 import { endpointOf, sourceControls } from './deviceInfo';
 import { connectSourceAndWait, useConnectInFlight } from './useSourceForm';
 import styles from './ConnectionCard.module.css';
+import { deviceFill } from '../patterns/deviceFill';
 
 interface ConnectionCardProps {
   source: WorkspaceSource;
@@ -151,7 +152,7 @@ function CardBody({ source: s, onClose }: { source: WorkspaceSource; onClose(): 
   return (
     <div className={styles.card} data-phone={isPhone || undefined}>
       <div className={styles.device}>
-        <span className={styles.square} style={{ background: s.colorToken }} aria-hidden="true">
+        <span className={styles.square} style={deviceFill(s.colorToken)} aria-hidden="true">
           {s.abbrev}
         </span>
         <span className={styles.deviceText}>

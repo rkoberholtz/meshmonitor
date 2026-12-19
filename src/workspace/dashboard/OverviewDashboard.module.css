@@ -78,14 +78,15 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  color: var(--color-bg);
+  color: var(--color-text);
   font-size: 12px;
   font-weight: 700;
 }
 
 .table tr[data-offline] .avatar,
 .card[data-offline] .avatar {
-  opacity: 0.6;
+  border: 1px dashed var(--color-text-subtle);
+  background: var(--color-surface);
 }
 
 .status {

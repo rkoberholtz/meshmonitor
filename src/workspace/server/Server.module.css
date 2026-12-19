@@ -674,12 +674,12 @@
 
 .badge[data-tone='on'] {
   background: var(--color-success);
-  color: var(--color-bg-sunken);
+  color: var(--on-success);
 }
 
 .badge[data-tone='update'] {
   background: var(--color-warning);
-  color: var(--color-bg-sunken);
+  color: var(--on-warning);
 }
 
 .scriptActions {
@@ -747,7 +747,7 @@
 
 .tag[data-tone='official'] {
   background: var(--color-accent);
-  color: var(--color-bg-sunken);
+  color: var(--color-accent-text);
 }
 
 .ruleGrid {
@@ -795,7 +795,7 @@
   height: 40px;
   border-radius: 10px;
   background: var(--color-warning);
-  color: var(--color-bg-sunken);
+  color: var(--on-warning);
 }
 
 .docRow {

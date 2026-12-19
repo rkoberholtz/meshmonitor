@@ -9,6 +9,7 @@ import { useIsPhone } from '../shell/useIsPhone';
 import { DEVICE_TYPES } from './deviceInfo';
 import type { SourceType } from './useSourceForm';
 import styles from './Devices.module.css';
+import { deviceFill } from '../patterns/deviceFill';
 
 export default function TypeStep({ value, onPick }: { value: SourceType; onPick(type: SourceType, go: boolean): void }) {
   const { t } = useTranslation();
@@ -31,7 +32,7 @@ export default function TypeStep({ value, onPick }: { value: SourceType; onPick(
             data-phone={isPhone || undefined}
             onClick={() => onPick(type, isPhone)}
           >
-            <span className={styles.typeIcon} style={{ background: `var(--device-${tone})` }}>
+            <span className={styles.typeIcon} style={deviceFill(`var(--device-${tone})`)}>
               <UiIcon name={icon} size={22} />
             </span>
             <span className={styles.typeText}>

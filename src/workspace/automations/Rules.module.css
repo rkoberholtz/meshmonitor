@@ -671,7 +671,7 @@
   border: 0;
   border-radius: 10px;
   background: var(--color-warning);
-  color: var(--color-bg);
+  color: var(--on-warning);
   font: inherit;
   font-weight: 600;
   cursor: pointer;

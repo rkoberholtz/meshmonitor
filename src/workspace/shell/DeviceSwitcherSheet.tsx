@@ -14,6 +14,7 @@ import { deviceSquarePath, isReceiveOnly, statusLabel } from './deviceTabs';
 import { useMqttSendingIds } from './useMqttSendingIds';
 import type { WorkspaceSource } from './useWorkspaceSources';
 import styles from './DeviceSwitcherSheet.module.css';
+import { deviceFill } from '../patterns/deviceFill';
 
 interface DeviceSwitcherSheetProps {
   open: boolean;
@@ -75,7 +76,7 @@ export default function DeviceSwitcherSheet({ open, onClose, sources, openId, ov
                 onClick={onClose}
                 active={current}
                 leading={
-                  <span className={styles.square} style={{ background: s.colorToken }} aria-hidden="true">
+                  <span className={styles.square} style={deviceFill(s.colorToken)} aria-hidden="true">
                     {s.abbrev}
                   </span>
                 }

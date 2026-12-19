@@ -58,7 +58,7 @@
 
 .segment[aria-pressed='true'] {
   background: var(--color-accent);
-  color: var(--color-bg-sunken);
+  color: var(--color-accent-text);
 }
 
 .check {
@@ -133,7 +133,7 @@
 .primary {
   border-color: var(--color-accent);
   background: var(--color-accent);
-  color: var(--color-bg-sunken);
+  color: var(--color-accent-text);
 }
 
 .primary:disabled,
@@ -342,7 +342,7 @@
   height: 36px;
   border-radius: 8px;
   background: var(--color-accent);
-  color: var(--color-bg-sunken);
+  color: var(--color-accent-text);
 }
 
 /* The Console's panels (8-06): Remote node status and History. */

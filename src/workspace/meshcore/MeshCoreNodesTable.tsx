@@ -61,6 +61,7 @@ import { isSweeping, runSweep, useSweep } from './settings/sweepStore';
 import { shortMark } from './meshcoreLabels';
 import { useMeshCoreRuntime } from './runtime';
 import styles from './MeshCoreNodesTable.module.css';
+import { deviceFill } from '../patterns/deviceFill';
 
 /** Today's filter sections for MeshCore (MeshCoreNodesView). */
 const FEATURES: Partial<Record<NodeFilterFeature, boolean>> = {
@@ -80,7 +81,7 @@ const SORT_LABELS: Record<string, [string, string]> = {
 };
 
 const DEVICE_COLOURS = 8;
-const avatarStyle = (key: string) => ({ background: `var(--device-${((parseInt(key.slice(0, 8), 16) || 0) % DEVICE_COLOURS) + 1})` });
+const avatarStyle = (key: string) => deviceFill(`var(--device-${((parseInt(key.slice(0, 8), 16) || 0) % DEVICE_COLOURS) + 1})`);
 const dash = '—';
 
 export interface MeshCoreNodesTableProps {

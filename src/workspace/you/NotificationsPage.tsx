@@ -28,6 +28,7 @@ import layout from './LayoutPage.module.css';
 import styles from './YouHome.module.css';
 import own from './NotificationsPage.module.css';
 import kit from '../settings/kit/kit.module.css';
+import { deviceFill } from '../patterns/deviceFill';
 
 /** The device's own Notifications page, or null where the type has none. */
 function notificationsPath(s: WorkspaceSource): string | null {
@@ -152,7 +153,7 @@ function DeviceRow({ source }: { source: WorkspaceSource }) {
   return (
     <TwoLineRow
       leading={
-        <span className={own.tag} style={{ background: source.colorToken }} aria-hidden="true">
+        <span className={own.tag} style={deviceFill(source.colorToken)} aria-hidden="true">
           {source.abbrev}
         </span>
       }

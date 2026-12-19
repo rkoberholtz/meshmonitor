@@ -55,6 +55,7 @@ import { endpointOf, sourceControls } from './deviceInfo';
 import { connectSourceAndWait, useConnectInFlight } from './useSourceForm';
 import styles from './Devices.module.css';
 import { isLookupOnlySource } from '../../utils/lookupOnlySource';
+import { deviceFill } from '../patterns/deviceFill';
 
 type ConfirmKind = 'delete' | 'prune' | 'disable' | 'resync';
 
@@ -392,7 +393,7 @@ function DeviceRow({ source: s, shell, badges, primary, first, last, connecting,
       <button type="button" className={styles.handle} aria-label={t('workspace.devices.drag', { name: s.name })} title={t('channel_database.drag_to_reorder')} {...attributes} {...listeners}>
         <UiIcon name="dragHandle" size={18} />
       </button>
-      <span className={styles.square} style={{ background: s.enabled ? shell?.colorToken : undefined }} aria-hidden="true">
+      <span className={styles.square} style={deviceFill(s.enabled ? shell?.colorToken : undefined)} aria-hidden="true">
         {shell?.abbrev ?? s.name.slice(0, 2).toUpperCase()}
       </span>
       <span className={styles.rowText}>

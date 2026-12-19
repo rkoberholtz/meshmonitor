@@ -28,6 +28,7 @@ import { useIsPhone } from '../shell/useIsPhone';
 import { typeInfo } from './deviceInfo';
 import type { SourceForm } from './useSourceForm';
 import styles from './Devices.module.css';
+import { deviceFill } from '../patterns/deviceFill';
 
 /** The bridge URL a Reticulum source uses when the field is left blank (DashboardPage). */
 const RETICULUM_DEFAULT_BRIDGE_URL = 'ws://127.0.0.1:8765';
@@ -106,7 +107,7 @@ function Head({ type, title, lead }: { type: string; title: string; lead?: strin
   const info = typeInfo(type);
   return (
     <div className={styles.head}>
-      <span className={styles.typeIcon} style={{ background: `var(--device-${info?.tone ?? 1})` }}>
+      <span className={styles.typeIcon} style={deviceFill(`var(--device-${info?.tone ?? 1})`)}>
         <UiIcon name={info?.icon ?? 'radio'} size={22} />
       </span>
       <span className={styles.typeText}>

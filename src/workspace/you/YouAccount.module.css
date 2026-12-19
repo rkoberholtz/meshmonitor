@@ -135,7 +135,7 @@
   padding: 1px 8px;
   border-radius: 6px;
   background: var(--color-success);
-  color: var(--color-bg-sunken);
+  color: var(--on-success);
   font-size: 12px;
   font-weight: 600;
 }
@@ -154,7 +154,7 @@
 
 .tile[data-tone='account'] {
   background: var(--device-1);
-  color: var(--color-bg);
+  color: var(--on-device-1);
 }
 
 .actions {
@@ -189,7 +189,7 @@
 .btn[data-variant='primary'] {
   border-color: var(--color-accent);
   background: var(--color-accent);
-  color: var(--color-bg-sunken);
+  color: var(--color-accent-text);
 }
 
 .btn[data-variant='danger'] {

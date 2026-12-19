@@ -415,15 +415,15 @@
 }
 
 .badge[data-family] {
-  color: var(--color-bg);
+  color: var(--color-text);
 }
 
-.badge[data-family='text'] { background: var(--color-info); }
-.badge[data-family='advert'] { background: var(--color-error); }
-.badge[data-family='ack'] { background: var(--color-success); }
-.badge[data-family='path'] { background: var(--color-warning); }
-.badge[data-family='trace'] { background: var(--color-accent-alt); }
-.badge[data-family='req'] { background: var(--color-accent); }
+.badge[data-family='text'] { background: var(--color-info); color: var(--on-info); }
+.badge[data-family='advert'] { background: var(--color-error); color: var(--on-error); }
+.badge[data-family='ack'] { background: var(--color-success); color: var(--on-success); }
+.badge[data-family='path'] { background: var(--color-warning); color: var(--on-warning); }
+.badge[data-family='trace'] { background: var(--color-accent-alt); color: var(--on-accent-alt); }
+.badge[data-family='req'] { background: var(--color-accent); color: var(--color-accent-text); }
 
 .body {
   min-height: 0;
