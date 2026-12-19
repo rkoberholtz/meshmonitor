@@ -1,4 +1,27 @@
 /* A Meshtastic device's Automations (m1, n1, 14-05, 14-14; Task 8.3): what the MeshCore page's styles do not cover. */
+/*
+ * A built-in's page with the list of all of them beside it (BuiltinsNav). The
+ * page starts at `--sidebar-width`, so the list takes its room from there.
+ * Narrower windows keep the page alone; its Built-ins link leads to the list.
+ */
+.withNav {
+  --builtins-width: 250px;
+  --builtins-left: var(--sidebar-width);
+}
+
+@media (min-width: 1200px) {
+  .beside {
+    --sidebar-width: calc(var(--builtins-left) + var(--builtins-width));
+  }
+}
+
+.headActions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .badge {
   display: inline-block;
   margin-left: 8px;

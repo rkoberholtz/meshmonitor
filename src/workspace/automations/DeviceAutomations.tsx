@@ -9,7 +9,8 @@
  *   literally (s14n1). All / On / Sends on the mesh / Needs attention filter.
  * - `automation/builtins` (14-05, 14-14): all eighteen built-ins, grouped
  *   Replies, Scheduled sends, Node care, Data, and today's token reference.
- * - `automation/<built-in>`: one built-in's page (BuiltinPage).
+ * - `automation/<built-in>`: one built-in's page (BuiltinPage); on desktop with
+ *   every built-in and its state listed beside it (BuiltinsNav).
  *
  * A built-in's switch queues in the page's dock; Save sends each changed
  * built-in's today's request once. Opening or re-rendering sends nothing.
@@ -27,10 +28,8 @@ import { appBasename } from '../../init';
 import apiService from '../../services/api';
 import { UiIcon } from '../../components/icons';
 import { useToast } from '../../components/ToastContainer';
-import { buildMeshtasticTokenGroups } from '../../components/meshtasticAutomationTokens';
 import type { DashboardSource } from '../../hooks/useDashboardData';
 import SendsLine from '../patterns/SendsLine';
-import Sheet from '../patterns/Sheet';
 import StateView from '../patterns/StateView';
 import { useIsPhone } from '../shell/useIsPhone';
 import { McDock } from '../meshcore/settings/mcShared';
@@ -40,6 +39,8 @@ import { ENGINE, ENGINE_NEW, ENGINE_TEMPLATES, readRule, ruleUrl, rulesQuery, TR
 import { GROUPS, transmits, type Group, type MeshtasticBuiltin } from './builtins';
 import { useBuiltins } from './useBuiltins';
 import BuiltinPage from './BuiltinPage';
+import BuiltinsNav from './BuiltinsNav';
+import { TokensButton } from './TokenReference';
 import { FloodFeatureConfirmDialog } from '../../components/FloodFeatureConfirmDialog';
 import kit from '../settings/kit/kit.module.css';
 import styles from '../meshcore/McTools.module.css';
@@ -73,13 +74,14 @@ export default function DeviceAutomations(props: DeviceAutomationsProps) {
 }
 
 function Automations({ sourceId, source, path }: DeviceAutomationsProps) {
+  const isPhone = useIsPhone();
   const current = useBuiltins(sourceId, path && path !== 'builtins' ? path : null);
   const base = `/source/${encodeURIComponent(sourceId)}/automation`;
   if (path && path !== 'builtins') {
     const i = current.table.findIndex((x) => x.id === path);
     if (i < 0) return <Navigate replace to={base} />;
     const b = current.table[i];
-    return (
+    const page = (
       <BuiltinPage
         key={b.id}
         b={b}
@@ -92,6 +94,13 @@ function Automations({ sourceId, source, path }: DeviceAutomationsProps) {
         onSaved={(v) => current.setSaved(b, v)}
         reload={() => void current.reload(b)}
       />
+    );
+    if (isPhone) return page;
+    return (
+      <div className={mine.withNav}>
+        <BuiltinsNav base={base} table={current.table} results={current.results} openId={b.id} />
+        <div className={mine.beside}>{page}</div>
+      </div>
     );
   }
   return <Door sourceId={sourceId} source={source} list={path === 'builtins'} {...current} />;
@@ -114,7 +123,6 @@ function Door({ sourceId, source, list, table, results, setSaved }: { sourceId: 
   const [edits, setEdits] = useState<Record<string, boolean>>({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [tokens, setTokens] = useState(false);
   // A flood-heavy built-in being switched on, waiting for its confirm (#6765).
   const [confirmOn, setConfirmOn] = useState<MeshtasticBuiltin | null>(null);
 
@@ -267,12 +275,6 @@ function Door({ sourceId, source, list, table, results, setSaved }: { sourceId: 
         <ul className={`${styles.card} ${own.list}`}>{items.map(row)}</ul>
       </section>
     );
-    const tokenButton = (
-      <button type="button" className={styles.button} onClick={() => setTokens(true)}>
-        <UiIcon name="code" size={16} />
-        {t('workspace.automations.tokens')}
-      </button>
-    );
     const half = 2;
     return (
       <div className={styles.page} data-phone={isPhone || undefined}>
@@ -285,7 +287,7 @@ function Door({ sourceId, source, list, table, results, setSaved }: { sourceId: 
           title={isPhone ? t('workspace.automations.builtins') : t('workspace.automations.builtins_on', { device })}
           subtitle={t('workspace.automations.builtins_subtitle', { count: rows.length })}
           back={{ label: t('workspace.meshcore.auto.title'), to: base }}
-          actions={tokenButton}
+          actions={<TokensButton />}
           phoneActions={null}
         />
         {isPhone && <p className={styles.muted}>{t('workspace.automations.builtins_phone_subtitle', { device, count: rows.length })}</p>}
@@ -310,9 +312,6 @@ function Door({ sourceId, source, list, table, results, setSaved }: { sourceId: 
             </div>
           </div>
         )}
-        <Sheet open={tokens} onClose={() => setTokens(false)} title={t('automation.tokens.title', 'Available message tokens')}>
-          <TokenReference />
-        </Sheet>
         {floodConfirm}
         {dock}
       </div>
@@ -432,38 +431,6 @@ function Door({ sourceId, source, list, table, results, setSaved }: { sourceId: 
         {rulesSection}
       </div>
       {dock}
-    </div>
-  );
-}
-
-/** Today's token reference (AutomationTab's), on the kit. */
-function TokenReference() {
-  const { t } = useTranslation();
-  const groups = buildMeshtasticTokenGroups({
-    replyTitle: t('automation.tokens.reply_title', 'When replying (Auto-Acknowledge, Auto-Responder)'),
-    replyNote: t('automation.tokens.reply_note', 'Resolved from the message that triggered the reply.'),
-    globalTitle: t('automation.tokens.global_title', 'Available everywhere'),
-    globalNote: t('automation.tokens.global_note', 'Also work in Auto-Announce and Auto-Welcome.'),
-  });
-  return (
-    <div className={styles.sheet}>
-      <p className={styles.muted}>
-        {t('automation.tokens.intro', 'These placeholders are substituted in the message templates below. Reply tokens only expand when responding to a received message.')}
-      </p>
-      {groups.map((g) => (
-        <section key={g.title} className={styles.section} aria-label={g.title}>
-          <h3 className={styles.sectionTitle}>{g.title}</h3>
-          {g.note && <p className={styles.muted}>{g.note}</p>}
-          <dl className={styles.kv}>
-            {g.tokens.map((tk) => (
-              <div key={tk.token} className={styles.kvRow}>
-                <dt className={`${styles.kvLabel} ${styles.mono}`}>{tk.token}</dt>
-                <dd className={styles.kvValue}>{tk.description}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      ))}
     </div>
   );
 }
