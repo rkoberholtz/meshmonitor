@@ -1,9 +1,11 @@
 /**
- * The device map's toolbar (board Main): the node filter (shared with Nodes,
+ * The device map's toolbar: Layers, and while the node list is hidden its
+ * filters (`MapFilters`): the node filter (shared with Nodes,
  * as today's list filter), today's quick age window, More filters (the
- * NodeFiltersSheet Nodes uses, on the same filters) and Layers. `MapControls` are the map's own buttons: fit all
+ * NodeFiltersSheet Nodes uses, on the same filters). `MapControls` are the map's own buttons: fit all
  * nodes and Measure Distance, both from today's Map controls panel.
  */
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { UiIcon } from '../../components/icons';
 import NodeQuickAgeFilter from '../../components/NodeQuickAgeFilter';
@@ -14,6 +16,8 @@ import styles from './DeviceMap.module.css';
 export interface MapToolbarProps {
   layersOpen: boolean;
   onLayers(): void;
+  /** Before Layers: the filters and the button that brings the node list back, while it is hidden. */
+  children?: ReactNode;
 }
 
 /** Today's node list filter (shared with Nodes): the toolbar's search, and the phone map's search pill. */
@@ -34,12 +38,13 @@ export function MapSearch({ className = styles.search }: { className?: string })
   );
 }
 
-export default function MapToolbar({ layersOpen, onLayers }: MapToolbarProps) {
+/** The search, the age window and More filters: in the docked list, or on the toolbar while the list is hidden. */
+export function MapFilters() {
   const { t } = useTranslation();
   const { maxNodeAgeHours } = useSettings();
   const { setShowNodeFilterPopup } = useUI();
   return (
-    <div className={styles.toolbar}>
+    <>
       <MapSearch />
       <span className={styles.chip}>
         <NodeQuickAgeFilter settingsHours={maxNodeAgeHours} />
@@ -48,6 +53,15 @@ export default function MapToolbar({ layersOpen, onLayers }: MapToolbarProps) {
         <UiIcon name="filter" size={16} />
         {t('workspace.map.more_filters')}
       </button>
+    </>
+  );
+}
+
+export default function MapToolbar({ layersOpen, onLayers, children }: MapToolbarProps) {
+  const { t } = useTranslation();
+  return (
+    <div className={styles.toolbar}>
+      {children}
       <span className={styles.spacer} />
       <button type="button" className={styles.chip} aria-pressed={layersOpen} onClick={onLayers}>
         <UiIcon name="map" size={16} />

@@ -15,9 +15,17 @@
   color: var(--color-text);
 }
 
+/* The node list, then the map. */
+.main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
 .mapArea {
   position: relative;
   flex: 1;
+  min-width: 0;
   min-height: 0;
 }
 
@@ -27,6 +35,27 @@
   left: auto;
   right: 16px;
   bottom: 172px;
+}
+
+/* Beside the list the map can be too narrow for the trail player's one row. */
+.mapArea :global([data-testid='asset-playback-bar']) {
+  flex-wrap: wrap;
+}
+
+/*
+ * Traceroute mode's banner takes the bottom edge: the trail player, the map buttons and the
+ * zoom buttons step over it.
+ */
+.mapArea[data-banner] :global([data-testid='asset-playback-bar']) {
+  bottom: 60px;
+}
+
+.mapArea[data-banner] .controls {
+  margin-bottom: 44px;
+}
+
+.mapArea[data-banner] :global(.leaflet-top.leaflet-left) {
+  bottom: 216px;
 }
 
 /* Above Leaflet's panes and controls; only the floating parts take the pointer. */
@@ -145,8 +174,8 @@ button.chip:hover {
 }
 
 .panel {
-  width: 420px;
-  max-width: 45%;
+  width: 360px;
+  max-width: 70%;
   max-height: 100%;
   display: flex;
 }
@@ -161,21 +190,19 @@ button.chip:hover {
   z-index: 1001;
   top: 76px;
   right: 16px;
-  width: 420px;
-  max-width: 45%;
+  width: 360px;
+  max-width: 70%;
   max-height: calc(100% - 92px);
   display: flex;
 }
 
 .list {
-  width: 400px;
-  max-width: 40%;
-  max-height: 100%;
+  flex: none;
+  width: clamp(280px, 26vw, 340px);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--color-surface);
-  border-radius: 14px;
+  border-right: 1px solid var(--color-surface);
   background: var(--color-bg-raised);
   overflow: hidden;
 }
@@ -184,8 +211,48 @@ button.chip:hover {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 12px 12px 20px;
+  padding: 12px 8px 4px 16px;
+}
+
+/* The search on its own line, the age window and More filters under it. */
+.listFilters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 0 16px 12px;
   border-bottom: 1px solid var(--color-surface);
+}
+
+.listFilters .search {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.listFilters .chip {
+  min-width: 0;
+  padding: 0 8px;
+  justify-content: center;
+  font-size: 14px;
+  border-radius: 10px;
+}
+
+/* The age picker fills its box; its dot separates it from a count, which is not here. */
+.listFilters .chip :global([data-testid='node-age-window']) {
+  width: 100%;
+  min-width: 0;
+}
+
+.listFilters .chip :global([data-testid='node-age-window']) > span {
+  display: none;
+}
+
+.listFilters .chip select {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: none;
+  text-overflow: ellipsis;
 }
 
 .listTitle {
@@ -248,8 +315,8 @@ button.chip:hover {
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 8px 20px;
+  gap: 12px;
+  padding: 8px 16px;
   border: 0;
   border-bottom: 1px solid var(--color-surface);
   background: none;
@@ -277,18 +344,20 @@ button.chip:hover {
   font-weight: 700;
 }
 
+/* The name has the whole width; the time shares the second line. */
 .rowText {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+}
+
+.rowText .rowName {
+  grid-column: 1 / -1;
 }
 
 .rowName {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
   font-weight: 600;
 }
 
@@ -299,24 +368,14 @@ button.chip:hover {
   white-space: nowrap;
 }
 
-.role {
-  flex: none;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: var(--color-success);
-  color: var(--color-bg);
-  font-size: 11px;
-  font-weight: 700;
-}
-
 .rowLine,
 .time {
   color: var(--color-text-subtle);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .time {
-  flex: none;
+  grid-column: 2;
 }
 
 .listFoot {

@@ -154,6 +154,11 @@
   display: flex;
 }
 
+/* Three menus do not fit on one line of a narrow panel. */
+.menus > * {
+  flex-wrap: wrap;
+}
+
 .open {
   align-self: center;
   min-height: 36px;
