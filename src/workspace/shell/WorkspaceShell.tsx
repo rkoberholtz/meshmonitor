@@ -2,6 +2,8 @@
  * The Workspace frame (spec §5.3, D8).
  *
  * - Desktop (≥1024 px): device rail + sidebar + the page.
+ * - Desktop, `workspace.navigation` = `menu`: a labelled main menu in the rail's
+ *   place, and a list beside it only on pages that have one.
  * - 768–1023 px: the sidebar is an overlay drawer, opened from a button at the
  *   top of the rail and closed by Esc, the backdrop, or following a link.
  * - Phone (<768 px): PhoneShell's header, the page, and the tab bar.
@@ -40,8 +42,11 @@ import { UiIcon } from '../../components/icons';
 import { useDashboardSources } from '../../hooks/useDashboardData';
 import SearchMessages from '../chat/SearchMessages';
 import SettingsSearch from '../settings/SettingsSearch';
-import { canReadMessages, isMeshtasticFamily } from './deviceTabs';
+import { canReadMessages, isMeshtasticFamily, listFor } from './deviceTabs';
 import DeviceRail from './DeviceRail';
+import MainMenu from './MainMenu';
+import ListPane from './ListPane';
+import { useNavStyle } from './useNavStyle';
 import DeviceSidebar, { type SidebarMode } from './DeviceSidebar';
 import YouSidebar from '../you/YouSidebar';
 import { ServerSidebar } from '../server/ServerSidebar';
@@ -62,6 +67,9 @@ import { isMeshCoreMqttFedSourceType } from '../../utils/meshcoreSourceTypes';
 
 const RAIL = 72;
 const SIDEBAR = 270;
+/** The labelled main menu and the pane beside it (useNavStyle). */
+const MENU = 232;
+const PANE = 248;
 
 function modeOf(pathname: string, sourceType: string | undefined): SidebarMode {
   if (matchPath('/source/:id/settings/*', pathname) && !['meshcore', 'reticulum'].includes(sourceType ?? '') && !isMeshCoreMqttFedSourceType(sourceType)) {
@@ -272,15 +280,26 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
     </Sheet>
   );
 
-  const showSidebar = !isPhone && !firstRun && (!narrow || drawerOpen);
+  // The labelled menu needs the width of a full desktop, and something to list.
+  const menu = useNavStyle() === 'menu' && !isPhone && !narrow && !firstRun;
+  const onDevicePage = mode === 'device' || mode === 'settings';
+  const list = mode === 'device' && source && isMeshtasticFamily(source.type) ? listFor(location.pathname) : null;
+  const showSidebar = !isPhone && !firstRun && (menu ? mode !== 'overview' && mode !== 'device' : !narrow || drawerOpen);
   // The rail grows by the left inset (a landscape cutout, #6804), so the frame does too.
-  const frame = { '--ws-frame-width': `calc(${narrow ? RAIL : RAIL + SIDEBAR}px + env(safe-area-inset-left, 0px))` } as CSSProperties;
+  const width = menu ? MENU + (showSidebar || list ? PANE : 0) : narrow ? RAIL : RAIL + SIDEBAR;
+  const frame = {
+    '--ws-frame-width': `calc(${width}px + env(safe-area-inset-left, 0px))`,
+    ...(menu && { '--ws-rail-width': `calc(${MENU}px + env(safe-area-inset-left, 0px))`, '--ws-sidebar-width': `${PANE}px` }),
+  } as CSSProperties;
 
   return (
     <ShellDevicesContext.Provider value={{ sources, loading: sourcesLoading, home, openSearch, openSettingsSearch, overviewDrafts: overviewDrafts.current }}>
       {/* One tree for both layouts: only the chrome changes at 768 px, so the open page stays mounted. */}
       <div className={styles.shell} data-workspace-shell="" style={isPhone ? undefined : frame}>
-        {!isPhone && (
+        {menu && (
+          <MainMenu sources={sources} source={(onDevicePage ? source : mode === 'overview' ? null : home) ?? null} openId={openId} onSearch={openSearch} />
+        )}
+        {!isPhone && !menu && (
           <DeviceRail
             sources={sources}
             openId={openId}
@@ -306,6 +325,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
           />
         )}
         <div id="ws-drawer" style={{ display: 'contents' }}>
+        {menu && list && source && <ListPane kind={list} source={source} />}
         {showSidebar && mode === 'overview' && <OverviewSidebar sources={sources} onNavigate={() => setDrawerOpen(false)} />}
         {showSidebar && mode === 'you' && <YouSidebar onNavigate={() => setDrawerOpen(false)} />}
         {showSidebar && mode === 'server' && <ServerSidebar onNavigate={() => setDrawerOpen(false)} />}

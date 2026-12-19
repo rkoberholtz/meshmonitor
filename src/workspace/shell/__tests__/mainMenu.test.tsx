@@ -1,0 +1,146 @@
+/**
+ * @vitest-environment jsdom
+ *
+ * The labelled main menu (`workspace.navigation` = `menu`): it replaces the
+ * rail on a full desktop only, names every page, and opens a list beside it
+ * only where the page has one.
+ */
+import { beforeEach, describe, it, expect } from 'vitest';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { renderWorkspace, type RenderWorkspaceOptions } from '../../test/renderWorkspace';
+import { SOURCE_IDS } from '../../__fixtures__/athens';
+import { prefsFixture } from '../../__fixtures__/prefsFixture';
+import { ToastProvider } from '../../../components/ToastContainer';
+import LayoutPage from '../../you/LayoutPage';
+import WorkspaceShell from '../WorkspaceShell';
+import { listFor } from '../deviceTabs';
+
+const G2 = `/source/${SOURCE_IDS.g2}`;
+
+function renderMenu(route: string, { prefs = { 'workspace.navigation': 'menu' }, ...opts }: RenderWorkspaceOptions & { prefs?: Record<string, unknown> } = {}) {
+  const store = prefsFixture(prefs);
+  renderWorkspace(
+    <ToastProvider>
+      <WorkspaceShell>
+        <p>page</p>
+      </WorkspaceShell>
+    </ToastProvider>,
+    { route, ...opts, fixtures: { ...store.fixtures, ...opts.fixtures } },
+  );
+  return store;
+}
+
+const menu = () => screen.findByRole('navigation', { name: 'Main' });
+const rail = () => screen.queryByRole('navigation', { name: 'Devices' });
+
+beforeEach(() => localStorage.clear());
+
+describe('the labelled main menu', () => {
+  it('names the device and its pages, in the rail’s place', async () => {
+    renderMenu(`${G2}/nodes`);
+    const nav = await menu();
+    expect(rail()).toBeNull();
+    expect(within(nav).getByRole('button', { name: /^Station G2, switch device/ })).toBeInTheDocument();
+    for (const name of ['Nodes', 'Dashboard', 'Automation']) {
+      expect(within(nav).getByRole('link', { name })).toBeInTheDocument();
+    }
+    expect(within(nav).getByRole('link', { name: 'Nodes' })).toHaveAttribute('aria-current', 'page');
+    expect(within(nav).getAllByRole('link', { current: 'page' })).toHaveLength(1);
+    // Nodes has no list, so nothing sits beside the menu.
+    expect(screen.queryByRole('complementary')).toBeNull();
+  });
+
+  it('counts unread channels and messages on their own rows', async () => {
+    renderMenu(`${G2}/nodes`);
+    expect(await within(await menu()).findByRole('link', { name: 'Channels, 2 unread' })).toBeInTheDocument();
+    expect(within(await menu()).getByRole('link', { name: 'Messages, 1 unread' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['channel/0', 'Channels'],
+    ['dms', 'Messages'],
+  ])('opens the list beside %s and keeps its entry current', async (page, title) => {
+    renderMenu(`${G2}/${page}`);
+    expect(await screen.findByRole('complementary', { name: title })).toBeInTheDocument();
+    expect(within(await menu()).getByRole('link', { name: new RegExp(`^${title}`) })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('switches device', async () => {
+    renderMenu(`${G2}/nodes`);
+    fireEvent.click(within(await menu()).getByRole('button', { name: /switch device/ }));
+    const sheet = await screen.findByRole('dialog', { name: 'Devices' });
+    fireEvent.click(within(sheet).getByRole('link', { name: /^Rooftop RAK/ }));
+    expect(await screen.findByRole('button', { name: /^Rooftop RAK, switch device/ })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('lists the all-devices pages on the Overview, with no second list', async () => {
+    renderMenu('/overview');
+    const nav = await menu();
+    const all = within(nav).getByRole('list', { name: 'All devices' });
+    expect(within(all).getAllByRole('link').length).toBeGreaterThan(4);
+    expect(screen.queryByRole('complementary')).toBeNull();
+  });
+
+  it('keeps the settings list beside the menu', async () => {
+    renderMenu(`${G2}/settings`);
+    await menu();
+    expect(await screen.findByRole('complementary', { name: 'Station G2' })).toBeInTheDocument();
+  });
+
+  it('leaves out what the viewer may not open', async () => {
+    renderMenu(`${G2}/nodes`, { permissions: { isAdmin: false, bySource: { [SOURCE_IDS.g2]: { nodes: { read: true, write: false } } } } } as RenderWorkspaceOptions);
+    const nav = await menu();
+    await within(nav).findByRole('link', { name: 'Nodes' });
+    expect(within(nav).queryByRole('link', { name: /^Messages/ })).toBeNull();
+    expect(within(nav).queryByRole('link', { name: 'Security' })).toBeNull();
+  });
+
+  it.each([
+    ['without the preference', { prefs: {} }],
+    ['at 768–1023 px', { width: 900 }],
+  ])('keeps the rail %s', async (_name, opts) => {
+    renderMenu(`${G2}/nodes`, opts);
+    expect(await screen.findByRole('navigation', { name: 'Devices' })).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull();
+  });
+
+  it('is not on the phone', async () => {
+    renderMenu(`${G2}/nodes`, { phone: true });
+    await screen.findByRole('navigation', { name: 'Tabs' });
+    expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull();
+  });
+
+  it('starts from the last known choice, before the preferences load', () => {
+    localStorage.setItem('mm.workspace.navigation', 'menu');
+    renderMenu(`${G2}/nodes`);
+    expect(rail()).toBeNull();
+  });
+
+  it('is chosen on You › Layout, and takes effect at once', async () => {
+    const store = prefsFixture();
+    renderWorkspace(
+      <ToastProvider>
+        <WorkspaceShell>
+          <LayoutPage />
+        </WorkspaceShell>
+      </ToastProvider>,
+      { route: '/you/layout', fixtures: store.fixtures },
+    );
+    const select = await screen.findByRole('combobox', { name: 'Navigation on wide screens' });
+    await waitFor(() => expect(select).toBeEnabled());
+    fireEvent.change(select, { target: { value: 'menu' } });
+    expect(await menu()).toBeInTheDocument();
+    await waitFor(() => expect(store.puts).toContainEqual(['workspace.navigation', 'menu']));
+  });
+});
+
+describe('listFor', () => {
+  it.each([
+    ['/source/a/channels', 'channels'],
+    ['/source/a/channel/2/beacons', 'channels'],
+    ['/source/a/dm/!abc', 'dms'],
+    ['/source/a/nodes', null],
+    ['/overview/messages', null],
+  ])('%s -> %s', (path, list) => expect(listFor(path)).toBe(list));
+});
