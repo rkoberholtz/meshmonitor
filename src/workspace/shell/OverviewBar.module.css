@@ -1,0 +1,85 @@
+/* The all-devices page switch, fixed over the page column like the phone's header. */
+.bar {
+  position: fixed;
+  top: 0;
+  left: var(--ws-frame-width);
+  right: 0;
+  height: var(--app-header-height);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: env(safe-area-inset-top, 0px) calc(14px + env(safe-area-inset-right, 0px)) 0 14px;
+  background: var(--color-bg-raised);
+  border-bottom: 1px solid var(--color-surface);
+  z-index: 18;
+}
+
+.views {
+  display: flex;
+  flex: 0 1 480px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.view {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 12px;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.view + .view {
+  border-left: 1px solid var(--color-border-strong);
+}
+
+.view:hover {
+  background: var(--color-surface);
+}
+
+.view:focus-visible,
+.more:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -3px;
+}
+
+.view[aria-current],
+.moreOn,
+.moreOn:hover {
+  background: var(--color-accent);
+  color: var(--color-bg-sunken);
+}
+
+/* A dark ring on the accent fill, where an accent one would not show. */
+.view[aria-current]:focus-visible,
+.moreOn:focus-visible {
+  outline-color: var(--color-bg-sunken);
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.more:hover {
+  background: var(--color-surface);
+}

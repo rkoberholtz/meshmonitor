@@ -192,12 +192,12 @@ function Group({ title, items, pathname }: { title: string; items: Item[]; pathn
   );
 }
 
-function Badge({ count }: { count: number }) {
+export function Badge({ count }: { count: number }) {
   return <span className={styles.badge} aria-hidden="true">{count > 99 ? '99+' : count}</span>;
 }
 
 /** The viewer's account (or Login) and, for admins, Global Settings. */
-function Account() {
+export function Account() {
   const { t } = useTranslation();
   const { authStatus } = useAuth();
   const [loginOpen, setLoginOpen] = useState(false);
