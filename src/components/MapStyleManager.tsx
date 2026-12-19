@@ -147,8 +147,8 @@ const MapStyleManager: React.FC = () => {
                 fontSize: '0.75em',
                 padding: '2px 6px',
                 borderRadius: '3px',
-                background: style.sourceType === 'upload' ? 'var(--accent-color, #4a9eff)' : 'var(--success-color, #28a745)',
-                color: '#fff',
+                background: style.sourceType === 'upload' ? 'var(--color-accent)' : 'var(--color-success)',
+                color: style.sourceType === 'upload' ? 'var(--color-accent-text)' : 'var(--on-success)',
                 whiteSpace: 'nowrap',
               }}>
                 {style.sourceType === 'upload'
@@ -167,8 +167,8 @@ const MapStyleManager: React.FC = () => {
                   fontSize: '0.75em',
                   padding: '2px 6px',
                   borderRadius: '3px',
-                  background: 'var(--success-color, #28a745)',
-                  color: '#fff',
+                  background: 'var(--color-success)',
+                  color: 'var(--on-success)',
                   whiteSpace: 'nowrap',
                 }}>
                   <UiIcon name="check" /> {t('map_style_manager.active')}
@@ -176,7 +176,7 @@ const MapStyleManager: React.FC = () => {
               ) : (
                 <button
                   onClick={() => void setActiveMapStyleId(style.id)}
-                  style={{ padding: '2px 8px', background: 'var(--accent-color, #4a9eff)', color: '#fff', border: 'none', borderRadius: '3px', cursor: 'pointer', fontSize: '0.85em', whiteSpace: 'nowrap' }}
+                  style={{ padding: '2px 8px', background: 'var(--color-accent)', color: 'var(--color-accent-text)', border: 'none', borderRadius: '3px', cursor: 'pointer', fontSize: '0.85em', whiteSpace: 'nowrap' }}
                 >
                   {t('map_style_manager.activate')}
                 </button>
@@ -185,7 +185,7 @@ const MapStyleManager: React.FC = () => {
               {/* Delete */}
               <button
                 onClick={() => deleteStyle(style.id, style.name)}
-                style={{ padding: '2px 8px', background: 'var(--danger-color, #dc3545)', color: '#fff', border: 'none', borderRadius: '3px', cursor: 'pointer', fontSize: '0.85em' }}
+                style={{ padding: '2px 8px', background: 'var(--color-danger)', color: 'var(--on-danger)', border: 'none', borderRadius: '3px', cursor: 'pointer', fontSize: '0.85em' }}
               >
                 {t('common.delete')}
               </button>

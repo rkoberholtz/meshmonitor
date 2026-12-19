@@ -277,7 +277,7 @@
 
 .danger-button {
   background: var(--color-error);
-  color: var(--color-accent-text);
+  color: var(--on-error);
   border: none;
   padding: 0.75rem 1.5rem;
   border-radius: var(--radius-md);
@@ -291,6 +291,7 @@
 
 .danger-button:hover {
   background: var(--color-danger);
+  color: var(--on-danger);
   transform: translateY(-1px);
 }
 
@@ -334,7 +335,7 @@
 
 .settings-button-primary {
   background: var(--color-success);
-  color: var(--color-accent-text);
+  color: var(--on-success);
 }
 
 .settings-button-primary:hover:not(:disabled) {
@@ -343,7 +344,7 @@
 
 .save-button {
   background: var(--color-success);
-  color: var(--color-accent-text);
+  color: var(--on-success);
   border: none;
   padding: 0.75rem 1.5rem;
   border-radius: var(--radius-md);
@@ -374,7 +375,7 @@
 
 .reset-button {
   background: var(--color-warning);
-  color: var(--color-accent-text);
+  color: var(--on-warning);
   border: none;
   padding: 0.75rem 1.5rem;
   border-radius: var(--radius-md);

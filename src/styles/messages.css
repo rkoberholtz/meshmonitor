@@ -370,7 +370,7 @@
 .delete-button:hover {
   background: var(--color-error);
   border-color: var(--color-error);
-  color: var(--color-accent-text);
+  color: var(--on-error);
 }
 
 .emoji-button:active,

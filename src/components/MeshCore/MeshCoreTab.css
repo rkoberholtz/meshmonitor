@@ -27,7 +27,7 @@
 /* Error banner */
 .meshcore-error {
   background: var(--color-error);
-  color: var(--color-accent-text);
+  color: var(--on-error);
   padding: 0.75rem 1rem;
   border-radius: var(--radius-lg);
   margin-bottom: 1rem;
@@ -90,7 +90,7 @@
 /* Buttons */
 .meshcore-tab button {
   background: var(--color-accent-alt);
-  color: var(--color-accent-text);
+  color: var(--on-accent-alt);
   border: none;
   padding: 0.5rem 1rem;
   border-radius: var(--radius-md);
@@ -115,6 +115,7 @@
 
 .meshcore-tab button.disconnect:hover {
   background: var(--color-danger);
+  color: var(--on-danger);
 }
 
 .refresh-btn {

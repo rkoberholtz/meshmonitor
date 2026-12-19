@@ -72,7 +72,7 @@
 
 .meshcore-status-bar button {
   background: var(--color-accent-alt);
-  color: var(--color-accent-text);
+  color: var(--on-accent-alt);
   border: none;
   padding: 0.4rem 0.85rem;
   border-radius: var(--radius-md);
@@ -88,7 +88,8 @@
   cursor: not-allowed;
 }
 .meshcore-status-bar button.disconnect { background: var(--color-error); }
-.meshcore-status-bar button.disconnect:hover { background: var(--color-danger); }
+.meshcore-status-bar button.disconnect:hover { background: var(--color-danger);
+color: var(--on-danger); }
 
 /* Error banner */
 .meshcore-error-bar {
@@ -98,7 +99,7 @@
   gap: 1rem;
   padding: 0.5rem 1rem;
   background: var(--color-error);
-  color: var(--color-accent-text);
+  color: var(--on-error);
 }
 
 .meshcore-error-bar button {
@@ -984,7 +985,7 @@
 
 .meshcore-form-view button:where(:not(.section-nav *)) {
   background: var(--color-accent-alt);
-  color: var(--color-accent-text);
+  color: var(--on-accent-alt);
   border: none;
   padding: 0.5rem 1rem;
   border-radius: var(--radius-md);
@@ -1267,6 +1268,7 @@
 }
 .meshcore-room-login-btn:hover:not(:disabled) {
   background: var(--color-accent-hover);
+  color: var(--on-accent-hover);
 }
 .meshcore-room-login-btn:disabled {
   opacity: 0.6;

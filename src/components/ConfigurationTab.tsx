@@ -346,7 +346,7 @@ const ConfigurationTab: React.FC<ConfigurationTabProps> = ({ baseUrl = '', nodes
             disabled={!canWrite}
             style={{
               backgroundColor: 'var(--color-accent)',
-              color: '#fff',
+              color: 'var(--color-accent-text)',
               padding: '0.75rem 1.5rem',
               border: 'none',
               borderRadius: '4px',
@@ -362,7 +362,7 @@ const ConfigurationTab: React.FC<ConfigurationTabProps> = ({ baseUrl = '', nodes
             onClick={() => setIsExportModalOpen(true)}
             style={{
               backgroundColor: 'var(--color-success)',
-              color: '#fff',
+              color: 'var(--on-success)',
               padding: '0.75rem 1.5rem',
               border: 'none',
               borderRadius: '4px',

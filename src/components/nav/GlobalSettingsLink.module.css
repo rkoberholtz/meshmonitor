@@ -77,4 +77,5 @@
 .bannerButton:hover,
 .bannerButton:focus-visible {
   background-color: var(--color-accent-hover);
+  color: var(--on-accent-hover);
 }

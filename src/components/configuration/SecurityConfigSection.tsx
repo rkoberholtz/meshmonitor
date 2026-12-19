@@ -385,7 +385,7 @@ const SecurityConfigSection: React.FC<SecurityConfigSectionProps> = ({
                       border: 'none',
                       borderRadius: '4px',
                       cursor: 'pointer',
-                      color: '#fff'
+                      color: 'var(--on-error)'
                     }}
                   >
                     {t('common.remove')}
@@ -410,7 +410,7 @@ const SecurityConfigSection: React.FC<SecurityConfigSectionProps> = ({
               border: 'none',
               borderRadius: '4px',
               cursor: 'pointer',
-              color: '#fff',
+              color: 'var(--on-success)',
               marginTop: '0.5rem'
             }}
           >

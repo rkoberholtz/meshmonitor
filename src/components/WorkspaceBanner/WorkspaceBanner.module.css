@@ -67,6 +67,7 @@
 
 .primary:hover {
   background: var(--color-accent-hover);
+  color: var(--on-accent-hover);
 }
 
 .secondary {

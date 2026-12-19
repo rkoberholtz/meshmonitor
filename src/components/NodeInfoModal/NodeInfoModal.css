@@ -56,7 +56,7 @@
 
 .override-badge {
   background-color: var(--color-caution);
-  color: var(--color-accent-text);
+  color: var(--on-caution);
 }
 
 /* Admin Section */
@@ -212,6 +212,7 @@
 
 .node-info-form-actions .save-btn:hover:not(:disabled) {
   background-color: var(--color-accent-hover);
+  color: var(--on-accent-hover);
 }
 
 .node-info-form-actions .save-btn:disabled,

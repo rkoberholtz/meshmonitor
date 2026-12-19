@@ -109,17 +109,17 @@
 
 .news-category-security {
   background: var(--color-error);
-  color: var(--color-accent-text);
+  color: var(--on-error);
 }
 
 .news-category-feature {
   background: var(--color-success);
-  color: var(--color-accent-text);
+  color: var(--on-success);
 }
 
 .news-category-maintenance {
   background: var(--color-warning);
-  color: var(--color-accent-text);
+  color: var(--on-warning);
 }
 
 /* Priority badge */
@@ -130,7 +130,7 @@
   padding: 0.25rem 0.5rem;
   border-radius: var(--radius-sm);
   background: var(--color-danger);
-  color: var(--color-accent-text);
+  color: var(--on-danger);
   letter-spacing: 0.05em;
 }
 
@@ -283,6 +283,7 @@
 
 .news-button-primary:hover {
   background: var(--color-accent-hover);
+  color: var(--on-accent-hover);
 }
 
 .news-button-secondary {

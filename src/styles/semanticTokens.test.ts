@@ -154,12 +154,10 @@ describe('semantic color tokens (#4567)', () => {
     const themes = tokenValuesInThemeBlocks();
     expect(themes.length).toBeGreaterThan(5);
 
-    // `--color-accent-text` is deliberately theme-independent: it is the text
-    // painted ON a bright accent fill, fixed black so contrast holds whatever
-    // the accent becomes. It lives on the base :root alone.
+    // `--color-accent-text` is the text painted ON an accent fill. Black on the
+    // base :root suits most themes, so only a theme whose accent is too deep
+    // for it overrides it (onFillContrast.test.ts checks the result).
     expect(rootBlock()).toMatch(/--color-accent-text\s*:/);
-    const overriding = themes.filter((t) => t.values.has('--color-accent-text'));
-    expect(overriding.map((t) => t.theme)).toEqual([]);
 
     const roles = [...defined].filter(
       (t) => t.startsWith('--color-') && t !== '--color-accent-text',

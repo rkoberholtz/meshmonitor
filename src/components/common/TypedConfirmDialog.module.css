@@ -85,7 +85,7 @@
 .form .actions .danger {
   background: var(--color-error);
   border-color: var(--color-error);
-  color: var(--color-accent-text);
+  color: var(--on-error);
 }
 
 .form .actions .cancel:hover:not(:disabled) {

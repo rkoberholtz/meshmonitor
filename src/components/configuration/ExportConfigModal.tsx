@@ -257,7 +257,7 @@ export const ExportConfigModal: React.FC<ExportConfigModalProps> = ({
                     disabled={isLoadingChannels}
                     style={{
                       backgroundColor: isLoadingChannels ? 'var(--color-surface-hover)' : 'var(--color-accent)',
-                      color: '#fff',
+                      color: isLoadingChannels ? 'var(--color-text)' : 'var(--color-accent-text)',
                       border: 'none',
                       borderRadius: '4px',
                       padding: '0.75rem 1.5rem',

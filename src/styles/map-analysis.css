@@ -125,6 +125,7 @@
 }
 .map-analysis-layer-btn.active:hover {
   background: var(--color-accent-hover);
+  color: var(--on-accent-hover);
   border-color: var(--color-accent-hover);
 }
 /* Icon-only toolbar buttons (#4111 follow-up): the text label moves to the
@@ -393,7 +394,8 @@
   cursor: pointer;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
 }
-.map-analysis-follow-resume:hover { background: var(--color-accent-hover); border-color: var(--color-accent-hover); }
+.map-analysis-follow-resume:hover { background: var(--color-accent-hover);
+color: var(--on-accent-hover); border-color: var(--color-accent-hover); }
 
 /* ===== Legend ===== */
 .map-analysis-legend {

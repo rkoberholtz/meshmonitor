@@ -129,6 +129,7 @@
 
 .login-button.button-primary:hover:not(:disabled) {
   background-color: var(--color-accent-hover);
+  color: var(--on-accent-hover);
 }
 
 .login-button.button-secondary {

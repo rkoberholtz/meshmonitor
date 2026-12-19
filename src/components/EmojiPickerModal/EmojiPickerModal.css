@@ -155,6 +155,7 @@
 
 .emoji-picker-custom-input button:hover:not(:disabled) {
   background: var(--color-accent-hover);
+  color: var(--on-accent-hover);
 }
 
 .emoji-picker-custom-input button:disabled {

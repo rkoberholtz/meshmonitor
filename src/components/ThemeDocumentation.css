@@ -178,6 +178,7 @@
 
 .preview-btn:hover {
   background: var(--color-accent-hover);
+  color: var(--on-accent-hover);
   transform: scale(1.02);
 }
 
@@ -210,6 +211,7 @@
 
 .theme-card.active .theme-card-actions .preview-btn:not(.active):hover {
   background: var(--color-accent-hover);
+  color: var(--on-accent-hover);
 }
 
 .theme-doc-footer {

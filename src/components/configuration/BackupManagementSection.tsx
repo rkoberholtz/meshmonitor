@@ -77,7 +77,7 @@ const BackupManagementSection: React.FC<BackupManagementSectionProps> = ({
           style={{
             opacity: connected && canWrite ? 1 : 0.6,
             backgroundColor: 'var(--color-accent-alt)',
-            color: '#fff',
+            color: 'var(--on-accent-alt)',
             padding: '0.75rem 1.5rem',
             border: 'none',
             borderRadius: '4px',
@@ -94,7 +94,7 @@ const BackupManagementSection: React.FC<BackupManagementSectionProps> = ({
           disabled={isLoadingBackups}
           style={{
             backgroundColor: 'var(--color-accent)',
-            color: '#fff',
+            color: 'var(--color-accent-text)',
             padding: '0.75rem 1.5rem',
             border: 'none',
             borderRadius: '4px',
