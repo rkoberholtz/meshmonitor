@@ -12,6 +12,7 @@ Changes in this fork, on top of upstream 4.18.4-rc1.
 - This fork's own container image, `ghcr.io/rkoberholtz/meshmonitor`, for amd64 and arm64. The in-app update check is off by default in it, because that check follows upstream's releases.
 
 ### Fixed
+- Muted and faint text is readable in all 15 themes.
 - Text on coloured buttons and badges is readable in all 15 themes.
 - Pages can be zoomed on phones and tablets.
 - The Send button has a name for screen readers.

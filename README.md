@@ -5,6 +5,7 @@
 > | --- | --- | --- |
 > | Pinch-zoom, a named Send button, and theme colours for links, the configuration status box and Retry buttons | Accessibility and legibility | To send upstream |
 > | Readable text on filled buttons and badges in every theme | Black or white text was too faint on some fills, worst in the light themes | To send upstream |
+> | Darker or lighter muted and faint text, per theme | Small secondary text was hard to read in most themes | To send upstream |
 > | Publish this fork's own image ([`fork-image.yml`](.github/workflows/fork-image.yml)) | Run the interface changes from a ready-made image. It turns off the in-app update check, which follows upstream's releases | Fork-only |
 
 # MeshMonitor
