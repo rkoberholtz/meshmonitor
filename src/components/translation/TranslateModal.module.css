@@ -211,6 +211,7 @@
 
 .translateButton:hover:not(:disabled) {
   background: var(--color-accent-hover);
+  color: var(--on-accent-hover);
   border-color: var(--color-accent-hover);
 }
 
@@ -281,6 +282,7 @@
 
 .applyBtn:hover:not(:disabled) {
   background: var(--color-accent-hover);
+  color: var(--on-accent-hover);
   border-color: var(--color-accent-hover);
 }
 

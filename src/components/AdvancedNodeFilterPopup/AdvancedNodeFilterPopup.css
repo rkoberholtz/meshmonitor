@@ -256,6 +256,7 @@
 
 .filter-apply-btn:hover {
   background: var(--color-accent-hover);
+  color: var(--on-accent-hover);
 }
 
 /* Responsive adjustments */

@@ -169,7 +169,7 @@
 
 .btn-delete:hover:not(:disabled) {
   background-color: var(--color-error);
-  color: var(--color-accent-text);
+  color: var(--on-error);
   border-color: var(--color-error);
 }
 
@@ -290,6 +290,7 @@
 
 .btn-save:hover:not(:disabled) {
   background-color: var(--color-accent-hover);
+  color: var(--on-accent-hover);
 }
 
 .btn-save:disabled {
@@ -505,7 +506,7 @@
   background-color: var(--color-accent-alt);
   border: none;
   border-radius: var(--radius-sm);
-  color: var(--color-accent-text);
+  color: var(--on-accent-alt);
   font-size: 0.9rem;
   font-weight: 500;
   cursor: pointer;
@@ -615,7 +616,7 @@
   background-color: var(--color-success);
   border: none;
   border-radius: var(--radius-sm);
-  color: var(--color-accent-text);
+  color: var(--on-success);
   font-size: 0.85rem;
   font-weight: 500;
   cursor: pointer;
@@ -670,7 +671,7 @@
   background-color: var(--color-warning);
   border: none;
   border-radius: var(--radius-sm);
-  color: var(--color-accent-text);
+  color: var(--on-warning);
   font-size: 0.85rem;
   font-weight: 500;
   cursor: pointer;

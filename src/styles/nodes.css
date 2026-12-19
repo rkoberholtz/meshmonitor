@@ -313,7 +313,7 @@
 
 .filter-popup-close:hover {
   background: var(--color-error);
-  color: var(--color-accent-text);
+  color: var(--on-error);
 }
 
 .filter-popup-content {
@@ -566,6 +566,7 @@
 
 .filter-apply-btn:hover {
   background: var(--color-accent-hover);
+  color: var(--on-accent-hover);
 }
 
 .collapse-nodes-btn {
@@ -925,6 +926,7 @@
 
 .dm-icon:hover {
   background: var(--color-accent-hover);
+  color: var(--on-accent-hover);
   transform: scale(1.1);
 }
 
@@ -1002,7 +1004,7 @@
 
 .node-short.sticky {
   background: var(--color-warning);
-  color: var(--color-accent-text);
+  color: var(--on-warning);
 }
 
 .node-short .pin-indicator {
@@ -1261,6 +1263,7 @@
 
 .popup-dm-btn:hover {
   background: var(--color-accent-hover);
+  color: var(--on-accent-hover);
   transform: translateY(-1px);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
@@ -1813,6 +1816,7 @@
 
 .reaction.mine:hover {
   background: var(--color-accent-hover);
+  color: var(--on-accent-hover);
   transform: scale(1.1);
 }
 
@@ -1849,7 +1853,7 @@
   height: 20px;
   padding: 0 6px;
   background: var(--color-error);
-  color: var(--color-accent-text);
+  color: var(--on-error);
   border-radius: 10px;
   font-size: 11px;
   font-weight: 600;
@@ -1868,7 +1872,7 @@
   height: 18px;
   padding: 0 5px;
   background: var(--color-error);
-  color: var(--color-accent-text);
+  color: var(--on-error);
   border-radius: 9px;
   font-size: 10px;
   font-weight: 600;
@@ -1950,7 +1954,7 @@
 
 .traceroute-btn {
   background: var(--color-accent-alt);
-  color: var(--color-accent-text);
+  color: var(--on-accent-alt);
   border: none;
   border-radius: var(--radius-lg);
   padding: 0.5rem 1rem;
@@ -1981,7 +1985,7 @@
 
 .traceroute-badge {
   background: var(--color-accent-alt);
-  color: var(--color-accent-text);
+  color: var(--on-accent-alt);
   padding: 2px 8px;
   border-radius: var(--radius-md);
   font-size: 10px;
@@ -2258,6 +2262,7 @@
 
 .node-popup-btn:hover {
   background: var(--color-accent-hover);
+  color: var(--on-accent-hover);
   transform: translateY(-1px);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
@@ -2851,10 +2856,12 @@
 
 .position-history-slider input[type='range']:hover::-webkit-slider-thumb {
   background: var(--color-accent-hover);
+  color: var(--on-accent-hover);
 }
 
 .position-history-slider input[type='range']:hover::-moz-range-thumb {
   background: var(--color-accent-hover);
+  color: var(--on-accent-hover);
 }
 
 .position-history-slider .slider-value {

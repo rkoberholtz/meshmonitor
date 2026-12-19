@@ -68,6 +68,7 @@
 
 .playButton:hover {
   background: var(--color-accent-hover);
+  color: var(--on-accent-hover);
 }
 
 .timelineColumn {

@@ -114,7 +114,7 @@ const GeoJsonLayerManager: React.FC = () => {
               {/* Delete */}
               <button
                 onClick={() => deleteLayer(layer.id, layer.name)}
-                style={{ padding: '2px 8px', background: 'var(--danger-color, #dc3545)', color: '#fff', border: 'none', borderRadius: '3px', cursor: 'pointer', fontSize: '0.85em' }}
+                style={{ padding: '2px 8px', background: 'var(--color-danger)', color: 'var(--on-danger)', border: 'none', borderRadius: '3px', cursor: 'pointer', fontSize: '0.85em' }}
               >
                 Delete
               </button>

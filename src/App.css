@@ -80,8 +80,19 @@
   /* Typography */
   --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, 'Courier New', monospace;
 
-  /* Accent text (for text on bright accent-colored buttons) */
+  /* Text painted ON a filled control. Black suits the bright fills of most
+     themes; a theme whose fill is too deep for it overrides the token in its
+     own block (onFillContrast.test.ts checks 4.5:1 for every pair). The --on-*
+     tokens follow --color-accent-text, so a custom theme that sets only its
+     accent text colour keeps the result it had. */
   --color-accent-text: #000000;
+  --on-accent-hover: var(--color-accent-text);
+  --on-accent-alt: var(--color-accent-text);
+  --on-success: var(--color-accent-text);
+  --on-error: var(--color-accent-text);
+  --on-danger: var(--color-accent-text);
+  --on-warning: var(--color-accent-text);
+  --on-caution: var(--color-accent-text);
 
   /* ==============================
      Semantic color tokens (issue #4567)
@@ -257,6 +268,15 @@
   --color-border-strong: #acb0be;
   --color-border-subtle: #9ca0b0;
   --color-surface-inactive: #9ca0b0;
+
+  --color-accent-text: #ffffff;
+  --on-accent-hover: #000000;
+  --on-accent-alt: #ffffff;
+  --on-success: #000000;
+  --on-error: #ffffff;
+  --on-danger: #000000;
+  --on-warning: #000000;
+  --on-caution: #000000;
 
   --chart-1: #1e66f5;
   --chart-2: #8839ef;
@@ -449,6 +469,15 @@
   --color-border-subtle: #44475a;
   --color-surface-inactive: #44475a;
 
+  --color-accent-text: #ffffff;
+  --on-accent-hover: #000000;
+  --on-accent-alt: #000000;
+  --on-success: #000000;
+  --on-error: #000000;
+  --on-danger: #000000;
+  --on-warning: #000000;
+  --on-caution: #000000;
+
   --chart-1: #6272a4;
   --chart-2: #bd93f9;
   --chart-3: #50fa7b;
@@ -601,6 +630,15 @@
   --color-border-subtle: #a89984;
   --color-surface-inactive: #a89984;
 
+  --color-accent-text: #ffffff;
+  --on-accent-hover: #ffffff;
+  --on-accent-alt: #ffffff;
+  --on-success: #ffffff;
+  --on-error: #ffffff;
+  --on-danger: #ffffff;
+  --on-warning: #000000;
+  --on-caution: #ffffff;
+
   --chart-1: #076678;
   --chart-2: #8f3f71;
   --chart-3: #79740e;
@@ -676,6 +714,15 @@
   --color-border-strong: #c0c0c0;
   --color-border-subtle: #b0b0b0;
   --color-surface-inactive: #b0b0b0;
+
+  --color-accent-text: #ffffff;
+  --on-accent-hover: #000000;
+  --on-accent-alt: #ffffff;
+  --on-success: #ffffff;
+  --on-error: #ffffff;
+  --on-danger: #ffffff;
+  --on-warning: #ffffff;
+  --on-caution: #000000;
 
   --chart-1: #0052cc;
   --chart-2: #6600cc;
@@ -1301,6 +1348,7 @@ body {
 
 .connection-form button:hover:not(:disabled) {
   background: var(--color-accent-hover);
+  color: var(--on-accent-hover);
   transform: translateY(-2px);
   box-shadow: 0 8px 25px -5px rgba(137, 180, 250, 0.3);
 }
@@ -1312,11 +1360,12 @@ body {
 
 .connection-form button.disconnect-btn {
   background: var(--color-error);
-  color: var(--color-accent-text);
+  color: var(--on-error);
 }
 
 .connection-form button.disconnect-btn:hover:not(:disabled) {
   background: var(--color-danger);
+  color: var(--on-danger);
 }
 
 .error-panel {
@@ -1359,6 +1408,7 @@ body {
 
 .retry-btn:hover {
   background: var(--color-accent-hover);
+  color: var(--on-accent-hover);
 }
 
 .dismiss-error {
@@ -1630,6 +1680,7 @@ body {
 
 .send-btn:hover:not(:disabled) {
   background: var(--color-accent-hover);
+  color: var(--on-accent-hover);
   transform: translateY(-1px);
   box-shadow: 0 6px 20px -3px rgba(166, 227, 161, 0.4);
 }
@@ -2896,6 +2947,7 @@ body {
 
 .button-primary:hover:not(:disabled) {
   background: var(--color-accent-hover);
+  color: var(--on-accent-hover);
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(137, 180, 250, 0.3);
 }

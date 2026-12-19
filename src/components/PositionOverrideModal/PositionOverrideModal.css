@@ -183,6 +183,7 @@
 
 .position-override-actions .save-btn:hover:not(:disabled) {
   background-color: var(--color-accent-hover);
+  color: var(--on-accent-hover);
 }
 
 .position-override-actions .save-btn:disabled,

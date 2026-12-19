@@ -102,6 +102,7 @@
 
 .search-submit-btn:hover:not(:disabled) {
   background-color: var(--color-accent-hover);
+  color: var(--on-accent-hover);
 }
 
 .search-submit-btn:disabled {
@@ -219,7 +220,7 @@
 
 .search-result-text mark {
   background-color: var(--color-warning);
-  color: var(--color-accent-text);
+  color: var(--on-warning);
   border-radius: var(--radius-xs);
   padding: 0 2px;
 }

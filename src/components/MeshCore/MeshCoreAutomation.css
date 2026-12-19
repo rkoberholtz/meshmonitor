@@ -110,6 +110,7 @@
 }
 .meshcore-automations-view .meshcore-btn-primary:hover:not(:disabled) {
   background: var(--color-accent-hover);
+  color: var(--on-accent-hover);
 }
 
 .meshcore-automations-view .meshcore-btn-danger {
@@ -118,6 +119,7 @@
 }
 .meshcore-automations-view .meshcore-btn-danger:hover:not(:disabled) {
   background: var(--color-danger);
+  color: var(--on-danger);
 }
 
 .meshcore-automations-view .meshcore-btn-secondary {

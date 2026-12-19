@@ -3168,7 +3168,7 @@ const AdminCommandsTab: React.FC<AdminCommandsTabProps> = ({ nodes, currentNodeI
             disabled={selectedNodeNum === null || isExecuting}
             style={{
               backgroundColor: 'var(--color-accent)',
-              color: '#fff',
+              color: 'var(--color-accent-text)',
               padding: '0.75rem 1.5rem',
               border: 'none',
               borderRadius: '4px',
@@ -3194,7 +3194,7 @@ const AdminCommandsTab: React.FC<AdminCommandsTabProps> = ({ nodes, currentNodeI
             disabled={selectedNodeNum === null || isExecuting}
             style={{
               backgroundColor: 'var(--color-success)',
-              color: '#fff',
+              color: 'var(--on-success)',
               padding: '0.75rem 1.5rem',
               border: 'none',
               borderRadius: '4px',
@@ -3827,8 +3827,8 @@ const AdminCommandsTab: React.FC<AdminCommandsTabProps> = ({ nodes, currentNodeI
               disabled={isExecuting || selectedNodeNum === null || remoteAdminBlocked || rebootNumbers.invalid}
               title={remoteAdminBlocked ? t('tx_disabled.remote_admin_notice') : undefined}
               style={{
-                backgroundColor: '#ff6b6b',
-                color: '#fff',
+                backgroundColor: 'var(--color-danger)',
+                color: 'var(--on-danger)',
                 padding: '0.75rem 1.5rem',
                 border: 'none',
                 borderRadius: '4px',
@@ -3846,8 +3846,8 @@ const AdminCommandsTab: React.FC<AdminCommandsTabProps> = ({ nodes, currentNodeI
             disabled={isExecuting || selectedNodeNum === null || remoteAdminBlocked}
             title={remoteAdminBlocked ? t('tx_disabled.remote_admin_notice') : undefined}
             style={{
-              backgroundColor: '#d32f2f',
-              color: '#fff',
+              backgroundColor: 'var(--color-error)',
+              color: 'var(--on-error)',
               padding: '0.75rem 1.5rem',
               border: 'none',
               borderRadius: '4px',

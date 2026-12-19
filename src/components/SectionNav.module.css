@@ -21,7 +21,7 @@
 .active.active:hover {
   background: var(--color-accent-hover);
   border-color: var(--color-accent-hover);
-  color: var(--color-accent-text);
+  color: var(--on-accent-hover);
 }
 
 /*
@@ -222,6 +222,7 @@
 
   .shell .active.active:hover {
     background: var(--color-accent-hover);
+    color: var(--on-accent-hover);
     border-color: var(--color-accent-hover);
   }
 }

@@ -115,7 +115,7 @@
   padding: 0.4rem 0.9rem;
   border: none;
   background: var(--color-accent-alt);
-  color: var(--color-accent-text);
+  color: var(--on-accent-alt);
   border-radius: var(--radius-md, 4px);
   cursor: pointer;
   font-size: 0.9rem;
@@ -358,7 +358,7 @@
   padding: 0.4rem 0.9rem;
   border: none;
   background: var(--color-error);
-  color: var(--color-accent-text);
+  color: var(--on-error);
   border-radius: var(--radius-md, 4px);
   cursor: pointer;
   font-size: 0.85rem;
@@ -368,6 +368,7 @@
 
 .mrc-btn-danger:hover:not(:disabled) {
   background: var(--color-danger);
+  color: var(--on-danger);
 }
 
 .mrc-btn-danger:disabled {

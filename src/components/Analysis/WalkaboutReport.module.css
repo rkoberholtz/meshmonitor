@@ -138,6 +138,7 @@
 
 .primary:hover:not(:disabled) {
   background: var(--color-accent-hover);
+  color: var(--on-accent-hover);
 }
 
 .secondary {

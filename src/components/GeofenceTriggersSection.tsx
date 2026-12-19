@@ -894,7 +894,7 @@ const GeofenceTriggerItem: React.FC<GeofenceTriggerItemProps> = ({
             padding: '0.25rem 0.5rem',
             fontSize: '12px',
             background: 'var(--color-error)',
-            color: 'white',
+            color: 'var(--on-error)',
             border: 'none',
             borderRadius: '4px',
             cursor: 'pointer',

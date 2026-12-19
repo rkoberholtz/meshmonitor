@@ -62,7 +62,7 @@
 
 .embed-button-danger:hover:not(:disabled) {
   background: var(--color-error);
-  color: var(--color-accent-text);
+  color: var(--on-error);
 }
 
 /* Modal override for wider embed form */

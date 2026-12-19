@@ -69,6 +69,7 @@
 
 .sidebar-toggle:hover {
   background: var(--color-accent-hover);
+  color: var(--on-accent-hover);
   transform: scale(1.05);
 }
 
