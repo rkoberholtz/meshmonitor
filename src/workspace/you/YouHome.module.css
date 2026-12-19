@@ -27,7 +27,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-surface-hover);
+  background: var(--color-surface);
   font-size: 16px;
   font-weight: 700;
 }
@@ -125,7 +125,7 @@
 
 .note > :first-child {
   flex: none;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 /* Logout while the sign-out request is in flight. */

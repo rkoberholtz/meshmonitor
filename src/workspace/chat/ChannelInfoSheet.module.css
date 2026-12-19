@@ -214,7 +214,7 @@ button.action {
   border: 1px solid var(--color-error);
   border-radius: 8px;
   background: none;
-  color: var(--color-error);
+  color: var(--ws-error-text);
   font: inherit;
   font-weight: 600;
   cursor: pointer;

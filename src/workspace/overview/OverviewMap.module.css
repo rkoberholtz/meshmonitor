@@ -135,7 +135,7 @@
 
 .layers[aria-pressed='true'] .badge {
   background: var(--color-bg);
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 .reset {

@@ -45,7 +45,7 @@
 }
 
 .table [data-amber] {
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
   font-weight: 700;
 }
 
@@ -195,5 +195,5 @@
 }
 
 .figures b[data-amber] {
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
 }

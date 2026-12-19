@@ -25,7 +25,7 @@
   border: 0;
   border-radius: 10px;
   background: none;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
   font: inherit;
   font-size: 17px;
   cursor: pointer;
@@ -156,7 +156,7 @@
 
 .map[aria-pressed='true'] {
   border-color: var(--color-accent);
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 .segments button:focus-visible,

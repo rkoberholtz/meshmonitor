@@ -88,11 +88,11 @@
 
 .button[aria-pressed='true'] {
   border-color: var(--color-accent);
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 .button[data-danger] {
-  color: var(--color-danger);
+  color: var(--ws-danger-text);
 }
 
 .button:disabled {
@@ -310,7 +310,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
 }
 
 /* Phone (7-08): the page's own header, Capture and Filters above the list, rows of at least 52 px. */
@@ -335,7 +335,7 @@
   gap: 6px;
   padding: 0 8px;
   border-radius: 10px;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
   font-size: 17px;
   text-decoration: none;
 }

@@ -160,7 +160,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
   font-weight: 600;
   text-decoration: none;
 }

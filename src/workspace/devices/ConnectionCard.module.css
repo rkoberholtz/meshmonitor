@@ -70,7 +70,7 @@
 }
 
 .state[data-tone='connected'] > svg {
-  color: var(--color-success);
+  color: var(--ws-success-text);
 }
 
 .stateText {

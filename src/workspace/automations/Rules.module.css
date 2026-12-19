@@ -19,7 +19,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
   text-decoration: none;
   font-weight: 600;
 }
@@ -113,7 +113,7 @@
 }
 
 .dangerButton {
-  color: var(--color-error);
+  color: var(--ws-error-text);
   border-color: var(--color-error);
 }
 
@@ -215,7 +215,7 @@
   padding: 10px 14px;
   border: 1px solid var(--color-error);
   border-radius: 10px;
-  color: var(--color-error);
+  color: var(--ws-error-text);
   list-style-position: inside;
 }
 
@@ -274,7 +274,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -376,7 +376,7 @@
   height: 36px;
   border-radius: 10px;
   background: var(--color-surface);
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 .templateText {
@@ -442,11 +442,11 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 .outcomes li[data-ok] {
-  color: var(--color-success);
+  color: var(--ws-success-text);
 }
 
 .phoneDock {
@@ -595,16 +595,16 @@
 }
 
 .step[data-tone='when'] .stepWord {
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 .step[data-tone='if'] .stepWord {
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
 }
 
 .step[data-tone='then'] .stepWord,
 .step[data-tone='finally'] .stepWord {
-  color: var(--color-success);
+  color: var(--ws-success-text);
 }
 
 .stepText {
@@ -639,7 +639,7 @@
 }
 
 .limits .stepWord {
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
 }
 
 .stepsView[data-phone] .limits {
@@ -775,7 +775,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 .check[data-ok] {
@@ -783,7 +783,7 @@
 }
 
 .check[data-ok] svg {
-  color: var(--color-success);
+  color: var(--ws-success-text);
 }
 
 .sentBox {
@@ -828,15 +828,15 @@
 
 .result[data-kind='sent'],
 .result[data-kind='done'] {
-  color: var(--color-success);
+  color: var(--ws-success-text);
 }
 
 .result[data-kind='failed'] {
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 .result[data-kind='listening'] {
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 .dot {
@@ -951,11 +951,11 @@
 }
 
 .liveBadge[data-status='live'] {
-  color: var(--color-success);
+  color: var(--ws-success-text);
 }
 
 .liveBadge[data-status='error'] {
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 .traceButtons {

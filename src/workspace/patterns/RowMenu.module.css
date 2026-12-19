@@ -76,7 +76,7 @@
 }
 
 .menuItem[data-danger] {
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 .heading {

@@ -1,7 +1,7 @@
 .reveal { display: flex; flex-direction: column; gap: 12px; color: var(--color-text); }
 .head { display: flex; align-items: center; gap: 12px; }
 .title { margin: 0; flex: 1; min-width: 0; font-size: 17px; font-weight: 700; }
-.once { margin: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-error); }
+.once { margin: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ws-error-text); }
 .intro { margin: 0; line-height: 1.45; color: var(--color-text-subtle); }
 .secrets {
   margin: 0; padding: 12px 12px 12px 44px; display: grid; gap: 6px; font-family: ui-monospace, monospace;

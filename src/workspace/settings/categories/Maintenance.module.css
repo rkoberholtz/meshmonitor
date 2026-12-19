@@ -178,7 +178,7 @@
 
 /* The icon keeps the theme's warning hue; the words use the readable mix. */
 .notice svg {
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
 }
 
 .embedded {

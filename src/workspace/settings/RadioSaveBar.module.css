@@ -43,7 +43,7 @@
 
 .icon {
   flex: none;
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
 }
 
 .text {
@@ -152,7 +152,7 @@
 .error {
   margin: 0;
   font-size: 14px;
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 /* Review changes */
@@ -257,7 +257,7 @@
 }
 
 .guardIcon {
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 .guardText {

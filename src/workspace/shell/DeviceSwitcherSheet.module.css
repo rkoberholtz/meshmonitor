@@ -66,7 +66,7 @@
 
 .check {
   display: flex;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 .badge {
@@ -85,7 +85,7 @@
 }
 
 .add {
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 .srOnly {

@@ -10,6 +10,8 @@ import { resolve } from 'node:path';
 
 const read = (file: string) => readFileSync(resolve(file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const appCss = read('src/App.css');
+/** The Workspace's own roles: the accent and status colours as text. */
+const workspaceCss = read('src/workspace/styles/tokens.css');
 
 /** Fill role -> the token for text on it. */
 const TEXT_ON: Record<string, string> = {
@@ -27,10 +29,10 @@ const TEXT_ON: Record<string, string> = {
 
 type Vars = Record<string, string>;
 
-function themes(): Record<string, Vars> {
+function themes(css = appCss): Record<string, Vars> {
   let root: Vars = {};
   const named: Record<string, Vars> = {};
-  for (const [, name, body] of appCss.matchAll(/:root(?:\[data-theme='([\w-]+)'\])?\s*\{([^}]*)\}/g)) {
+  for (const [, name, body] of css.matchAll(/:root(?:\[data-theme='([\w-]+)'\])?\s*\{([^}]*)\}/g)) {
     const vars = Object.fromEntries([...body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
     if (name) named[name] = { ...named[name], ...vars };
     else root = { ...root, ...vars };
@@ -126,9 +128,39 @@ describe('text on filled controls', () => {
     const wrong = readdirSync(resolve('src/workspace'), { recursive: true, encoding: 'utf8' })
       .filter((f) => f.endsWith('.tsx') && !f.includes('__tests__'))
       .flatMap((f) => readFileSync(resolve('src/workspace', f), 'utf8').split('\n')
-        // A swatch is a bare colour sample: it holds no text.
-        .filter((line) => /background:[^}]*(?:colorToken|avatarToken|--device-)/.test(line) && !line.includes('swatch'))
+        // A swatch or a dot is a bare colour sample: it holds no text.
+        .filter((line) => /background:[^}]*(?:colorToken|avatarToken|--device-)/.test(line) && !/swatch|styles\.dot/.test(line))
         .map((line) => `${f}: ${line.trim()}`));
+    expect(wrong).toEqual([]);
+  });
+});
+
+describe('accent and status colours as Workspace text', () => {
+  const ROLES = ['accent', 'accent-alt', 'success', 'error', 'danger', 'warning', 'caution', 'info'];
+  const all = themes(`${appCss}\n${workspaceCss}`);
+
+  /** The warning role leans toward the text colour where a theme sets none of its own. */
+  const textColour = (vars: Vars, role: string): string => {
+    const mix = /^color-mix\(in srgb, var\((--[\w-]+)\) (\d+)%, var\((--[\w-]+)\)\)$/.exec(vars[`--ws-${role}-text`]);
+    if (!mix) return hex(vars, `--ws-${role}-text`);
+    const parts = (c: string) => (c.match(/[\da-f]{2}/gi) ?? []).map((x) => parseInt(x, 16));
+    const [a, b] = [parts(hex(vars, mix[1])), parts(hex(vars, mix[3]))];
+    return `#${a.map((x, i) => Math.round((x * Number(mix[2])) / 100 + b[i] * (1 - Number(mix[2]) / 100)).toString(16).padStart(2, '0')).join('')}`;
+  };
+
+  it.each(Object.keys(all).filter((n) => n !== 'base'))('reaches 4.5:1 on every page background in %s', (name) => {
+    const low = ROLES.flatMap((role) => ['bg', 'bg-raised', 'bg-sunken', 'surface'].flatMap((bg) => {
+      const ratio = contrast(textColour(all[name], role), hex(all[name], `--color-${bg}`));
+      return ratio >= 4.5 ? [] : [`${role} on ${bg}: ${ratio.toFixed(2)}`];
+    }));
+    expect(low).toEqual([]);
+  });
+
+  it('are the only ones the Workspace writes in', () => {
+    const raw = new RegExp(`(?:^|[;\\s])color\\s*:\\s*var\\(--color-(?:${ROLES.join('|')})\\)`);
+    const wrong = cssFiles
+      .filter((f) => f.startsWith('src/workspace/'))
+      .flatMap((f) => [...read(f).matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, , body]) => raw.test(body)).map(([, selector]) => `${f} ${selector.trim()}`));
     expect(wrong).toEqual([]);
   });
 });

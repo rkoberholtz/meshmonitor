@@ -125,7 +125,7 @@
 
 .map[aria-pressed='true'] {
   border-color: var(--color-accent);
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 .cell:disabled,

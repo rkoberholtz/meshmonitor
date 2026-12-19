@@ -4,8 +4,8 @@
   margin-left: 8px;
   padding: 1px 6px;
   border-radius: 6px;
-  background: var(--color-surface-hover);
-  color: var(--color-accent);
+  background: var(--color-surface);
+  color: var(--ws-accent-text);
   font-size: 12px;
   font-weight: 700;
   vertical-align: middle;
@@ -38,7 +38,7 @@
 }
 
 .moreText {
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 .doors {
@@ -129,11 +129,11 @@
 }
 
 .hit {
-  color: var(--color-success);
+  color: var(--ws-success-text);
 }
 
 .miss {
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 .console {
@@ -201,7 +201,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
   font: inherit;
   cursor: pointer;
 }
@@ -258,7 +258,7 @@
 }
 
 .example code {
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
   overflow-wrap: anywhere;
 }
 

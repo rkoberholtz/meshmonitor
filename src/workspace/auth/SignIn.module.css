@@ -256,7 +256,7 @@
   padding: 0 8px;
   border: 0;
   background: none;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
   font: inherit;
   font-size: 15px;
   font-weight: 600;
@@ -299,7 +299,7 @@
 
 .error > svg {
   flex: none;
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 .errorText {

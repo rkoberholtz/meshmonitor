@@ -129,12 +129,12 @@
 .spoof {
   display: inline-flex;
   vertical-align: middle;
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
 }
 
 .loader td {
   text-align: center;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
   cursor: pointer;
 }
 
@@ -194,7 +194,7 @@
 .listLoader {
   display: block;
   text-align: center;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 .listRow[data-selected] {

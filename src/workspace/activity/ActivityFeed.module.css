@@ -238,7 +238,7 @@
   min-height: 44px;
   display: inline-flex;
   align-items: center;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 .push {
@@ -251,7 +251,7 @@
 }
 
 .push a {
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 /* The sidebar header's bell (36 px, desktop). */

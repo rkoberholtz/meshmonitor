@@ -132,11 +132,11 @@
 
 .warning > svg {
   flex: none;
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 .error {
   margin: 12px 0 0;
-  color: var(--color-error);
+  color: var(--ws-error-text);
   font-size: 14px;
 }

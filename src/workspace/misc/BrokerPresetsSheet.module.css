@@ -1,7 +1,7 @@
 /* Saved broker presets and Save as preset (boards 17-08 / 17-15). */
 .body { display: flex; flex-direction: column; gap: 12px; padding: 4px 20px 12px; }
 .hint { margin: 0; color: var(--color-text-subtle); font-size: 13px; line-height: 1.45; }
-.error { margin: 0; color: var(--color-error); font-size: 13px; line-height: 1.4; }
+.error { margin: 0; color: var(--ws-error-text); font-size: 13px; line-height: 1.4; }
 
 .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .body[data-phone] .list { border: 1px solid var(--color-surface); border-radius: 12px; }
@@ -11,7 +11,7 @@
 .rowName { font-weight: 700; color: var(--color-text); overflow-wrap: anywhere; }
 .endpoint { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: var(--color-text-subtle); overflow-wrap: anywhere; }
 .rowActions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.ask { flex: 1; min-width: 0; color: var(--color-error); font-weight: 600; }
+.ask { flex: 1; min-width: 0; color: var(--ws-error-text); font-weight: 600; }
 .end { margin-left: auto; }
 
 .form { display: flex; flex-direction: column; gap: 10px; }
@@ -44,4 +44,4 @@
 .body[data-phone] .button, .foot[data-phone] .button { min-height: 44px; }
 .button:disabled { opacity: 0.5; cursor: not-allowed; }
 .primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-text); }
-.danger { color: var(--color-error); border-color: var(--color-error); }
+.danger { color: var(--ws-error-text); border-color: var(--color-error); }

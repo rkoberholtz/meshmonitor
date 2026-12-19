@@ -100,7 +100,7 @@
 }
 
 .item[data-danger] .itemLabel {
-  color: var(--color-danger);
+  color: var(--ws-danger-text);
 }
 
 .itemText {
@@ -124,7 +124,7 @@
 }
 
 .reason {
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
 }
 
 .select {

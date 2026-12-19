@@ -9,5 +9,5 @@
   box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 10px; border: 1px solid var(--color-border);
   border-radius: 8px; background: var(--color-bg-sunken); color: var(--color-text); font: inherit;
 }
-.link { font-size: 13px; color: var(--color-accent); }
-.error { margin: 0; font-size: 13px; color: var(--color-error); }
+.link { font-size: 13px; color: var(--ws-accent-text); }
+.error { margin: 0; font-size: 13px; color: var(--ws-error-text); }

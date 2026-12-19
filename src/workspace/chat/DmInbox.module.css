@@ -225,7 +225,7 @@
 }
 
 .pinned {
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 /* Phone targets are at least 44 px (desktop controls stay 36 px). */

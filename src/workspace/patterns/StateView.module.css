@@ -7,8 +7,8 @@
 .state[data-phone][data-kind='error'] .icon { align-self: flex-start; }
 .loading { margin: 0; font-size: 15px; color: var(--color-text-subtle); }
 .icon { display: inline-flex; color: var(--color-text-subtle); }
-.state[data-kind='error'] .icon { color: var(--color-error); }
-.state[data-kind='noPermission'] .icon { color: var(--color-warning); }
+.state[data-kind='error'] .icon { color: var(--ws-error-text); }
+.state[data-kind='noPermission'] .icon { color: var(--ws-warning-text); }
 .title { margin: 0; font-size: 15px; font-weight: 600; color: var(--color-text); }
 .state[data-kind='error'] .title { font-size: 20px; }
 .state[data-kind='noPermission'] .title { font-weight: 400; line-height: 1.45; }

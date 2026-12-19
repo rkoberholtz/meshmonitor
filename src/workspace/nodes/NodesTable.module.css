@@ -360,7 +360,7 @@
 
 .star {
   width: 24px;
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
 }
 
 .node {
@@ -400,7 +400,7 @@
 }
 
 .risk {
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 .id {
@@ -500,7 +500,7 @@
 
 .fav {
   flex: none;
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
 }
 
 .time {

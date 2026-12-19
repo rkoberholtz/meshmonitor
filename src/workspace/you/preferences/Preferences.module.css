@@ -59,7 +59,7 @@
 }
 
 .link {
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 /* A card body that is not a list of setting rows. */

@@ -54,7 +54,7 @@
   border: 0;
   border-radius: 6px;
   background: none;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
   font: inherit;
   font-weight: 700;
   text-decoration: underline;
@@ -83,7 +83,7 @@
 }
 
 .markers li[data-warn] {
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
   font-weight: 600;
 }
 

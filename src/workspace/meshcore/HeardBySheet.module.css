@@ -48,12 +48,12 @@
 }
 
 .ok {
-  color: var(--color-success);
+  color: var(--ws-success-text);
   font-size: 14px;
 }
 
 .missing {
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
   font-size: 14px;
 }
 

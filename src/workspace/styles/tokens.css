@@ -1,11 +1,108 @@
 /*
  * Workspace-only colour roles built from the theme's tokens (src/App.css is
- * not changed). --ws-warning-text: warning words as text. The theme's warning
- * hue alone is too faint as text in light themes (latte #df8e1d on #e6e9ef is
- * 2.15:1), so it leans toward the text colour: latte 5.35:1 on --color-bg and
- * 4.97:1 on --color-bg-raised; mocha 9.0:1 or better. Icons and borders keep
- * --color-warning.
+ * not changed): the accent and status colours as text. Their own hues are made
+ * for fills and are too faint as words in some themes (latte's warning is
+ * 2:1), so `--ws-<role>-text` is the same hue, darker or lighter where a theme
+ * needs it, 4.5:1 on every page background (onFillContrast.test.ts). A custom
+ * theme gets its own colours as it set them; its warning leans toward its text
+ * colour. Fills and borders keep `--color-<role>`.
  */
 :root {
+  --ws-accent-text: var(--color-accent);
+  --ws-accent-alt-text: var(--color-accent-alt);
+  --ws-success-text: var(--color-success);
+  --ws-error-text: var(--color-error);
+  --ws-danger-text: var(--color-danger);
   --ws-warning-text: color-mix(in srgb, var(--color-warning) 25%, var(--color-text));
+  --ws-caution-text: var(--color-caution);
+  --ws-info-text: var(--color-info);
+}
+
+:root[data-theme='latte'] {
+  --ws-accent-text: #1750bf;
+  --ws-accent-alt-text: #7230c9;
+  --ws-success-text: #28651b;
+  --ws-error-text: #b00d30;
+  --ws-danger-text: #9f3039;
+  --ws-warning-text: #7b4e10;
+  --ws-caution-text: #983c07;
+  --ws-info-text: #025e83;
+}
+
+:root[data-theme='frappe'] {
+  --ws-accent-text: #9ab4f0;
+  --ws-accent-alt-text: #cea5e8;
+  --ws-error-text: #eda0a2;
+  --ws-danger-text: #eca1a4;
+  --ws-caution-text: #efa27a;
+}
+
+:root[data-theme='macchiato'] {
+  --ws-error-text: #ed8897;
+}
+
+:root[data-theme='nord'] {
+  --ws-accent-text: #a9bfd5;
+  --ws-accent-alt-text: #ceb6ca;
+  --ws-success-text: #acc498;
+  --ws-error-text: #e0b2b6;
+  --ws-danger-text: #e0b2b6;
+  --ws-caution-text: #e1b2a3;
+  --ws-info-text: #9cc4c3;
+}
+
+:root[data-theme='dracula'] {
+  --ws-accent-text: #afb7d1;
+  --ws-accent-alt-text: #caa8fa;
+  --ws-error-text: #ff9c9c;
+  --ws-danger-text: #ff9c9c;
+}
+
+:root[data-theme='solarized-dark'] {
+  --ws-accent-text: #4da0da;
+  --ws-accent-alt-text: #9194d3;
+  --ws-success-text: #90a217;
+  --ws-error-text: #e87876;
+  --ws-danger-text: #e176aa;
+  --ws-warning-text: #bc9417;
+  --ws-caution-text: #db835e;
+  --ws-info-text: #3ba9a0;
+}
+
+:root[data-theme='solarized-light'] {
+  --ws-accent-text: #1e6ca4;
+  --ws-accent-alt-text: #5d61a9;
+  --ws-success-text: #606e00;
+  --ws-error-text: #c42c2a;
+  --ws-danger-text: #ba3072;
+  --ws-warning-text: #826300;
+  --ws-caution-text: #b34213;
+  --ws-info-text: #1e726c;
+}
+
+:root[data-theme='gruvbox-dark'] {
+  --ws-error-text: #fc6a59;
+  --ws-danger-text: #fc6a59;
+}
+
+:root[data-theme='gruvbox-light'] {
+  --ws-success-text: #6d680d;
+  --ws-error-text: #c6231c;
+  --ws-info-text: #3c7050;
+}
+
+:root[data-theme='high-contrast-dark'] {
+  --ws-error-text: #ff1717;
+}
+
+:root[data-theme='high-contrast-light'] {
+  --ws-success-text: #007800;
+  --ws-caution-text: #af4700;
+  --ws-info-text: #006f92;
+}
+
+:root[data-theme='tritanopia'] {
+  --ws-accent-text: #dc5798;
+  --ws-danger-text: #dc5a79;
+  --ws-caution-text: #d95c7d;
 }

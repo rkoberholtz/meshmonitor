@@ -54,7 +54,7 @@
 
 .ack[data-ack='failed'],
 .ack[data-ack='timeout'] {
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 .row[data-row-target]:focus-visible {
@@ -234,7 +234,7 @@ button.chip:focus-visible {
   margin: 0 0 2px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--color-accent-alt);
+  color: var(--ws-accent-alt-text);
 }
 
 .bubbleText {

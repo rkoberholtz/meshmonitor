@@ -25,7 +25,7 @@
   justify-content: center;
   gap: 6px;
   border-top: 1px solid var(--color-border-subtle);
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
   font-weight: 600;
   text-decoration: none;
 }

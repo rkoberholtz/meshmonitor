@@ -71,7 +71,7 @@
 
 .avatar {
   border-radius: 22px;
-  background: var(--color-surface-hover);
+  background: var(--color-surface);
   color: var(--color-text);
 }
 

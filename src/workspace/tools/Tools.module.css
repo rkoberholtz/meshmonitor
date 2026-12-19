@@ -274,7 +274,7 @@
 }
 
 .tile[data-alert] .tileCount {
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
 }
 
 .tileLine {
@@ -485,7 +485,7 @@
 }
 
 .message[data-error] {
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 /* 16-06: Quiet nodes. */
@@ -589,7 +589,7 @@
   border: 1px solid var(--color-error);
   border-radius: 12px;
   background: none;
-  color: var(--color-error);
+  color: var(--ws-error-text);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -696,7 +696,7 @@
   padding: 0 4px;
   border: 0;
   background: none;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
   font: inherit;
   font-weight: 600;
   cursor: pointer;

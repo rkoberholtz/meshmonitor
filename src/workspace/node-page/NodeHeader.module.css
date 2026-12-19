@@ -9,7 +9,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
   font-weight: 500;
   text-decoration: none;
 }
@@ -80,7 +80,7 @@
 }
 
 .star {
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
 }
 
 .meta {

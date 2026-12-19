@@ -81,11 +81,11 @@
 }
 
 .counter[data-level='warn'] {
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
 }
 
 .counter[data-level='over'] {
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 .textarea,
@@ -113,7 +113,7 @@
 
 .error {
   margin: 0;
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 .warning {
@@ -127,7 +127,7 @@
 }
 
 .warning strong {
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
 }
 
 .buttons {
