@@ -21,8 +21,11 @@ describe('13-16-server-list', () => {
   it('a settings viewer gets Security & privacy (the hosted documents) and Map & tiles (view only); Backup is admins only (#6647)', async () => {
     renderServer('/server', { phone: true, permissions: grants({ read: true }) });
     const row = await screen.findByRole('link', { name: /Security & privacy/ });
-    const card = row.parentElement as HTMLElement;
-    expect(within(card).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/server/security', '/server/map']);
+    const region = (name: string) => within(screen.getByRole('region', { name })).getAllByRole('link').map((a) => a.getAttribute('href'));
+    expect(row).toBeInTheDocument();
+    expect(region('Mesh & map')).toEqual(['/server/map']);
+    expect(region('Security & backup')).toEqual(['/server/security']);
+    expect(screen.queryByRole('region', { name: 'Basics' })).toBeNull();
   });
 
   it('the note does not offer Backup to settings users: it is admins only (#6365 U41)', async () => {
@@ -35,6 +38,6 @@ describe('13-16-server-list', () => {
 
   it('a phone category page goes back to the list', async () => {
     renderServer('/server/backup', { phone: true });
-    expect(await screen.findByRole('link', { name: /Server/ })).toHaveAttribute('href', '/server');
+    expect(await screen.findByRole('link', { name: /Global Settings/ })).toHaveAttribute('href', '/server');
   });
 });

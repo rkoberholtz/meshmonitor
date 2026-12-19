@@ -436,3 +436,8 @@
   color: var(--color-text);
   font-size: 14px;
 }
+
+.example {
+  color: var(--color-text);
+  white-space: nowrap;
+}

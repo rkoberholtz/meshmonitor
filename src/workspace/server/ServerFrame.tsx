@@ -1,6 +1,6 @@
 /**
  * The frame of a Server page (Task 6.4): You's page frame with the scope
- * line (PrefsFrame), "Server" as the phone's way back, and the page's gate
+ * line (PrefsFrame), "Global Settings" as the phone's way back, and the page's gate
  * (s13n2). A direct link to a page the user cannot open shows today's
  * no-permission state and reads nothing.
  */

@@ -22,10 +22,15 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import type { UiIconName } from '../../components/icons';
 
+/** The list's headings, in order. */
+export const SERVER_GROUPS = ['basics', 'mesh', 'protection', 'extras'] as const;
+export type ServerGroup = (typeof SERVER_GROUPS)[number];
+
 export type ServerGate = 'read' | 'write' | 'admin';
 
 export interface ServerEntry {
   key: string;
+  group: ServerGroup;
   label: string;
   /** The page, under `/server/`. */
   path: string;
@@ -34,18 +39,18 @@ export interface ServerEntry {
 }
 
 const ENTRIES: Array<Omit<ServerEntry, 'label'> & { labelKey: string }> = [
-  { key: 'devices', labelKey: 'workspace.server.nav.devices', path: 'devices', icon: 'radioSignal', gate: 'admin' },
-  { key: 'general', labelKey: 'workspace.server.general', path: 'general', icon: 'settings', gate: 'write' },
-  { key: 'notification-services', labelKey: 'workspace.server.nav.notification_services', path: 'notification-services', icon: 'notifications', gate: 'admin' },
-  { key: 'security', labelKey: 'workspace.server.nav.security', path: 'security', icon: 'security', gate: 'read' },
-  { key: 'backup', labelKey: 'workspace.server.nav.backup', path: 'backup', icon: 'server', gate: 'admin' },
-  { key: 'channel-database', labelKey: 'workspace.server.nav.channel_database', path: 'channel-database', icon: 'key', gate: 'admin' },
-  { key: 'scripts', labelKey: 'workspace.server.nav.scripts', path: 'scripts', icon: 'terminal', gate: 'admin' },
-  { key: 'map', labelKey: 'workspace.server.nav.map', path: 'map', icon: 'map', gate: 'read' },
-  { key: 'embed', labelKey: 'workspace.server.nav.embed', path: 'embed', icon: 'code', gate: 'admin' },
-  { key: 'background-jobs', labelKey: 'workspace.server.nav.background_jobs', path: 'background-jobs', icon: 'time', gate: 'write' },
-  { key: 'integrations', labelKey: 'workspace.server.nav.integrations', path: 'integrations', icon: 'package', gate: 'write' },
-  { key: 'analytics', labelKey: 'workspace.server.nav.analytics', path: 'analytics', icon: 'reports', gate: 'admin' },
+  { key: 'general', group: 'basics', labelKey: 'workspace.server.general', path: 'general', icon: 'settings', gate: 'write' },
+  { key: 'devices', group: 'basics', labelKey: 'workspace.server.nav.devices', path: 'devices', icon: 'radioSignal', gate: 'admin' },
+  { key: 'notification-services', group: 'basics', labelKey: 'workspace.server.nav.notification_services', path: 'notification-services', icon: 'notifications', gate: 'admin' },
+  { key: 'map', group: 'mesh', labelKey: 'workspace.server.nav.map', path: 'map', icon: 'map', gate: 'read' },
+  { key: 'channel-database', group: 'mesh', labelKey: 'workspace.server.nav.channel_database', path: 'channel-database', icon: 'key', gate: 'admin' },
+  { key: 'background-jobs', group: 'mesh', labelKey: 'workspace.server.nav.background_jobs', path: 'background-jobs', icon: 'time', gate: 'write' },
+  { key: 'security', group: 'protection', labelKey: 'workspace.server.nav.security', path: 'security', icon: 'security', gate: 'read' },
+  { key: 'backup', group: 'protection', labelKey: 'workspace.server.nav.backup', path: 'backup', icon: 'server', gate: 'admin' },
+  { key: 'scripts', group: 'extras', labelKey: 'workspace.server.nav.scripts', path: 'scripts', icon: 'terminal', gate: 'admin' },
+  { key: 'integrations', group: 'extras', labelKey: 'workspace.server.nav.integrations', path: 'integrations', icon: 'package', gate: 'write' },
+  { key: 'embed', group: 'extras', labelKey: 'workspace.server.nav.embed', path: 'embed', icon: 'code', gate: 'admin' },
+  { key: 'analytics', group: 'extras', labelKey: 'workspace.server.nav.analytics', path: 'analytics', icon: 'reports', gate: 'admin' },
 ];
 
 /** Today's `#settings-<x>` sections that live on a Workspace page now. */
@@ -85,9 +90,18 @@ export function useServerAccess() {
   return { ready: !!authStatus, isAdmin, canWrite, canRead, allows };
 }
 
-/** The entries this user can open, in s13n0's order. */
+/** The entries this user can open, in the list's order. */
 export function useServerEntries(): ServerEntry[] {
   const { t } = useTranslation();
   const { allows } = useServerAccess();
   return ENTRIES.filter((e) => allows(e.gate)).map(({ labelKey, ...e }) => ({ ...e, label: t(labelKey) }));
+}
+
+/** Those entries under the list's headings; a group with nothing to open is left out. */
+export function useServerGroups(): Array<{ group: ServerGroup; title: string; entries: ServerEntry[] }> {
+  const { t } = useTranslation();
+  const entries = useServerEntries();
+  return SERVER_GROUPS.map((group) => ({ group, title: t(`workspace.server.group.${group}`), entries: entries.filter((e) => e.group === group) })).filter(
+    (g) => g.entries.length > 0,
+  );
 }

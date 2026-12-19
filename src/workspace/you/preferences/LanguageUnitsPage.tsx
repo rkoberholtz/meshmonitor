@@ -16,6 +16,7 @@ import { AVAILABLE_LANGUAGES } from '../../../config/i18n';
 import { useSettings, type DateFormat, type DistanceUnit, type TimeFormat } from '../../../contexts/SettingsContext';
 import type { SortOption as DashboardSortOption } from '../../../components/Dashboard/types';
 import type { SortDirection, SortField } from '../../../types/ui';
+import { formatDate, formatTime } from '../../../utils/datetime';
 import type { TemperatureUnit } from '../../../utils/temperature';
 import SettingGroup from '../../settings/kit/SettingGroup';
 import SettingRow from '../../settings/kit/SettingRow';
@@ -101,6 +102,16 @@ function LanguageRow() {
   );
 }
 
+/** What the setting does, and how it looks now. */
+function Example({ text: description, value }: { text: string; value: string }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      {description} <span className={styles.example}>{t('workspace.prefs.example', { value })}</span>
+    </>
+  );
+}
+
 function UnitsRows() {
   const { t } = useTranslation();
   const s = useSettings();
@@ -112,7 +123,7 @@ function UnitsRows() {
         k="timeFormat"
         id="units.timeFormat"
         label={t('settings.time_format_label')}
-        help={t('settings.time_format_description')}
+        help={<Example text={t('settings.time_format_description')} value={formatTime(new Date(), s.timeFormat)} />}
         options={[
           { value: '12', label: t('settings.time_12_hour') },
           { value: '24', label: t('settings.time_24_hour') },
@@ -125,7 +136,7 @@ function UnitsRows() {
         k="dateFormat"
         id="units.dateFormat"
         label={t('settings.date_format_label')}
-        help={t('settings.date_format_description')}
+        help={<Example text={t('settings.date_format_description')} value={formatDate(new Date(), s.dateFormat)} />}
         options={[
           { value: 'MM/DD/YYYY', label: t('settings.date_mdy') },
           { value: 'DD/MM/YYYY', label: t('settings.date_dmy') },

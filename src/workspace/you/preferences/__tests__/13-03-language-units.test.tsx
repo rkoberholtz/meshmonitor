@@ -41,6 +41,17 @@ describe('13-03-language-units', () => {
     await waitFor(() => expect(log.settings).toContainEqual({ linkPreviewsEnabled: '0' }));
   });
 
+  it('the time and date rows show how they look now, and follow the choice', async () => {
+    renderPrefs('/preferences/language');
+    const format = await screen.findByRole('radiogroup', { name: 'Time Format' });
+    fireEvent.click(within(format).getByRole('radio', { name: /24/ }));
+    expect(await screen.findByText(/^Example: \d{2}:\d{2}$/)).toBeInTheDocument();
+    fireEvent.click(within(format).getByRole('radio', { name: /12/ }));
+    expect(await screen.findByText(/^Example: \d{1,2}:\d{2} [AP]M$/i)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Date Format'), { target: { value: 'YYYY-MM-DD' } });
+    expect(await screen.findByText(/^Example: \d{4}-\d{2}-\d{2}$/)).toBeInTheDocument();
+  });
+
   it('a viewer without settings:write may change only the language', async () => {
     const { log } = renderPrefs('/preferences/language', { permissions: { global: {}, bySource: {} } });
     await screen.findByText('Time Format');
