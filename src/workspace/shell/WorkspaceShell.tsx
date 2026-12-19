@@ -45,6 +45,8 @@ import SettingsSearch from '../settings/SettingsSearch';
 import { canReadMessages, isMeshtasticFamily, listFor } from './deviceTabs';
 import DeviceRail from './DeviceRail';
 import MainMenu from './MainMenu';
+import DevicesMenu from './DevicesMenu';
+import OverviewBar from './OverviewBar';
 import ListPane from './ListPane';
 import { useNavStyle } from './useNavStyle';
 import DeviceSidebar, { type SidebarMode } from './DeviceSidebar';
@@ -70,6 +72,8 @@ const SIDEBAR = 270;
 /** The labelled main menu and the pane beside it (useNavStyle). */
 const MENU = 232;
 const PANE = 248;
+/** Its device cards, on the all-devices pages. */
+const CARDS = 300;
 
 function modeOf(pathname: string, sourceType: string | undefined): SidebarMode {
   if (matchPath('/source/:id/settings/*', pathname) && !['meshcore', 'reticulum'].includes(sourceType ?? '') && !isMeshCoreMqttFedSourceType(sourceType)) {
@@ -286,18 +290,21 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
   const list = mode === 'device' && source && isMeshtasticFamily(source.type) ? listFor(location.pathname) : null;
   const showSidebar = !isPhone && !firstRun && (menu ? mode !== 'overview' && mode !== 'device' : !narrow || drawerOpen);
   // The rail grows by the left inset (a landscape cutout, #6804), so the frame does too.
-  const width = menu ? MENU + (showSidebar || list ? PANE : 0) : narrow ? RAIL : RAIL + SIDEBAR;
+  const devicesPage = menu && mode === 'overview';
+  const menuWidth = devicesPage ? CARDS : MENU;
+  const width = menu ? menuWidth + (showSidebar || list ? PANE : 0) : narrow ? RAIL : RAIL + SIDEBAR;
   const frame = {
     '--ws-frame-width': `calc(${width}px + env(safe-area-inset-left, 0px))`,
-    ...(menu && { '--ws-rail-width': `calc(${MENU}px + env(safe-area-inset-left, 0px))`, '--ws-sidebar-width': `${PANE}px` }),
+    ...(menu && { '--ws-rail-width': `calc(${menuWidth}px + env(safe-area-inset-left, 0px))`, '--ws-sidebar-width': `${PANE}px` }),
   } as CSSProperties;
 
   return (
     <ShellDevicesContext.Provider value={{ sources, loading: sourcesLoading, home, openSearch, openSettingsSearch, overviewDrafts: overviewDrafts.current }}>
       {/* One tree for both layouts: only the chrome changes at 768 px, so the open page stays mounted. */}
       <div className={styles.shell} data-workspace-shell="" style={isPhone ? undefined : frame}>
-        {menu && (
-          <MainMenu sources={sources} source={(onDevicePage ? source : mode === 'overview' ? null : home) ?? null} openId={openId} onSearch={openSearch} />
+        {devicesPage && <DevicesMenu sources={sources} />}
+        {menu && !devicesPage && (
+          <MainMenu sources={sources} source={(onDevicePage ? source : home) ?? null} openId={openId} onSearch={openSearch} />
         )}
         {!isPhone && !menu && (
           <DeviceRail
@@ -340,7 +347,8 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
         </div>
         {!isPhone && narrow && drawerOpen && <div className={styles.backdrop} onClick={() => closeDrawer(true)} aria-hidden="true" />}
         {/* A div, not <main>: re-hosted pages bring their own <main>. */}
-        <div className={isPhone ? `${styles.main} ${styles.phone}` : `${styles.main} ${styles.framed}`}>
+        <div className={isPhone ? `${styles.main} ${styles.phone}` : `${styles.main} ${styles.framed} ${devicesPage ? styles.barred : ''}`}>
+          {devicesPage && <OverviewBar />}
           <PhoneShell phone={isPhone} sources={sources} openId={openId} home={home} mode={mode}>
             {page}
           </PhoneShell>
