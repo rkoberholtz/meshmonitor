@@ -1,6 +1,6 @@
 /**
  * You › Layout (boards r2-you-layout, s3-layout; spec §5.1–5.2): the user's
- * own choice of Classic or Workspace, and two Workspace display preferences.
+ * own choice of Classic or Workspace, and the Workspace display preferences.
  *
  * Choosing a layout saves the `layout` preference and lets the gate re-read
  * it, so the page swaps to that layout at once (and on the user's other
@@ -23,6 +23,7 @@ import { useUserPreferences } from '../prefs/useUserPreferences';
 import { asLayout, type Layout } from '../layout/resolveLayout';
 import { useLayout } from '../layout/useLayout';
 import { useIsPhone } from '../shell/useIsPhone';
+import { asNavStyle, NAV_STYLE_KEY } from '../shell/useNavStyle';
 import styles from './LayoutPage.module.css';
 
 const LAYOUTS: Layout[] = ['classic', 'workspace'];
@@ -159,6 +160,10 @@ export default function LayoutPage() {
 
       <h2 className={styles.groupTitle}>{t('workspace.layout.in_workspace')}</h2>
       <div className={styles.group}>
+        {!isPhone && select(t('workspace.layout.navigation'), asNavStyle(prefs[NAV_STYLE_KEY]), NAV_STYLE_KEY, [
+          ['icons', t('workspace.layout.navigation_icons')],
+          ['menu', t('workspace.layout.navigation_menu')],
+        ])}
         {select(t('workspace.layout.messages_as'), messageStyle, 'workspace.messageStyle', [
           ['rows', t('workspace.layout.messages_rows')],
           ['bubbles', t('workspace.layout.messages_bubbles')],

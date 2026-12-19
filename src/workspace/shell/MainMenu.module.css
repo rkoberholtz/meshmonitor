@@ -1,0 +1,142 @@
+/* The labelled main menu, in the device rail's place (useNavStyle). */
+.menu {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--ws-rail-width);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 0 calc(8px + env(safe-area-inset-bottom, 0px)) env(safe-area-inset-left, 0px);
+  background: var(--color-bg-sunken);
+  border-right: 1px solid var(--color-surface);
+  z-index: 20;
+}
+
+.switcher {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  margin: 0 12px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 10px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.switcher:hover {
+  background: var(--color-surface);
+}
+
+.switcher:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.switcherName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.square {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  /* As on the rail: device colours are chart hues, set against --color-bg. */
+  color: var(--color-bg);
+}
+
+.plain {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.status {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 12px 0 22px;
+}
+
+.summary {
+  flex: none;
+  margin: 0;
+  padding: 10px 12px 6px 22px;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 4px 12px 12px;
+}
+
+.group {
+  margin-top: 8px;
+}
+
+.groupTitle {
+  margin: 0;
+  padding: 6px 10px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.badge {
+  flex: none;
+  margin-left: auto;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: var(--color-error);
+  color: var(--color-bg-sunken);
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.foot {
+  flex: none;
+  padding: 8px 12px 0;
+  border-top: 1px solid var(--color-surface);
+}
+
+.avatar {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-left: -5px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 700;
+}

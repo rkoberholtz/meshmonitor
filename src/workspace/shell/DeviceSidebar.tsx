@@ -231,6 +231,15 @@ function Frame({ title, header, children }: { title: string; header?: ReactNode;
  * The status line opens the device's Connection card (ds6, Task 6.7).
  */
 function DeviceHeader({ source }: { source: WorkspaceSource }) {
+  return (
+    <div className={styles.head}>
+      <DeviceTools source={source} title={<h2 className={styles.title} title={source.name}>{source.name}</h2>} />
+    </div>
+  );
+}
+
+/** The header's contents, under `title` if given: the labelled menu names the device in its switcher instead. */
+export function DeviceTools({ source, title }: { source: WorkspaceSource; title?: ReactNode }) {
   const { t } = useTranslation();
   const { authStatus, hasPermission } = useAuth();
   const protocol = activityProtocolOf(source.type);
@@ -255,9 +264,9 @@ function DeviceHeader({ source }: { source: WorkspaceSource }) {
       : label;
   const [cardOpen, setCardOpen] = useState(false);
   return (
-    <div className={styles.head}>
+    <>
       <div className={styles.headText}>
-        <h2 className={styles.title} title={source.name}>{source.name}</h2>
+        {title}
         <button type="button" className={styles.status} aria-haspopup="dialog" onClick={() => setCardOpen(true)}>
           <span className={styles.dot} data-status={source.status} aria-hidden="true" />
           <span>{line}</span>
@@ -270,6 +279,6 @@ function DeviceHeader({ source }: { source: WorkspaceSource }) {
           <UiIcon name="settings" size={18} />
         </NavLink>
       )}
-    </div>
+    </>
   );
 }
