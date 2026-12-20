@@ -1,11 +1,11 @@
 /**
- * The Reticulum status line (board 9-01, note s9n0), above every desktop view:
+ * The Reticulum status line (board 9-01, note s9n0), under every desktop view:
  * the connection, the raw mode (own, attach or tcp_peer), "N destinations ·
  * N interfaces", the first Up RNode's badge (Connected, Battery, Airtime, one
  * at a time as today's header badge rotates them; a screen reader hears all
  * three) and Refresh. It reads the screen's one poll; Refresh is today's
- * re-fetch of the same five reads, once per press. An error replaces it with
- * today's message and Retry.
+ * re-fetch of the same five reads, once per press. An error replaces it, above
+ * the page, with today's message and Retry.
  */
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';

@@ -77,7 +77,8 @@ import { useIsPhone } from '../shell/useIsPhone';
 import type { MeshCoreScreenKind } from '../meshcore/MeshCoreScreen';
 import { isMqttOnlySourceType } from '../../utils/nodeTransport';
 import { BUILTIN_IDS } from '../automations/ids';
-import { isMeshtasticFamily } from '../shell/deviceTabs';
+import { isMeshtasticFamily, useDeviceTab } from '../shell/deviceTabs';
+import { useChannelsPath } from '../shell/useChannelsPath';
 import { INFO_GROUPS, type InfoGroup } from '../tools/deviceTools';
 import StateView from '../patterns/StateView';
 import PhoneDeviceHeader from '../meshcore/PhoneDeviceHeader';
@@ -97,6 +98,8 @@ const ChannelThread = lazy(() => import('../chat/ChannelThread.tsx'));
 const DmConversation = lazy(() => import('../chat/DmConversation.tsx'));
 /** `channel/<n>` and `channel/<n>/beacons`: the Workspace chat (Task 2.3). */
 const CHAT_PATH = /^channel\/(\d+)(\/beacons)?\/?$/;
+/** A Meshtastic device's Channels, which leads to one channel. */
+const CHANNELS_PATH = /^channels\/?$/;
 /** `dm/<nodeId>`: the Workspace DM (Task 2.4). */
 const DM_PATH = /^dm\/([^/]+)\/?$/;
 const DmInbox = lazy(() => import('../chat/DmInbox.tsx'));
@@ -182,6 +185,7 @@ export default function WorkspaceSource() {
   // What the re-hosted App sees (Meshtastic family), and the hash the real URL needs for it.
   const classic = classicSourceLocation(location);
   const hashTarget = useHashTarget(classic.hash);
+  const channelsPath = useChannelsPath(source, useDeviceTab(source)('channels'));
 
   // Every branch below renders its page next to any <Redirect>, never in its
   // place, so a URL fix-up does not remount the page.
@@ -442,6 +446,13 @@ export default function WorkspaceSource() {
         <ChannelThread key={sourceId} sourceId={sourceId} source={source} channel={Number(chat[1])} view={chat[2] ? 'beacons' : 'thread'} />
       </Rehost>
     );
+  }
+
+  // Channels with no channel named: the one last open, else the first. Without one, Classic's page says so.
+  if (source && CHANNELS_PATH.test(splat)) {
+    // The grants pick the channel: wait for them, so Classic's page is not drawn first.
+    if (authLoading) return <StateView kind="loading" page />;
+    if (channelsPath && channelsPath !== `${base}/channels`) return <Navigate replace to={channelsPath} />;
   }
 
   const dm = source && splat.match(DM_PATH);

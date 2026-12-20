@@ -12,6 +12,8 @@
   overflow-y: auto;
   box-sizing: border-box;
   padding: 16px 24px 32px;
+  --ws-dock-bleed-x: 24px;
+  --ws-dock-bleed-y: 32px;
   display: flex;
   flex-direction: column;
   gap: 16px;

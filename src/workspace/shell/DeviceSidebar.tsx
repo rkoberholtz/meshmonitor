@@ -22,6 +22,7 @@ import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 're
 import { NavLink, matchPath, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import AdvertRow from './AdvertRow';
+import { useNavStyle } from './useNavStyle';
 import { useAuth } from '../../contexts/AuthContext';
 import { UiIcon, type UiIconName } from '../../components/icons';
 import { deviceConfigurationNav, mapNav } from '../../components/nav/sourceNavEntries';
@@ -71,6 +72,8 @@ interface DeviceSidebarProps {
 export default function DeviceSidebar({ mode, source, onNavigate, onSearch }: DeviceSidebarProps) {
   const { t } = useTranslation();
   const tab = useDeviceTab(source);
+  // The labelled menu has them under the device already.
+  const navMenu = useNavStyle() === 'menu';
   const { pathname: here } = useLocation();
   // navigator.platform (deprecated) read once per mount, not on every render.
   const mac = useMemo(isMac, []);
@@ -96,7 +99,7 @@ export default function DeviceSidebar({ mode, source, onNavigate, onSearch }: De
   if (mode === 'settings') {
     return (
       <aside className={styles.sidebar} aria-label={source.name}>
-        <SettingsList sourceId={source.id} sourceName={source.name} sourceType={source.type} variant="sidebar" onNavigate={onNavigate} />
+        <SettingsList sourceId={source.id} sourceName={source.name} sourceType={source.type} variant="sidebar" onNavigate={onNavigate} underHead={navMenu ? undefined : <AdvertRow source={source} />} />
       </aside>
     );
   }

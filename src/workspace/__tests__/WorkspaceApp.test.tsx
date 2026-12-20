@@ -139,7 +139,8 @@ describe('WorkspaceApp routes (spec §5.5)', () => {
     [`${g2}/channel/0`, 'channel-thread'],
     [`${g2}/channel/0/beacons`, 'channel-thread'],
     [`/source/${SOURCE_IDS.mqtt}/channel/2`, 'channel-thread'],
-    [`${g2}/channels`, 'app'],
+    // With no channel named, the one last open, else the first.
+    [`${g2}/channels`, 'channel-thread'],
     // A Meshtastic DM is the Workspace's own conversation, with App not mounted (Task 2.4, Ruling AD).
     [`${g2}/dm/!a1b2c301`, 'dm-conversation'],
     [`/source/${SOURCE_IDS.mqtt}/dm/!a1b2c301`, 'dm-conversation'],
@@ -381,6 +382,17 @@ describe('WorkspaceApp routes (spec §5.5)', () => {
 });
 
 describe('redirects', () => {
+  it('Channels with no channel named opens the one last open, else the first, without drawing App', async () => {
+    localStorage.setItem('mm.workspace.lastChannel', JSON.stringify({ [SOURCE_IDS.g2]: 2 }));
+    const { unmount } = renderAt(`${g2}/channels`);
+    await waitFor(() => expect(realUrl()).toBe(`${g2}/channel/2`));
+    unmount();
+    localStorage.removeItem('mm.workspace.lastChannel');
+    renderAt(`${g2}/channels`);
+    await waitFor(() => expect(realUrl()).toBe(`${g2}/channel/0`));
+    expect(screen.queryByTestId('page-app')).toBeNull();
+  });
+
   it.each([
     ['/settings', true, '/server/general'],
     // Preferences are the Workspace's own (Task 6.3): no `#settings-` scroll target.
@@ -521,7 +533,7 @@ describe('unknown sources (Review Focus 4)', () => {
 
 describe('sockets (Ruling N)', () => {
   it.each([
-    [`${g2}/channels`, 'app'],
+    [`${g2}/channels`, 'channel-thread'],
     [`${heltec}/channels`, 'meshcore'],
     ['/overview/reports', 'reports-route'],
     ['/', 'overview-map'],

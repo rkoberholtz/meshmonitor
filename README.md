@@ -21,7 +21,7 @@ Most of it is in the **Workspace** layout (You › Layout). [See every differenc
 - **One menu for both radio types:** MeshCore and Meshtastic devices list their pages in the same order, under the same names. MeshCore adds Rooms. Channels and Rooms open on the last one you used, and Messages keeps its list beside the conversation.
 - **MeshCore adverts in one place:** Advert and Flood advert sit under the device's name on every page, in one style, and on the phone's home screen. Flood advert still asks first.
 - **One place for the whole install:** Automation Engine, Users and Audit Log are in Global Settings.
-- **Page tabs on phones:** Map, Channels, Messages, Dashboard and More. Tap a channel's name to switch channel.
+- **Page tabs on phones:** Map, Channels, Messages, Dashboard and More. Tap a channel's name to switch channel. Long names go on to a second line instead of being cut off.
 
 **Redesigned Workspace pages**
 
@@ -34,7 +34,7 @@ Most of it is in the **Workspace** layout (You › Layout). [See every differenc
 - **Packet Monitor:** MeshCore has the same controls as Meshtastic: search, type buttons, Columns, and one Filters button that shows how many filters are in use.
 - **MeshCore channel settings:** the list uses the whole width of the page.
 - **Page titles:** one size, starting at one height.
-- **Global Settings:** one name instead of two, pages organized by subject (radio networks, map, access, data, connected services) in a single column with their sections in the list, a Find a setting button, and live examples of the time and date formats.
+- **Global Settings:** one name instead of two, pages organized by subject (radio networks, map, access, data, connected services) in a single column with their sections in the list, a Find a setting button, and live examples of the time and date formats. Your own Preferences pages are a single column too.
 
 **Readable in every theme**
 

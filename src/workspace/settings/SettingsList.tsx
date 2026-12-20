@@ -20,7 +20,7 @@
  * No reply), and REMOTE ONLY (Node management, Remote console); In
  * MeshMonitor is about this server, so it is not listed.
  */
-import { useId, useMemo, useState, useEffect } from 'react';
+import { useId, useMemo, useState, useEffect, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { UiIcon, type UiIconName } from '../../components/icons';
@@ -121,11 +121,13 @@ export interface SettingsListProps {
   sourceName: string;
   sourceType: string;
   variant: 'sidebar' | 'page';
+  /** Under the device's name (its advert buttons). */
+  underHead?: ReactNode;
   /** Called after a row is followed (closes the drawer). */
   onNavigate?: () => void;
 }
 
-export default function SettingsList({ sourceId, sourceName, sourceType, variant, onNavigate }: SettingsListProps) {
+export default function SettingsList({ sourceId, sourceName, sourceType, variant, onNavigate, underHead }: SettingsListProps) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const { hasPermission, authStatus } = useAuth();
@@ -265,6 +267,7 @@ export default function SettingsList({ sourceId, sourceName, sourceType, variant
           </>
         )}
       </div>
+      {underHead}
       {canPick && (
         <div className={styles.picker}>
           <TargetPickerTrigger sourceId={sourceId} />

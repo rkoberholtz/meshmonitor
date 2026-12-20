@@ -23,7 +23,6 @@ import SettingRow from '../../settings/kit/SettingRow';
 import SettingSelect from '../../settings/kit/SettingSelect';
 import { AutoSelect, AutoToggle, SavedLine } from '../../settings/categories/autosave';
 import { useAutosaveValue } from '../../settings/useAutosaveSetting';
-import { useIsPhone } from '../../shell/useIsPhone';
 import { useShellMapPreferences, type ShellMapPreferences } from '../../shell/shellUnread';
 import SettingToggle from '../../settings/kit/SettingToggle';
 import apiService from '../../../services/api';
@@ -37,31 +36,26 @@ export const WEBLATE_URL = 'https://hosted.weblate.org/projects/meshmonitor/mesh
 
 export default function LanguageUnitsPage() {
   const { t } = useTranslation();
-  const isPhone = useIsPhone();
   const s = useSettings();
   return (
     <PrefsFrame categoryId="language" title={t('workspace.you.language_units')} icon="globe">
-      <div className={styles.columns} data-phone={isPhone || undefined}>
-        <div className={styles.column}>
-          <SettingGroup title={t('settings.language')}>
-            <LanguageRow />
-          </SettingGroup>
-          <UnitsRows />
-        </div>
-        <div className={styles.column}>
-          <SortingRows />
-          <SettingGroup title={t('settings.link_previews', 'Link Previews')}>
-            <AutoToggle
-              k="linkPreviewsEnabled"
-              id="link-previews.linkPreviewsEnabled"
-              label={t('settings.link_previews_enabled', 'Show link previews')}
-              help={t('settings.link_previews_description')}
-              {...notOff01(s.linkPreviewsEnabled)}
-              onSaved={s.setLinkPreviewsEnabled}
-            />
-          </SettingGroup>
-          <IncludeRepliesGroup />
-        </div>
+      <div className={styles.groups}>
+        <SettingGroup title={t('settings.language')}>
+          <LanguageRow />
+        </SettingGroup>
+        <UnitsRows />
+        <SortingRows />
+        <SettingGroup title={t('settings.link_previews', 'Link Previews')}>
+          <AutoToggle
+            k="linkPreviewsEnabled"
+            id="link-previews.linkPreviewsEnabled"
+            label={t('settings.link_previews_enabled', 'Show link previews')}
+            help={t('settings.link_previews_description')}
+            {...notOff01(s.linkPreviewsEnabled)}
+            onSaved={s.setLinkPreviewsEnabled}
+          />
+        </SettingGroup>
+        <IncludeRepliesGroup />
       </div>
     </PrefsFrame>
   );

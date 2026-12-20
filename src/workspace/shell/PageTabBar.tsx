@@ -15,10 +15,9 @@ import { mapNav } from '../../components/nav/sourceNavEntries';
 import { useAuth } from '../../contexts/AuthContext';
 import { useUnreadCounts } from '../../hooks/useUnreadCounts';
 import { appBasename } from '../../init';
-import type { ResourceType } from '../../types/permission';
 import { useActivity } from '../activity/useActivity';
-import { canOpenActivity, isMeshtasticFamily, useDeviceTab } from './deviceTabs';
-import { lastChannel } from './lastChannel';
+import { canOpenActivity, useDeviceTab } from './deviceTabs';
+import { useChannelsPath } from './useChannelsPath';
 import { useShowMqttMessages } from './shellUnread';
 import type { WorkspaceSource } from './useWorkspaceSources';
 import styles from './TabBar.module.css';
@@ -37,17 +36,6 @@ interface PageTab {
 }
 
 const sum = (counts: Record<string, number> | undefined) => Object.values(counts ?? {}).reduce((a, n) => a + n, 0);
-
-/** Where Channels leads: the channel last open, else the first one the viewer reads; other types list theirs on the device's Home. */
-function useChannelsPath(device: WorkspaceSource | null, tab: string | null): string | null {
-  const { hasPermission } = useAuth();
-  if (!device || !tab) return null;
-  const base = `/source/${encodeURIComponent(device.id)}`;
-  if (!isMeshtasticFamily(device.type)) return base;
-  const first = Array.from({ length: 8 }, (_, i) => i).find((i) => hasPermission(`channel_${i}` as ResourceType, 'read', { sourceId: device.id }));
-  const channel = lastChannel(device.id) ?? first;
-  return channel === undefined ? tab : `${base}/channel/${channel}`;
-}
 
 export default function PageTabBar({ device }: { device: WorkspaceSource | null }) {
   const { t } = useTranslation();

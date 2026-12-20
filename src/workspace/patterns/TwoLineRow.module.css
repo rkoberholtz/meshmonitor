@@ -86,3 +86,13 @@ button.row:focus-visible {
     min-height: 44px;
   }
 }
+
+/* A phone is too narrow for a long name on one line: it goes on to the next. */
+@media (max-width: 767px) {
+  .title {
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

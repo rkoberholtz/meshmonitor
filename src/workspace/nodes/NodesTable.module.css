@@ -583,3 +583,16 @@
 .gripWrap[aria-disabled='true'] {
   opacity: 0.4;
 }
+
+/* A phone's rows: the whole name, with its badges after it or under it. */
+@media (max-width: 767px) {
+  .rowTitle {
+    flex-wrap: wrap;
+    gap: 2px 6px;
+  }
+
+  .rowTitle .ellipsis {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

@@ -97,7 +97,7 @@ const GATE: Record<string, MeshCoreView> = {
  * Channel Database entry, which is fetched only when no slot is readable.
  * Shared by the desktop sidebar, the phone tab bar and the device Home.
  */
-export function useDeviceTab(source: WorkspaceSource | null | undefined): (key: string) => string | null {
+export function useDeviceTab(source: Pick<WorkspaceSource, 'id' | 'type'> | null | undefined): (key: string) => string | null {
   const { authStatus, hasPermission } = useAuth();
   const meshtastic = !!source && isMeshtasticFamily(source.type);
   const anySlot =

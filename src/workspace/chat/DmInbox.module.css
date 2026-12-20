@@ -247,3 +247,10 @@
 [data-phone] .markAll {
   min-height: 44px;
 }
+
+@media (max-width: 767px) {
+  .name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

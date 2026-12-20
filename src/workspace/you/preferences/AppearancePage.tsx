@@ -48,14 +48,10 @@ export default function AppearancePage() {
   const isPhone = useIsPhone();
   return (
     <PrefsFrame categoryId="appearance" title={t('settings.appearance')} icon="sun">
-      <div className={styles.columns} data-phone={isPhone || undefined}>
-        <div className={styles.column}>
-          <LookRows />
-        </div>
-        <div className={styles.column}>
-          <TapbackCard />
-          {isPhone ? <ThemesLink /> : <CustomThemeList />}
-        </div>
+      <div className={styles.groups}>
+        <LookRows />
+        <TapbackCard />
+        {isPhone ? <ThemesLink /> : <CustomThemeList />}
       </div>
     </PrefsFrame>
   );

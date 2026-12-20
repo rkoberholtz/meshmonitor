@@ -51,6 +51,16 @@
   line-height: 1.3;
 }
 
+/* A phone shows the whole name and details, on a second line when they need it. */
+.page[data-phone] :is(.title, .subtitle, .picker > span) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.page[data-phone] .picker {
+  text-align: start;
+}
+
 .picker {
   max-width: 100%;
   min-height: 32px;

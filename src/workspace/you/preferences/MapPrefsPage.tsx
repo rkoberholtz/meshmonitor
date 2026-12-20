@@ -44,101 +44,97 @@ export default function MapPrefsPage() {
 
   return (
     <PrefsFrame categoryId="map" title={t('settings.map')} icon="map" scope={t('workspace.prefs.scope_map')}>
-      <div className={styles.columns} data-phone={isPhone || undefined}>
-        <div className={styles.column}>
-          <SettingGroup title={t('workspace.prefs.tilesets')}>
-            <TilesetRow mode="dark" />
-            <TilesetRow mode="light" />
+      <div className={styles.groups}>
+        <SettingGroup title={t('workspace.prefs.tilesets')}>
+          <TilesetRow mode="dark" />
+          <TilesetRow mode="light" />
+        </SettingGroup>
+        <SettingGroup title={t('workspace.prefs.lines_zoom')}>
+          <AutoSelect
+            stacked
+            k="positionHistoryLineStyle"
+            id="map.positionHistoryLineStyle"
+            label={t('settings.position_history_line_style_label')}
+            help={t('settings.position_history_line_style_description')}
+            options={[
+              { value: 'linear', label: t('settings.position_history_line_style_linear') },
+              { value: 'spline', label: t('settings.position_history_line_style_spline') },
+            ]}
+            parse={text(s.positionHistoryLineStyle)}
+            onSaved={(v) => s.setPositionHistoryLineStyle(v as PositionHistoryLineStyle)}
+          />
+          <AutoNumber
+            k="neighborInfoMinZoom"
+            id="map.neighborInfoMinZoom"
+            label={t('settings.neighbor_info_min_zoom_label')}
+            help={t('settings.neighbor_info_min_zoom_description')}
+            min={1}
+            max={18}
+            parse={int(s.neighborInfoMinZoom)}
+            onSaved={s.setNeighborInfoMinZoom}
+          />
+          <AutoNumber
+            k="mapCenterTargetZoom"
+            id="map.mapCenterTargetZoom"
+            label={t('settings.map_center_target_zoom_label')}
+            help={t('settings.map_center_target_zoom_description')}
+            min={1}
+            max={18}
+            parse={int(s.mapCenterTargetZoom)}
+            onSaved={s.setMapCenterTargetZoom}
+          />
+        </SettingGroup>
+        <SettingGroup title={t('workspace.prefs.clicks_clusters')}>
+          <AutoNumber
+            k="mapZoomGateThreshold"
+            id="map.mapZoomGateThreshold"
+            label={t('settings.map_zoom_gate_threshold_label')}
+            help={t('settings.map_zoom_gate_threshold_description')}
+            // #4551: 0 is a real value ("never gate").
+            min={0}
+            max={18}
+            parse={int(s.mapZoomGateThreshold)}
+            onSaved={s.setMapZoomGateThreshold}
+          />
+          <AutoToggle
+            k="mapClusteringEnabled"
+            id="map.mapClusteringEnabled"
+            label={t('settings.map_clustering_enabled_label')}
+            help={t('settings.map_clustering_enabled_description')}
+            {...onText(s.mapClusteringEnabled)}
+            onSaved={s.setMapClusteringEnabled}
+          />
+          <AutoToggle
+            k="discardInvalidPositions"
+            id="map.discardInvalidPositions"
+            label={t('settings.discard_invalid_positions', 'Discard invalid positions')}
+            help={t(
+              'settings.discard_invalid_positions_description',
+              'When enabled (default), GPS fixes at Null Island (0,0) — including precision-obscured ones — are discarded on ingest across all sources. Disable to store (0,0) reports as received so you can see which nodes transmit them. Out-of-range / garbage coordinates are always discarded.',
+            )}
+            {...notOff01(s.discardInvalidPositions)}
+            onSaved={s.setDiscardInvalidPositions}
+          />
+        </SettingGroup>
+        {!isPhone && <Preview />}
+        {canWrite && (
+          <SettingGroup>
+            <Link to="/server/map" className={styles.rowLink}>
+              <span className={styles.rowIcon}>
+                <UiIcon name="server" size={18} />
+              </span>
+              <span className={styles.rowText}>
+                <span className={styles.rowTitle}>{t('workspace.prefs.map_tiles')}</span>
+                <span className={styles.rowSub}>{t('workspace.prefs.map_tiles_desc')}</span>
+              </span>
+              <UiIcon name="chevronRight" size={18} />
+            </Link>
           </SettingGroup>
-          <SettingGroup title={t('workspace.prefs.lines_zoom')}>
-            <AutoSelect
-              stacked
-              k="positionHistoryLineStyle"
-              id="map.positionHistoryLineStyle"
-              label={t('settings.position_history_line_style_label')}
-              help={t('settings.position_history_line_style_description')}
-              options={[
-                { value: 'linear', label: t('settings.position_history_line_style_linear') },
-                { value: 'spline', label: t('settings.position_history_line_style_spline') },
-              ]}
-              parse={text(s.positionHistoryLineStyle)}
-              onSaved={(v) => s.setPositionHistoryLineStyle(v as PositionHistoryLineStyle)}
-            />
-            <AutoNumber
-              k="neighborInfoMinZoom"
-              id="map.neighborInfoMinZoom"
-              label={t('settings.neighbor_info_min_zoom_label')}
-              help={t('settings.neighbor_info_min_zoom_description')}
-              min={1}
-              max={18}
-              parse={int(s.neighborInfoMinZoom)}
-              onSaved={s.setNeighborInfoMinZoom}
-            />
-            <AutoNumber
-              k="mapCenterTargetZoom"
-              id="map.mapCenterTargetZoom"
-              label={t('settings.map_center_target_zoom_label')}
-              help={t('settings.map_center_target_zoom_description')}
-              min={1}
-              max={18}
-              parse={int(s.mapCenterTargetZoom)}
-              onSaved={s.setMapCenterTargetZoom}
-            />
-          </SettingGroup>
-        </div>
-        <div className={styles.column}>
-          <SettingGroup title={t('workspace.prefs.clicks_clusters')}>
-            <AutoNumber
-              k="mapZoomGateThreshold"
-              id="map.mapZoomGateThreshold"
-              label={t('settings.map_zoom_gate_threshold_label')}
-              help={t('settings.map_zoom_gate_threshold_description')}
-              // #4551: 0 is a real value ("never gate").
-              min={0}
-              max={18}
-              parse={int(s.mapZoomGateThreshold)}
-              onSaved={s.setMapZoomGateThreshold}
-            />
-            <AutoToggle
-              k="mapClusteringEnabled"
-              id="map.mapClusteringEnabled"
-              label={t('settings.map_clustering_enabled_label')}
-              help={t('settings.map_clustering_enabled_description')}
-              {...onText(s.mapClusteringEnabled)}
-              onSaved={s.setMapClusteringEnabled}
-            />
-            <AutoToggle
-              k="discardInvalidPositions"
-              id="map.discardInvalidPositions"
-              label={t('settings.discard_invalid_positions', 'Discard invalid positions')}
-              help={t(
-                'settings.discard_invalid_positions_description',
-                'When enabled (default), GPS fixes at Null Island (0,0) — including precision-obscured ones — are discarded on ingest across all sources. Disable to store (0,0) reports as received so you can see which nodes transmit them. Out-of-range / garbage coordinates are always discarded.',
-              )}
-              {...notOff01(s.discardInvalidPositions)}
-              onSaved={s.setDiscardInvalidPositions}
-            />
-          </SettingGroup>
-          {!isPhone && <Preview />}
-          {canWrite && (
-            <SettingGroup>
-              <Link to="/server/map" className={styles.rowLink}>
-                <span className={styles.rowIcon}>
-                  <UiIcon name="server" size={18} />
-                </span>
-                <span className={styles.rowText}>
-                  <span className={styles.rowTitle}>{t('workspace.prefs.map_tiles')}</span>
-                  <span className={styles.rowSub}>{t('workspace.prefs.map_tiles_desc')}</span>
-                </span>
-                <UiIcon name="chevronRight" size={18} />
-              </Link>
-            </SettingGroup>
-          )}
-          <p className={styles.note}>
-            <UiIcon name="info" size={16} />
-            <span>{t('workspace.prefs.tilesets_note')}</span>
-          </p>
-        </div>
+        )}
+        <p className={styles.note}>
+          <UiIcon name="info" size={16} />
+          <span>{t('workspace.prefs.tilesets_note')}</span>
+        </p>
       </div>
     </PrefsFrame>
   );
