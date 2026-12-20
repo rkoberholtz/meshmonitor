@@ -72,7 +72,7 @@ describe('17-01-confirm-patterns', () => {
     const name = await screen.findByLabelText('Channel Name', {}, { timeout: 5000 });
     await waitFor(() => expect(name).toHaveValue('Athens Ops'));
     fireEvent.change(name, { target: { value: 'Athens' } });
-    fireEvent.click(screen.getByRole('link', { name: 'Security' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Keys and admin access' }));
     const discard = await screen.findByRole('dialog', { name: 'Discard unsaved changes?' });
     expect(within(discard).getByRole('button', { name: 'Keep editing' })).toBeInTheDocument();
     texts.push(discard.textContent ?? '');

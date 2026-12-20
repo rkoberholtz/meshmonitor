@@ -34,14 +34,14 @@ describe('phone sub-page headers', () => {
     expectPhoneBar(await screen.findByRole('heading', { level: 1, name: 'Change Password' }), 'Sign-in & security');
   });
 
-  it('a device settings category (Maintenance › Danger zone)', async () => {
+  it('a device settings category (Restart and reset)', async () => {
     renderSettings(`${g2}/settings/maintenance/danger`, { phone: true });
     const back = await screen.findByTestId('settings-back', {}, { timeout: 10_000 });
     expect(back).toHaveClass(bar.back);
     const header = back.parentElement!;
     expect(header).toHaveClass(bar.bar);
     expect(within(header).getByRole('heading', { level: 1 })).toHaveClass(bar.title);
-    expect(await within(back).findByText('Maintenance')).toHaveClass(bar.label);
+    expect(await within(back).findByText('Settings')).toHaveClass(bar.label);
   });
 
   it('a built-in automation with a long title (Cutoff Airtime Utilization Threshold)', async () => {

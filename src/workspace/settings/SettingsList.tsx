@@ -1,10 +1,10 @@
 /**
  * A device's settings list (boards b-set-p1-list, 12-06, b-set-d2; note
- * s12n0): PINNED (the user's pins, Task 5.4 adds pinning), ON THE RADIO
- * (Identity, LoRa, Channels, Security, then Device ›, Modules › and
- * Maintenance ›) and IN MESHMONITOR. The sidebar lists what each group holds
- * under it; of the modules, the ones that are on, changed or open, and the
- * group's own page has them all. A group the viewer may only look at says "View only".
+ * s12n0): PINNED (the user's pins, Task 5.4 adds pinning), then the pages
+ * under what they are about (SECTIONS), with the same headings for Meshtastic
+ * and MeshCore. Each page's own line says where it saves. Of the modules, the
+ * ones that are on, changed or open are listed; All modules has the rest. A
+ * heading whose pages the viewer may only look at says "View only".
  *
  * Its search field (Task 5.4) filters this list to the device's categories
  * that match (label and today's section keywords) and offers "Search
@@ -15,10 +15,9 @@
  *
  * An admin on a Meshtastic radio picks what the settings configure under the
  * head ("Configuring This radio ▾", Task 5.9). On a remote node the list is
- * that node's (b-set-d6): ON <NODE> with what today's Admin Commands offers
- * there, each category's last Send to node (Sending…, Sent,
- * No reply), and REMOTE ONLY (Node management, Remote console); In
- * MeshMonitor is about this server, so it is not listed.
+ * that node's (b-set-d6): what today's Admin Commands offers there, each
+ * category's last Send to node (Sending…, Sent, No reply), and Remote only
+ * (Node management, Remote console); pages about this server are not listed.
  */
 import { useId, useMemo, useState, useEffect, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -32,7 +31,7 @@ import { useIsPhone } from '../shell/useIsPhone';
 import { isMac } from './kit/useFieldRegistry';
 import { usePins } from './usePins';
 import {
-  GROUPS,
+  SECTIONS,
   categoryIndex,
   readOnlyFor,
   reticulumFacts,
@@ -51,7 +50,7 @@ const ICONS: Record<string, UiIconName> = {
   lora: 'radioSignal',
   channels: 'channels',
   security: 'security',
-  device: 'configuration',
+  hardware: 'configuration',
   modules: 'package',
   maintenance: 'wrench',
   'mqtt-bridge': 'server',
@@ -60,17 +59,20 @@ const ICONS: Record<string, UiIconName> = {
   notifications: 'notifications',
   'packet-monitor': 'activity',
   'pki-dm': 'key',
-  'reliable-pki': 'encrypted',
   data: 'database',
+  'device/position': 'location',
+  'device/power': 'zap',
+  'device/display': 'visibility',
+  'device/network': 'globe',
+  'maintenance/backup': 'database',
+  'maintenance/danger': 'power',
+  reset: 'power',
   'coverage-recording': 'radio',
   console: 'terminal',
   // A MeshCore device's pages (Task 7.4, board 8-22).
   name: 'identity',
-  location: 'location',
   radio: 'radioSignal',
-  'tx-power': 'zap',
   'path-scope': 'route',
-  'sender-names': 'users',
   contacts: 'user',
   observer: 'server',
   adverts: 'announcement',
@@ -78,8 +80,6 @@ const ICONS: Record<string, UiIconName> = {
   connection: 'link',
   'receive-only': 'visibilityOff',
   reactions: 'reaction',
-  'required-repeaters': 'repeater',
-  regions: 'globe',
   display: 'visibility',
   filters: 'filter',
   // A Reticulum device's pages (Task 7.6, board 9-13).
@@ -95,15 +95,10 @@ interface Row {
   tone: 'pin' | 'radio' | 'device' | 'meshmonitor';
   active: boolean;
   chevron: boolean;
-  child?: boolean;
   /** The viewer may only look (shown per row when its group is mixed). */
   readOnly: boolean;
   /** Queued radio edits it holds: "2 edits" after the label. */
   edits?: number;
-  /** A group in the sidebar: the heading of the rows after it, and the link to its own page. */
-  heading?: boolean;
-  /** Read out instead of the label, where a page under the group has the group's own name. */
-  name?: string;
   /** A module's On or Off, or how many of the group's are on. */
   state?: string;
   /** A remote category's last Send to node. */
@@ -165,81 +160,73 @@ export default function SettingsList({ sourceId, sourceName, sourceType, variant
   const open = resolveSettingsPath(rest);
   // This device's definition of an id (a MeshCore page may share a Meshtastic page's id).
   const visible = new Map(categories.map((c) => [c.id, c]));
-  // A MeshCore device has no groups: its `maintenance` page reads as Meshtastic's group name.
-  const openId = open.categoryId ?? (meshcore ? open.group : undefined);
+  const openId = open.categoryId;
   const canRemote = hasPermission('remote_admin', 'write', { sourceId });
   const edits = useCategoryEdits(sourceId);
   const moduleStates = useModuleStates(sourceId);
 
-  const row = (c: CategoryDef, tone: Row['tone'], child = false): Row => ({
+  const row = (c: CategoryDef, tone: Row['tone'], withState = false): Row => ({
     key: c.id,
     to: `${base}/${c.id}`,
     label: t(c.labelKey),
-    icon: ICONS[c.id] ?? ICONS[c.group ?? ''] ?? 'settings',
+    icon: ICONS[c.id] ?? ICONS[c.section ?? ''] ?? 'settings',
     tone,
     active: openId === c.id,
     chevron: false,
-    child,
     readOnly: meshcore && remote.node ? !canRemote : readOnlyFor(c, hasPermission, sourceId),
     status: remote.sent[c.id] ? { text: t(SENT[remote.sent[c.id]]), tone: remote.sent[c.id] } : undefined,
     summary: meshcore && !remote.node ? remote.device?.summaries[c.id] : undefined,
     tag: reticulum && c.id === 'rnode' ? t('workspace.reticulum.settings.own_mode') : undefined,
     edits: edits.get(c.id),
-    state: child && moduleStates.has(c.id) ? t(moduleStates.get(c.id) ? 'workspace.settings.tag_on' : 'workspace.settings.tag_off') : undefined,
+    state: withState && moduleStates.has(c.id) ? t(moduleStates.get(c.id) ? 'workspace.settings.tag_on' : 'workspace.settings.tag_off') : undefined,
   });
 
   const pinned: Row[] = pins
     .filter((id) => visible.has(id))
     .map((id) => ({ ...row(visible.get(id)!, 'pin'), key: `pin:${id}`, icon: 'favorite', active: false }));
 
-  const radio: Row[] = [];
-  // A MeshCore target's pages are all its own: listed under its name (8-06).
-  for (const c of categories.filter((c) => c.scope === 'radio' && !c.group && (c.remote !== 'only' || meshcore))) radio.push(row(c, 'radio'));
-  for (const g of GROUPS) {
-    const children = categories.filter((c) => c.group === g);
-    if (children.length === 0) continue;
-    const inSidebar = variant === 'sidebar';
-    const listed = !inSidebar
-      ? []
-      : g === 'modules'
-        ? children.filter((c) => moduleStates.get(c.id) || edits.has(c.id) || c.id === open.categoryId)
-        : children;
-    const label = t(`workspace.settings.group.${g}`);
-    const on = children.filter((c) => moduleStates.get(c.id)).length;
-    radio.push({
-      key: g,
-      to: `${base}/${g}`,
-      label,
-      icon: ICONS[g],
-      tone: 'device',
-      active: open.group === g,
-      chevron: true,
-      readOnly: children.every((c) => readOnlyFor(c, hasPermission, sourceId)),
-      heading: inSidebar,
-      name: listed.some((c) => t(c.labelKey) === label) ? t('workspace.settings.group_all', { name: label }) : undefined,
-      state: g === 'modules' && inSidebar && moduleStates.size > 0 ? t('workspace.settings.modules_on', { count: on }) : undefined,
-      // The edits of a child not listed under the group count here.
-      edits: children.filter((c) => !listed.includes(c)).reduce((n, c) => n + (edits.get(c.id) ?? 0), 0) || undefined,
-    });
-    radio.push(...listed.map((c) => row(c, 'device', true)));
-  }
-  const meshmonitor: Row[] = [
-    ...categories.filter((c) => c.scope === 'meshmonitor').map((c) => row(c, 'meshmonitor')),
-    // A Reticulum device's other MeshMonitor settings are today's Settings view: one link there.
-    ...(reticulum
-      ? [{ key: 'global', to: '/server/reticulum', label: t('nav.global_settings'), icon: 'settings', tone: 'meshmonitor', active: false, chevron: false, readOnly: false, external: true } as Row]
-      : []),
-  ];
-  const remoteOnly = meshcore ? [] : categories.filter((c) => c.remote === 'only').map((c) => row(c, 'radio'));
-  // Maintenance › closes the list on a remote node, as b-set-d6 draws it.
-  const maintenance = remote.node ? radio.findIndex((r) => r.key === 'maintenance') : -1;
-  const radioTail = maintenance >= 0 ? radio.splice(maintenance) : [];
+  const tone = (c: CategoryDef): Row['tone'] => (c.scope === 'meshmonitor' ? 'meshmonitor' : c.section === 'hardware' || c.section === 'modules' ? 'device' : 'radio');
+  // A Reticulum device's few pages, and a MeshCore target's, stay under where they are.
+  const flat = reticulum || (meshcore && !!remote.node);
+  const radio = flat ? categories.filter((c) => c.scope !== 'meshmonitor').map((c) => row(c, 'radio')) : [];
+  const meshmonitor: Row[] = flat
+    ? [
+        ...categories.filter((c) => c.scope === 'meshmonitor').map((c) => row(c, 'meshmonitor')),
+        // A Reticulum device's other MeshMonitor settings are today's Settings view: one link there.
+        ...(reticulum
+          ? [{ key: 'global', to: '/server/reticulum', label: t('nav.global_settings'), icon: 'settings', tone: 'meshmonitor', active: false, chevron: false, readOnly: false, external: true } as Row]
+          : []),
+      ]
+    : [];
+  const sections = flat
+    ? []
+    : SECTIONS.map((section) => {
+        const all = categories.filter((c) => c.section === section);
+        // Of the modules: the ones that are on, changed or open, after the page that has them all.
+        const listed = section === 'modules' ? all.filter((c) => moduleStates.get(c.id) || edits.has(c.id) || c.id === openId) : all;
+        const rows = listed.map((c) => row(c, tone(c), true));
+        if (section === 'modules' && all.length > 0) {
+          const on = all.filter((c) => moduleStates.get(c.id)).length;
+          rows.unshift({
+            key: 'modules',
+            to: `${base}/modules`,
+            label: t('workspace.settings.all_modules'),
+            icon: ICONS.modules,
+            tone: 'device',
+            active: open.group === 'modules',
+            chevron: false,
+            readOnly: all.every((c) => readOnlyFor(c, hasPermission, sourceId)),
+            state: moduleStates.size > 0 ? t('workspace.settings.modules_on', { count: on }) : undefined,
+          });
+        }
+        return { section, rows };
+      });
 
   const sidebar = variant === 'sidebar';
   const tokens = tokenize(query);
   const found = categories
     .filter((c) => matchesQuery(`${t(c.labelKey)} ${keywords.get(c.id) ?? ''}`, tokens))
-    .map((c) => row(c, c.scope === 'meshmonitor' ? 'meshmonitor' : c.group ? 'device' : 'radio'));
+    .map((c) => row(c, tone(c)));
   const placeholder = isPhone ? t('config_search.title') : t('workspace.settings.search.device_placeholder', { device: sourceName });
   const followed = () => {
     setQuery('');
@@ -318,16 +305,17 @@ export default function SettingsList({ sourceId, sourceName, sourceType, variant
               }
               rows={radio}
               sidebar={sidebar}
-              count={(meshcore || reticulum) && !remote.node}
+              count={reticulum}
               note={reticulum && !sidebar ? t('workspace.reticulum.settings.rnode_note') : undefined}
               onNavigate={onNavigate}
             />
-            <Section title={t('workspace.settings.remote.remote_only')} rows={[...remoteOnly, ...radioTail]} sidebar={sidebar} onNavigate={onNavigate} />
+            {sections.map((s) => (
+              <Section key={s.section} title={t(`workspace.settings.section.${s.section}`)} rows={s.rows} sidebar={sidebar} onNavigate={onNavigate} />
+            ))}
             <Section
               title={t('workspace.settings.in_meshmonitor')}
               rows={meshmonitor}
               sidebar={sidebar}
-              count={meshcore}
               note={reticulum && !sidebar ? t('workspace.reticulum.settings.global_note') : undefined}
               onNavigate={onNavigate}
             />
@@ -370,9 +358,6 @@ function Section({ title, rows, sidebar, count, note, onNavigate }: { title: str
             <Link
               to={r.to}
               className={styles.row}
-              data-child={r.child || undefined}
-              data-heading={r.heading || undefined}
-              aria-label={r.name}
               aria-current={r.active ? 'page' : undefined}
               onClick={() => {
                 // The open category has no new hash for the shell's bridge to see; SectionNav still wants one to scroll back.

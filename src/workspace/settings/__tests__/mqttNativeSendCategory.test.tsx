@@ -112,7 +112,7 @@ describe('Send over MQTT (no radio)', () => {
     renderSettings(page);
     await onSwitch();
     fireEvent.change(screen.getByLabelText('Short name'), { target: { value: 'ATH' } });
-    const nodeDisplay = () => within(screen.getByRole('navigation', { name: 'Settings' })).getByRole('link', { name: 'Node Display' });
+    const nodeDisplay = () => within(screen.getByRole('navigation', { name: 'Settings' })).getByRole('link', { name: 'Node list and map' });
     fireEvent.click(nodeDisplay());
     const sheet = await screen.findByRole('dialog', { name: 'Discard unsaved changes?' });
     expect(sheet).toHaveTextContent('Send over MQTT (no radio)');
@@ -152,7 +152,7 @@ describe('Send over MQTT (no radio)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(calls('PUT', ROUTE)).toHaveLength(1));
     await waitFor(() => expect(screen.getByLabelText('Short name')).toHaveValue('ATH'));
-    fireEvent.click(within(screen.getByRole('navigation', { name: 'Settings' })).getByRole('link', { name: 'Node Display' }));
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Settings' })).getByRole('link', { name: 'Node list and map' }));
     await waitFor(() => expect(realUrl()).toBe(`${mqtt}/settings/node-display`));
     expect(screen.queryByRole('dialog')).toBeNull();
   });

@@ -47,7 +47,7 @@ describe('leave guard', () => {
     await editHops();
     fireEvent.click(railLink());
     fireEvent.click(within(await screen.findByRole('dialog', { name: 'Discard unsaved changes?' })).getByRole('button', { name: 'Discard changes' }));
-    await waitFor(() => expect(realUrl()).toBe(`${mqtt}/settings/node-display`));
+    await waitFor(() => expect(realUrl()).toBe(`${mqtt}/settings/mqtt-native-send`));
   });
 
   it('moving between categories never asks', async () => {
@@ -62,7 +62,7 @@ describe('leave guard', () => {
     renderSettings(`${g2}/settings/lora`);
     await screen.findByLabelText('Hop Limit', {}, { timeout: 5000 });
     fireEvent.click(railLink());
-    await waitFor(() => expect(realUrl()).toBe(`${mqtt}/settings/node-display`));
+    await waitFor(() => expect(realUrl()).toBe(`${mqtt}/settings/mqtt-native-send`));
   });
 
   // The phone switcher is not reachable from settings (their pages draw their own bar, no device header);
@@ -146,8 +146,8 @@ describe('leave guard', () => {
 
     it('Back between two settings categories never asks', async () => {
       await fromHome();
-      goTo(`${g2}/settings/device`);
-      await waitFor(() => expect(realUrl()).toBe(`${g2}/settings/device`));
+      goTo(`${g2}/settings/modules`);
+      await waitFor(() => expect(realUrl()).toBe(`${g2}/settings/modules`));
       goBack();
       await waitFor(() => expect(realUrl()).toBe(`${g2}/settings/lora`));
       await new Promise((r) => setTimeout(r, 50));

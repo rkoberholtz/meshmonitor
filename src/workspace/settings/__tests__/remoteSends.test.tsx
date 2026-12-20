@@ -89,7 +89,7 @@ describe('remote sends', () => {
     fireEvent.click(within(sheet).getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(commands()).toEqual([]);
-    expect(screen.getByRole('region', { name: 'Unsaved radio changes' })).toHaveTextContent('1 change in Security');
+    expect(screen.getByRole('region', { name: 'Unsaved radio changes' })).toHaveTextContent('1 change in Keys and admin access');
   });
 
   it('Channels reads its eight slots and saves one with setChannel', async () => {

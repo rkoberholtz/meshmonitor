@@ -45,7 +45,7 @@ Most of it is in the **Workspace** layout (You › Layout). [See every differenc
 - **MeshCore map:** the same layout as the Meshtastic map: the nodes on the map listed beside it, one Layers button with every map option in folding groups, and the zoom and map buttons at the bottom right.
 - **MeshCore messages:** a contact's messages use the channel page's layout, with the list of conversations beside them. Paths, telemetry and remote admin are on the contact's node page, one tap away.
 - **Security:** one row for every node that needs a look, with its problem and actions, and a filter by issue.
-- **Device setup:** the settings list shows what each group holds, which modules are on, and how many edits are waiting. Reload and Import or export are at the top. Every page is a single column.
+- **Device Configuration:** pages are grouped by subject, with the same headings for Meshtastic and MeshCore. Small pages about one subject are now one page: a MeshCore radio's 20 pages are 16, with its transmit power beside its other radio settings. The list shows which modules are on and how many edits are waiting. Reload and Import or export are at the top. Every page is a single column. Old links and pins still work.
 - **Automation:** all the built-in automations stay listed beside the open one, with On or Off for each. A Tokens button lists what a message can contain.
 - **Packet Monitor:** MeshCore has the same controls as Meshtastic: search, type buttons, Columns, and one Filters button that shows how many filters are in use.
 - **MeshCore channel settings:** the list uses the whole width of the page.
@@ -85,6 +85,12 @@ Sample data. The light theme pictures use the device icons.
 | --- | --- |
 | <img src="docs/images/fork/columns-before.webp" alt="Security &amp; privacy before: two narrow columns mixing remote administration, encryption and public access"> | <img src="docs/images/fork/columns-after.webp" alt="Privacy &amp; public access after: one column, with the page's sections in the list"> |
 
+**Device Configuration: pages grouped by subject**
+
+| Before | After |
+| --- | --- |
+| <img src="docs/images/fork/devcfg-before.webp" alt="A MeshCore radio's settings before: one long list, with TX power as a page holding one setting"> | <img src="docs/images/fork/devcfg-after.webp" alt="A MeshCore radio's settings after: pages under Radio, Messages, Security and privacy, Display and alerts and Maintenance, with the radio settings and transmit power on one page"> |
+
 **MeshCore: the same menu, with the Advert buttons in it**
 
 | Before | After |
@@ -116,7 +122,7 @@ Sample data. The light theme pictures use the device icons.
 | <img src="docs/images/fork/phone-before.webp" width="300" alt="A channel on a phone, before"> | <img src="docs/images/fork/phone-after.webp" width="300" alt="A channel on a phone, after"> |
 
 <details>
-<summary><b>More comparisons:</b> device cards, Device setup, Automation, MeshCore pages and the light theme</summary>
+<summary><b>More comparisons:</b> device cards, LoRa settings, Automation, MeshCore pages and the light theme</summary>
 
 **Device cards on the all-devices pages**
 
@@ -124,7 +130,7 @@ Sample data. The light theme pictures use the device icons.
 | --- | --- |
 | <img src="docs/images/fork/devices-before.webp" alt="The all-devices map, before"> | <img src="docs/images/fork/devices-after.webp" alt="The all-devices map, after"> |
 
-**Device setup**
+**LoRa settings**
 
 | Before | After |
 | --- | --- |

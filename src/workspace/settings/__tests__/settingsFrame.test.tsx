@@ -54,22 +54,22 @@ describe('settings routes', () => {
 describe('switching devices', () => {
   it('keeps the category when the new device has it', async () => {
     renderSettings(`${g2}/settings/node-display`);
-    await screen.findByRole('heading', { level: 1, name: 'Node Display' }, { timeout: 5000 });
+    await screen.findByRole('heading', { level: 1, name: 'Node list and map' }, { timeout: 5000 });
     goTo(`${mqtt}/settings/node-display`);
     await waitFor(() => expect(realUrl()).toBe(`${mqtt}/settings/node-display`));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Node Display' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Node list and map' })).toBeInTheDocument();
   });
 
   it('opens the new device\'s first category when it lacks this one', async () => {
     renderSettings(`${g2}/settings/lora`);
     await screen.findByRole('heading', { level: 1, name: 'LoRa' }, { timeout: 5000 });
     goTo(`${mqtt}/settings/lora`);
-    await waitFor(() => expect(realUrl()).toBe(`${mqtt}/settings/node-display`));
+    await waitFor(() => expect(realUrl()).toBe(`${mqtt}/settings/mqtt-native-send`));
   });
 
   it('the rail keeps the category while in settings', async () => {
     renderSettings(`${g2}/settings/telemetry`);
-    await screen.findByRole('heading', { level: 1, name: 'Telemetry' }, { timeout: 5000 });
+    await screen.findByRole('heading', { level: 1, name: 'Telemetry history' }, { timeout: 5000 });
     const rail = screen.getByRole('navigation', { name: 'Devices' });
     const square = within(rail).getByRole('link', { name: /Athens MQTT/ });
     expect(square).toHaveAttribute('href', `${mqtt}/settings/telemetry`);
@@ -83,7 +83,7 @@ describe('the shared device configuration (Ruling DG)', () => {
     renderSettings(`${g2}/settings/identity`);
     await screen.findByRole('heading', { level: 1, name: 'Node Identity' }, { timeout: 5000 });
     // Each hop is waited for, so a category that would load the config on mount has mounted before the count is read.
-    for (const path of ['lora', 'modules', 'modules/mqtt', 'device', 'node-display', 'device/position']) {
+    for (const path of ['lora', 'modules', 'modules/mqtt', 'device/device', 'node-display', 'device/position']) {
       goTo(`${g2}/settings/${path}`);
       await waitFor(() => expect(realUrl()).toBe(`${g2}/settings/${path}`));
     }
@@ -103,7 +103,7 @@ describe('the shared device configuration (Ruling DG)', () => {
 
   it('a device without a radio never loads a radio config', async () => {
     renderSettings(`${mqtt}/settings/node-display`);
-    await screen.findByRole('heading', { level: 1, name: 'Node Display' }, { timeout: 5000 });
+    await screen.findByRole('heading', { level: 1, name: 'Node list and map' }, { timeout: 5000 });
     expect(configLoads()).toBe(0);
   });
 });
@@ -148,11 +148,33 @@ describe('today\'s gates inside the In MeshMonitor pages', () => {
     expect(screen.getByRole('switch', { name: 'Direct Messages' })).toBeInTheDocument();
   });
 
-  it('PKI DMs are View only without configuration:write, even with settings:write', async () => {
+  it('Direct message encryption: each part is view only without the grant it saves with', async () => {
     renderSettings(`${g2}/settings/pki-dm`, {
       permissions: { bySource: { [SOURCE_IDS.g2]: { configuration: { read: true, write: false }, settings: { read: true, write: true } } } },
+      fixtures: meshmonitorFixtures(),
     });
-    await screen.findByRole('heading', { level: 1, name: 'PKI Direct Message Decryption' }, { timeout: 5000 });
-    expect(within(screen.getByRole('main')).getByText('View only')).toBeInTheDocument();
+    await screen.findByRole('heading', { level: 1, name: 'Direct message encryption' }, { timeout: 5000 });
+    const decrypt = within(await screen.findByRole('region', { name: 'PKI Direct Message Decryption' }));
+    expect(await decrypt.findByRole('switch')).toBeDisabled();
+    const reliable = within(screen.getByRole('region', { name: 'Reliable PKI' }));
+    for (const choice of await reliable.findAllByRole('radio')) expect(choice).toBeEnabled();
+  });
+
+  it('Direct message encryption: a part is left out without its own read grant', async () => {
+    renderSettings(`${g2}/settings/pki-dm`, {
+      permissions: { bySource: { [SOURCE_IDS.g2]: { configuration: { read: true, write: true } } } },
+      fixtures: meshmonitorFixtures(),
+    });
+    expect(await screen.findByRole('region', { name: 'PKI Direct Message Decryption' }, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Reliable PKI' })).toBeNull();
+  });
+
+  it('an address from before the pages were joined opens the page that holds it now, at the same row', async () => {
+    renderSettings(`${g2}/settings/identity`);
+    await screen.findByRole('heading', { level: 1, name: 'Node Identity' }, { timeout: 5000 });
+    for (const [from, to] of [['device', 'device/device'], ['maintenance', 'maintenance/backup'], ['reliable-pki', 'pki-dm']]) {
+      goTo(`${g2}/settings/${from}?node=#setting-x`);
+      await waitFor(() => expect(realUrl()).toBe(`${g2}/settings/${to}?node=#setting-x`));
+    }
   });
 });

@@ -1,22 +1,13 @@
 /** The parts Maintenance's pages share (Task 5.7): the page wrapper, its header and a row of buttons. */
 import type { ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
 import { useRegisterField, useSettingsCategory } from '../kit/useFieldRegistry';
 import { useSettingsHeader } from '../settingsDock';
 import pages from './SettingsPages.module.css';
 import styles from './Maintenance.module.css';
 
-const settingsBase = (sourceId: string) => `/source/${encodeURIComponent(sourceId)}/settings`;
-
-/**
- * A Maintenance page's wrapper. A child page (`child`) heads itself
- * "Maintenance ›" above its title, with words after "On the radio".
- */
-export function MaintenancePage({ child, children }: { child?: { sourceId: string; scope?: string; phoneTitle?: string }; children: ReactNode }) {
-  const { t } = useTranslation();
-  useSettingsHeader(
-    child ? { back: { to: `${settingsBase(child.sourceId)}/maintenance`, label: t('workspace.settings.group.maintenance') }, scope: child.scope, phoneTitle: child.phoneTitle } : null,
-  );
+/** A Maintenance page's wrapper, with words after "On the radio". */
+export function MaintenancePage({ scope, phoneTitle, children }: { scope?: string; phoneTitle?: string; children: ReactNode }) {
+  useSettingsHeader(scope || phoneTitle ? { scope, phoneTitle } : null);
   // Phone styling keys off CategoryPage's <main data-phone>.
   return <div className={styles.page}>{children}</div>;
 }

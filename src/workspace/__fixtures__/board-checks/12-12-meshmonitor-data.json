@@ -1,12 +1,9 @@
 {
   "must": [
-    "Node Display",
     "Node list & map window (hours)",
     "Inactive Node Notification Threshold (hours)",
     "Likely aircraft",
-    "Packet Monitor",
     "Maximum Packets to Store",
-    "Data",
     "Erase Node List",
     "Purge Telemetry",
     "Clean telemetry outliers",
@@ -24,7 +21,10 @@
     "Use the global default",
     "As needed",
     "Avoid",
-    "⌘,"
+    "⌘,",
+    "Node list and map",
+    "Packet capture",
+    "Clear stored data"
   ],
   "absent": [
     "One category per page",

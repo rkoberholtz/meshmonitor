@@ -589,11 +589,24 @@
   min-width: 0;
 }
 
-/* Maintenance: Node database, then Backups. */
-.twoUp {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
+/* One part of a joined page: its name, and where it saves. */
+.part {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.part + .part,
+.page + .part {
+  margin-top: 28px;
+}
+
+.partHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  margin: 0 0 8px 4px;
 }
 
 .backups {

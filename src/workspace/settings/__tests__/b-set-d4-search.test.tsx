@@ -46,7 +46,7 @@ describe('b-set-d4-search', () => {
   it('b-set-d4-search shows the board', async () => {
     vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel');
     renderSettings(`${g2}/settings/node-display`, { fixtures: pins });
-    await screen.findByRole('heading', { level: 1, name: 'Node Display' }, { timeout: 5000 });
+    await screen.findByRole('heading', { level: 1, name: 'Node list and map' }, { timeout: 5000 });
     const d = await search('hop');
     const g2Group = d.getByRole('group', { name: 'Station G2' });
     expect(within(g2Group).getByRole('option', { name: /LoRa/ })).toHaveTextContent('Section');
@@ -56,7 +56,7 @@ describe('b-set-d4-search', () => {
 
   it('⌘K does not open settings search, and ⌘, does not open message search', async () => {
     renderSettings(`${g2}/settings/node-display`);
-    await screen.findByRole('heading', { level: 1, name: 'Node Display' }, { timeout: 5000 });
+    await screen.findByRole('heading', { level: 1, name: 'Node list and map' }, { timeout: 5000 });
     fireEvent.keyDown(document, { key: 'k', metaKey: true });
     expect(await screen.findByRole('dialog', { name: 'Search Messages' })).toBeInTheDocument();
     expect(queryDialog()).toBeNull();
@@ -73,7 +73,7 @@ describe('b-set-d4-search', () => {
   it('Ctrl+, opens it off a Mac and shows Ctrl+,; it toggles; Escape closes it', async () => {
     vi.spyOn(navigator, 'platform', 'get').mockReturnValue('Win32');
     renderSettings(`${g2}/settings/node-display`);
-    await screen.findByRole('heading', { level: 1, name: 'Node Display' }, { timeout: 5000 });
+    await screen.findByRole('heading', { level: 1, name: 'Node list and map' }, { timeout: 5000 });
     fireEvent.keyDown(document, { key: ',', ctrlKey: true });
     expect(await dialog()).toHaveTextContent('Ctrl+,');
     fireEvent.keyDown(document, { key: ',', ctrlKey: true });
@@ -93,7 +93,7 @@ describe('b-set-d4-search', () => {
     const scroll = vi.fn();
     Element.prototype.scrollIntoView = scroll;
     renderSettings(`${g2}/settings/node-display`);
-    await screen.findByRole('heading', { level: 1, name: 'Node Display' }, { timeout: 5000 });
+    await screen.findByRole('heading', { level: 1, name: 'Node list and map' }, { timeout: 5000 });
     // Navigate to LoRa so its rows register, then search from there.
     fireEvent.click(within(screen.getByRole('navigation', { name: 'Settings' })).getByRole('link', { name: 'LoRa' }));
     await loraLoaded();
@@ -113,7 +113,7 @@ describe('b-set-d4-search', () => {
 
   it('arrow keys move and Enter opens the chosen result', async () => {
     renderSettings(`${g2}/settings/node-display`);
-    await screen.findByRole('heading', { level: 1, name: 'Node Display' }, { timeout: 5000 });
+    await screen.findByRole('heading', { level: 1, name: 'Node list and map' }, { timeout: 5000 });
     const d = await search('hop');
     const options = d.getAllByRole('option');
     expect(options[0]).toHaveAttribute('aria-selected', 'true');
@@ -131,7 +131,7 @@ describe('b-set-d4-search', () => {
 
   it('Preferences and Global Settings are searched too', async () => {
     renderSettings(`${g2}/settings/node-display`);
-    await screen.findByRole('heading', { level: 1, name: 'Node Display' }, { timeout: 5000 });
+    await screen.findByRole('heading', { level: 1, name: 'Node list and map' }, { timeout: 5000 });
     const d = await search('theme');
     const prefs = d.getByRole('group', { name: 'Preferences' });
     expect(within(prefs).getByRole('option', { name: /^Appearance/ })).toHaveAttribute('href', '/preferences/appearance');
@@ -149,7 +149,7 @@ describe('b-set-d4-search', () => {
     renderSettings(`${g2}/settings/node-display`, {
       permissions: { bySource: { [SOURCE_IDS.g2]: { configuration: { read: true, write: false }, settings: { read: true, write: false } } } },
     });
-    await screen.findByRole('heading', { level: 1, name: 'Node Display' }, { timeout: 5000 });
+    await screen.findByRole('heading', { level: 1, name: 'Node list and map' }, { timeout: 5000 });
     const d = await search('hop');
     expect(within(d.getByRole('group', { name: 'Station G2' })).getByRole('option', { name: /LoRa/ })).toBeInTheDocument();
     // Rooftop RAK and the MQTT broker are not readable.
@@ -160,7 +160,7 @@ describe('b-set-d4-search', () => {
     renderSettings(`${g2}/settings/node-display`, {
       permissions: { bySource: { [SOURCE_IDS.g2]: { settings: { read: true, write: false } } } },
     });
-    await screen.findByRole('heading', { level: 1, name: 'Node Display' }, { timeout: 5000 });
+    await screen.findByRole('heading', { level: 1, name: 'Node list and map' }, { timeout: 5000 });
     const d = await search('lora');
     expect(d.queryByRole('option', { name: /LoRa/ })).toBeNull();
     expect(d.getByText('No matching settings')).toBeInTheDocument();
@@ -190,7 +190,7 @@ describe('b-set-d4-search', () => {
   });
   it('ranks every result before the cap of 40, so a strong match in a later group survives', async () => {
     renderSettings(`${g2}/settings/node-display`);
-    await screen.findByRole('heading', { level: 1, name: 'Node Display' }, { timeout: 5000 });
+    await screen.findByRole('heading', { level: 1, name: 'Node list and map' }, { timeout: 5000 });
     const d = await search('s');
     expect(d.getAllByRole('option')).toHaveLength(40);
     expect(within(d.getByRole('group', { name: 'Preferences' })).getByRole('option', { name: /^Sorting/ })).toBeInTheDocument();

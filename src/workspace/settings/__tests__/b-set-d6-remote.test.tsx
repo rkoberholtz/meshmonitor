@@ -41,8 +41,8 @@ describe('b-set-d6-remote', () => {
     const { container } = renderSettings(POSITION, { fixtures: remoteFixtures() });
     await screen.findByText(/session passkey acquired \(212s remaining\)/, {}, T);
     await screen.findByText('No changes yet', {}, T);
-    expect(within(sidebar()).getByText('On Hilltop Relay')).toBeInTheDocument();
-    expect(within(sidebar()).queryByText('In MeshMonitor')).toBeNull();
+    expect(within(sidebar()).getByText('Hardware')).toBeInTheDocument();
+    expect(within(sidebar()).queryByText('Display and alerts')).toBeNull();
     expectBoard('b-set-d6-remote', container);
   });
 
@@ -116,7 +116,7 @@ describe('b-set-d6-remote', () => {
     await waitFor(() => expect(realUrl()).toBe(`${g2}/settings/device/position?node=`), T);
     expect(await screen.findByLabelText('Position Broadcast Interval (seconds)', {}, T)).toHaveValue(900);
     expect(screen.queryByRole('region', { name: 'Unsaved radio changes' })).toBeNull();
-    expect(within(sidebar()).getByText('In MeshMonitor')).toBeInTheDocument();
+    expect(within(sidebar()).getByText('Display and alerts')).toBeInTheDocument();
   });
 
   it('Keep editing keeps the node and its unsent edit', async () => {

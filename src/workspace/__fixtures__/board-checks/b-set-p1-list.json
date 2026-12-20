@@ -2,12 +2,12 @@
   "must": [
     "Search settings",
     "Pinned",
-    "On the radio",
-    "In MeshMonitor",
-    "Node Display",
     "Review",
     "Home",
-    "DMs"
+    "DMs",
+    "Hardware",
+    "Display and alerts",
+    "Node list and map"
   ],
   "absent": [
     "⌘K",

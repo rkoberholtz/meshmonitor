@@ -124,7 +124,7 @@ describe('meshcoreSettingsRedirect (Task 7.4)', () => {
     ['configuration/', '', '/source/m/settings'],
     ['configuration', '#meshcore-config-name', '/source/m/settings/name'],
     ['configuration', '#meshcore-default-scope', '/source/m/settings/path-scope'],
-    ['configuration', '#meshcore-contact-sync', '/source/m/settings/maintenance'],
+    ['configuration', '#meshcore-contact-sync', '/source/m/settings/contacts'],
     ['configuration', '#meshcore-config-repeater-clock', '/source/m/settings/clock'],
     ['configuration', '#nope', '/source/m/settings'],
     ['configuration', '#%E0', '/source/m/settings'],

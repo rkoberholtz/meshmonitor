@@ -1,6 +1,5 @@
 {
   "must": [
-    "Data",
     "Reset UI Positions",
     "Reset to Defaults",
     "Danger Zone",
@@ -9,7 +8,8 @@
     "Clean telemetry outliers",
     "Purge Messages",
     "Reset Traceroutes",
-    "Sends nothing on the mesh"
+    "Sends nothing on the mesh",
+    "Clear stored data"
   ],
   "absent": [],
   "source": "checks/s12.json"

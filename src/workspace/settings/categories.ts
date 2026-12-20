@@ -4,9 +4,12 @@
  * section ids to them, so every control a power user finds today has exactly
  * one page (spec §2).
  *
+ * The list groups the pages by what they are about (`section`); `scope` says
+ * where a page saves, as its line under the title does.
+ *
  * - On the radio (`scope: 'radio'`): a Meshtastic radio's Device
  *   Configuration, gated as App's Configuration tab (`configuration:read`).
- *   Device ›, Modules › and Maintenance › are groups with an index page.
+ *   Modules › has an index page.
  * - In MeshMonitor (`scope: 'meshmonitor'`): the source's Settings tab and
  *   Notifications, gated as `settingsNavItems(mode: 'source')` and App's tabs.
  *
@@ -79,8 +82,12 @@ export type CategoryProps = { sourceId: string; target: CategoryTarget; readOnly
 
 export type CategoryDef = {
   id: string;
-  scope: 'radio' | 'meshmonitor';
-  group?: 'device' | 'modules' | 'maintenance';
+  /** Where its settings live. 'both': a page with a part of each. */
+  scope: 'radio' | 'meshmonitor' | 'both';
+  /** The heading it is listed under: what the page is about. A Reticulum device's pages, and a MeshCore remote target's, have none. */
+  section?: SettingsSection;
+  /** Modules › has an index page of its own, `/settings/modules`. */
+  group?: 'modules';
   labelKey: string;
   sourceTypes: SourceType[];
   gate?: (ctx: GateCtx) => boolean;
@@ -90,8 +97,23 @@ export type CategoryDef = {
   component: LazyExoticComponent<ComponentType<CategoryProps>>;
 };
 
-export type CategoryGroup = NonNullable<CategoryDef['group']>;
-export const GROUPS: readonly CategoryGroup[] = ['device', 'modules', 'maintenance'];
+/** The settings list's headings, in order, the same for Meshtastic and MeshCore. */
+export const SECTIONS = ['mqtt', 'radio', 'hardware', 'messages', 'repeater', 'security', 'modules', 'display', 'remote', 'maintenance'] as const;
+export type SettingsSection = (typeof SECTIONS)[number];
+
+/**
+ * Pages that were joined with another, or were an index: the page that holds
+ * their settings now. Old links, bookmarks and pins follow it.
+ */
+export const SETTINGS_ALIASES: Readonly<Record<string, string>> = {
+  device: 'device/device',
+  'reliable-pki': 'pki-dm',
+  location: 'name',
+  'tx-power': 'radio',
+  regions: 'path-scope',
+  'required-repeaters': 'path-scope',
+  'sender-names': 'reactions',
+};
 
 // Modules › MQTT keeps today's section (Ruling 5.6).
 const mqttModule = lazy(() => import('./ClassicCategories.tsx').then((m) => ({ default: m.MqttCategory as ComponentType<CategoryProps> })));
@@ -109,7 +131,7 @@ const radio = (
   id: string,
   labelKey: string,
   component: CategoryDef['component'],
-  extra: Partial<Pick<CategoryDef, 'group' | 'saveSection' | 'gate' | 'remote'>> = {},
+  extra: Partial<Pick<CategoryDef, 'section' | 'group' | 'saveSection' | 'gate' | 'remote'>> = {},
 ): CategoryDef => ({
   id,
   scope: 'radio',
@@ -125,13 +147,13 @@ const moduleCategory = lazy(() => import('./categories/ModuleCategory.tsx'));
 // Today's Admin Commands reads and sends these modules on a remote node.
 const REMOTE_MODULES = new Set(['mqtt', 'neighbor', 'telemetry', 'statusmessage', 'trafficmanagement', 'meshbeacon', 'tak']);
 const mod = (name: string, labelKey: string, saveSection: ConfigSaveSection, component: CategoryDef['component'] = moduleCategory) =>
-  radio(`modules/${name}`, labelKey, component, { group: 'modules', saveSection, remote: REMOTE_MODULES.has(name) ? 'yes' : undefined });
+  radio(`modules/${name}`, labelKey, component, { section: 'modules', group: 'modules', saveSection, remote: REMOTE_MODULES.has(name) ? 'yes' : undefined });
 
 const meshmonitor = (
   id: string,
   labelKey: string,
   component: CategoryDef['component'],
-  extra: Partial<Pick<CategoryDef, 'sourceTypes' | 'gate'>> = {},
+  extra: Partial<Pick<CategoryDef, 'section' | 'scope' | 'sourceTypes' | 'gate'>> = {},
 ): CategoryDef => ({
   id,
   scope: 'meshmonitor',
@@ -154,23 +176,26 @@ const meshcoreRemote = (id: string, labelKey: string, component: CategoryDef['co
 
 // A MeshCore device's role (MeshCoreConfigurationView): Companion 1, Repeater 2, Room server 3.
 // An unknown role (a device whose settings were not opened yet) offers only the pages every role has.
-const mcCompanion = (c: GateCtx) => c.meshcore?.deviceType === 1;
+export const mcCompanion = (c: GateCtx) => c.meshcore?.deviceType === 1;
 const mcRepeater = (c: GateCtx) => c.meshcore?.deviceType === 2 || c.meshcore?.advType === 2;
 // Channels and the Observer: not on a repeater or room server (today's notCompanionOnlyDevice).
 const mcNotCompanionOnly = (c: GateCtx) => !!c.meshcore && ![2, 3].includes(c.meshcore.advType ?? 1);
 const mcConfigRead = (c: GateCtx) => c.hasPermission('configuration', 'read', { sourceId: c.sourceId });
-const mcSettingsRead = (c: GateCtx) => c.hasPermission('settings', 'read', { sourceId: c.sourceId });
+export const mcSettingsRead = (c: GateCtx) => c.hasPermission('settings', 'read', { sourceId: c.sourceId });
 const mcPage = (lazyPage: () => Promise<unknown>, name: string) =>
   lazy(() => lazyPage().then((m) => ({ default: (m as Record<string, ComponentType<CategoryProps>>)[name] })));
 const mcRadioPages = () => import('../meshcore/settings/DeviceCategories.tsx');
 const mcCompanionPages = () => import('../meshcore/settings/CompanionCategories.tsx');
 const mcRepeaterPages = () => import('../meshcore/settings/RepeaterCategories.tsx');
 const mcMeshMonitor = () => import('../meshcore/settings/MeshMonitorCategories.tsx');
+const mcJoined = () => import('../meshcore/settings/JoinedPages.tsx');
+const mcMaintenance = () => import('../meshcore/settings/MaintenanceCategory.tsx');
 
 /** A MeshCore page of today's Device Configuration (configuration:read on this source), and `when` its section shows today. */
-const mcRadio = (id: string, labelKey: string, component: CategoryDef['component'], when?: (c: GateCtx) => boolean): CategoryDef => ({
+const mcRadio = (section: SettingsSection, id: string, labelKey: string, component: CategoryDef['component'], when?: (c: GateCtx) => boolean): CategoryDef => ({
   id,
   scope: 'radio',
+  section,
   labelKey,
   sourceTypes: ['meshcore'],
   component,
@@ -178,51 +203,53 @@ const mcRadio = (id: string, labelKey: string, component: CategoryDef['component
 });
 
 /** A MeshCore page of today's Settings tab (settings:read on this source). */
-const mcSettings = (id: string, labelKey: string, component: CategoryDef['component'], gate: (c: GateCtx) => boolean = mcSettingsRead): CategoryDef => ({
+const mcSettings = (section: SettingsSection, id: string, labelKey: string, component: CategoryDef['component'], gate: (c: GateCtx) => boolean = mcSettingsRead): CategoryDef => ({
   id,
   scope: 'meshmonitor',
+  section,
   labelKey,
   sourceTypes: ['meshcore'],
   component,
   gate,
 });
 
-/** Every MeshCore page, in list order (board 8-08's sidebar). */
+/** A Companion's own rows on a page that also has MeshMonitor's: Path hash & scope, Sender names. */
+export const mcCompanionRows = (c: GateCtx) => mcConfigRead(c) && mcCompanion(c);
+
+/** Every MeshCore page, in list order within its heading. */
 export const MESHCORE_CATEGORIES: CategoryDef[] = [
-  mcRadio('name', 'meshcore.config.name_label', mcPage(mcRadioPages, 'NameCategory')),
-  mcRadio('location', 'workspace.meshcore.settings.location', mcPage(mcRadioPages, 'LocationCategory')),
-  mcRadio('radio', 'workspace.meshcore.settings.radio', lazy(() => import('../meshcore/settings/RadioCategory.tsx'))),
-  mcRadio('tx-power', 'workspace.meshcore.settings.tx_power', mcPage(mcRadioPages, 'TxPowerCategory')),
-  mcRadio('telemetry', 'meshcore.config.telemetry', mcPage(mcRadioPages, 'TelemetryCategory')),
-  // A local repeater's own settings, read over its serial CLI (#6255).
-  mcRadio('adverts', 'meshcore.repeater.adverts_title', mcPage(mcRepeaterPages, 'RepeaterAdvertsCategory'), mcRepeater),
-  mcRadio('access', 'workspace.meshcore.settings.access', mcPage(mcRepeaterPages, 'RepeaterAccessCategory'), mcRepeater),
-  mcRadio('clock', 'meshcore.repeater.clock_title', mcPage(mcRepeaterPages, 'RepeaterClockCategory'), mcRepeater),
-  mcRadio('path-scope', 'workspace.meshcore.settings.path_scope', mcPage(mcCompanionPages, 'PathScopeCategory'), mcCompanion),
-  mcRadio('sender-names', 'workspace.meshcore.settings.sender_names', mcPage(mcCompanionPages, 'SenderNamesCategory'), mcCompanion),
-  mcRadio('channels', 'meshcore.channels.title', lazy(() => import('../meshcore/settings/ChannelsCategory.tsx')), mcNotCompanionOnly),
+  mcRadio('radio', 'name', 'workspace.settings.page.name_location', mcPage(mcJoined, 'NameLocationCategory')),
+  mcRadio('radio', 'radio', 'workspace.settings.page.radio_power', mcPage(mcJoined, 'RadioPowerCategory')),
+  mcRadio('radio', 'channels', 'meshcore.channels.title', lazy(() => import('../meshcore/settings/ChannelsCategory.tsx')), mcNotCompanionOnly),
   // Today's device actions also show on Settings for a viewer without configuration:read.
-  { ...mcRadio('contacts', 'workspace.meshcore.settings.contacts', mcPage(mcCompanionPages, 'ContactsCategory')), gate: (c) => mcConfigRead(c) || mcSettingsRead(c) },
-  mcRadio('observer', 'meshcore.observer.title', lazy(() => import('../meshcore/settings/ObserverCategory.tsx')), mcNotCompanionOnly),
+  { ...mcRadio('radio', 'contacts', 'workspace.meshcore.settings.contacts', mcPage(mcCompanionPages, 'ContactsCategory')), gate: (c) => mcConfigRead(c) || mcSettingsRead(c) },
+  // Path hash and scope are a Companion's, on the radio; saved regions (Companion) and required repeaters are MeshMonitor's.
+  { ...mcRadio('messages', 'path-scope', 'workspace.settings.page.routing_regions', mcPage(mcJoined, 'RoutingRegionsCategory')), scope: 'both', gate: (c) => mcSettingsRead(c) || mcCompanionRows(c) },
+  { ...mcSettings('messages', 'reactions', 'workspace.settings.page.reactions_names', mcPage(mcJoined, 'ReactionsNamesCategory')), scope: 'both', gate: (c) => mcSettingsRead(c) || mcCompanionRows(c) },
+  mcSettings('messages', 'filters', 'workspace.meshcore.settings.filters', lazy(() => import('../meshcore/settings/FiltersCategory.tsx'))),
+  // A local repeater's own settings, read over its serial CLI (#6255).
+  mcRadio('repeater', 'adverts', 'meshcore.repeater.adverts_title', mcPage(mcRepeaterPages, 'RepeaterAdvertsCategory'), mcRepeater),
+  mcRadio('repeater', 'access', 'workspace.meshcore.settings.access', mcPage(mcRepeaterPages, 'RepeaterAccessCategory'), mcRepeater),
+  mcRadio('repeater', 'clock', 'meshcore.repeater.clock_title', mcPage(mcRepeaterPages, 'RepeaterClockCategory'), mcRepeater),
+  mcRadio('security', 'telemetry', 'workspace.settings.page.telemetry_sharing', mcPage(mcRadioPages, 'TelemetryCategory')),
+  mcSettings('security', 'receive-only', 'workspace.meshcore.settings.receive_only', mcPage(mcMeshMonitor, 'ReceiveOnlyCategory')),
+  mcRadio('security', 'observer', 'meshcore.observer.title', lazy(() => import('../meshcore/settings/ObserverCategory.tsx')), mcNotCompanionOnly),
+  mcSettings('display', 'display', 'workspace.settings.page.node_list_map', lazy(() => import('../meshcore/settings/DisplayCategory.tsx'))),
+  mcSettings('display', 'notifications', 'nav.notifications', mcPage(mcMeshMonitor, 'NotificationsCategory')),
+  mcSettings('maintenance', 'connection', 'meshcore.connection', mcPage(mcMeshMonitor, 'ConnectionCategory')),
   // This radio's serial console (configuration:write, today's showConsole), or a remote target's (remote_admin:write, Task 7.3).
   {
-    ...mcRadio('console', 'workspace.meshcore.tab_console', lazy(() => import('../meshcore/settings/ConsoleCategory.tsx'))),
+    ...mcRadio('maintenance', 'console', 'workspace.meshcore.tab_console', lazy(() => import('../meshcore/settings/ConsoleCategory.tsx'))),
     remote: 'yes',
     gate: (c) =>
       c.remote
         ? c.hasPermission('remote_admin', 'write', { sourceId: c.sourceId })
         : c.hasPermission('configuration', 'write', { sourceId: c.sourceId }),
   },
-  mcRadio('maintenance', 'workspace.settings.group.maintenance', lazy(() => import('../meshcore/settings/MaintenanceCategory.tsx'))),
-  mcSettings('connection', 'meshcore.connection', mcPage(mcMeshMonitor, 'ConnectionCategory')),
-  mcSettings('receive-only', 'workspace.meshcore.settings.receive_only', mcPage(mcMeshMonitor, 'ReceiveOnlyCategory')),
-  mcSettings('reactions', 'workspace.meshcore.settings.reactions', mcPage(mcMeshMonitor, 'ReactionsCategory')),
-  mcSettings('required-repeaters', 'workspace.meshcore.settings.required_repeaters', mcPage(mcMeshMonitor, 'RequiredRepeatersCategory')),
-  // Today's saved regions show on a Companion only (MeshCoreSettingsView).
-  mcSettings('regions', 'workspace.meshcore.settings.regions', mcPage(mcMeshMonitor, 'RegionsCategory'), (c) => mcSettingsRead(c) && mcCompanion(c)),
-  mcSettings('display', 'workspace.meshcore.settings.display', lazy(() => import('../meshcore/settings/DisplayCategory.tsx'))),
-  mcSettings('filters', 'workspace.meshcore.settings.filters', lazy(() => import('../meshcore/settings/FiltersCategory.tsx'))),
-  mcSettings('notifications', 'nav.notifications', mcPage(mcMeshMonitor, 'NotificationsCategory')),
+  mcRadio('maintenance', 'maintenance', 'workspace.settings.page.backups_cleanup', mcPage(mcMaintenance, 'BackupsCleanupCategory')),
+  // Today's device management: configuration:write, on a Companion or a repeater.
+  mcRadio('maintenance', 'reset', 'workspace.settings.page.restart_reset', mcPage(mcMaintenance, 'ResetCategory'), (c) =>
+    c.hasPermission('configuration', 'write', { sourceId: c.sourceId }) && (mcNotCompanionOnly(c) || mcRepeater(c))),
 ];
 
 /**
@@ -256,15 +283,15 @@ export const RETICULUM_CATEGORIES: CategoryDef[] = [
 ];
 
 export const CATEGORIES: CategoryDef[] = [
-  radio('identity', 'configuration.node_identity', lazy(() => import('./categories/IdentityCategory.tsx')), { saveSection: 'owner', remote: 'yes' }),
-  radio('lora', 'workspace.settings.label.lora', lazy(() => import('./LoraCategory.tsx')), { saveSection: 'lora', remote: 'yes' }),
-  radio('channels', 'channels.title', lazy(() => import('./categories/ChannelsCategory.tsx')), { remote: 'yes' }),
-  radio('security', 'security_config.title', lazy(() => import('./categories/SecurityCategory.tsx')), { saveSection: 'security', remote: 'yes' }),
-  radio('device/device', 'workspace.settings.label.device', lazy(() => import('./categories/DeviceCategory.tsx')), { group: 'device', saveSection: 'device', remote: 'yes' }),
-  radio('device/position', 'workspace.settings.label.position', lazy(() => import('./categories/PositionCategory.tsx')), { group: 'device', saveSection: 'position', remote: 'yes' }),
-  radio('device/power', 'workspace.settings.label.power', lazy(() => import('./categories/PowerCategory.tsx')), { group: 'device', saveSection: 'power' }),
-  radio('device/display', 'workspace.settings.label.display', lazy(() => import('./categories/DisplayCategory.tsx')), { group: 'device', saveSection: 'display' }),
-  radio('device/network', 'workspace.settings.label.network', lazy(() => import('./categories/NetworkCategory.tsx')), { group: 'device', saveSection: 'network', remote: 'yes' }),
+  radio('identity', 'configuration.node_identity', lazy(() => import('./categories/IdentityCategory.tsx')), { section: 'radio', saveSection: 'owner', remote: 'yes' }),
+  radio('lora', 'workspace.settings.label.lora', lazy(() => import('./LoraCategory.tsx')), { section: 'radio', saveSection: 'lora', remote: 'yes' }),
+  radio('channels', 'channels.title', lazy(() => import('./categories/ChannelsCategory.tsx')), { section: 'radio', remote: 'yes' }),
+  radio('security', 'workspace.settings.page.keys_admin', lazy(() => import('./categories/SecurityCategory.tsx')), { section: 'security', saveSection: 'security', remote: 'yes' }),
+  radio('device/device', 'workspace.settings.page.role_buttons', lazy(() => import('./categories/DeviceCategory.tsx')), { section: 'hardware', saveSection: 'device', remote: 'yes' }),
+  radio('device/position', 'workspace.settings.label.position', lazy(() => import('./categories/PositionCategory.tsx')), { section: 'radio', saveSection: 'position', remote: 'yes' }),
+  radio('device/power', 'workspace.settings.label.power', lazy(() => import('./categories/PowerCategory.tsx')), { section: 'hardware', saveSection: 'power' }),
+  radio('device/display', 'workspace.settings.page.screen', lazy(() => import('./categories/DisplayCategory.tsx')), { section: 'hardware', saveSection: 'display' }),
+  radio('device/network', 'workspace.settings.label.network', lazy(() => import('./categories/NetworkCategory.tsx')), { section: 'hardware', saveSection: 'network', remote: 'yes' }),
   // Modules, A–Z by their English label (the index sorts by the shown label).
   mod('ambientlighting', 'ambientlighting_config.title', 'ambientlighting'),
   mod('audio', 'audio_config.title', 'audio'),
@@ -283,54 +310,62 @@ export const CATEGORIES: CategoryDef[] = [
   mod('tak', 'tak_config.title', 'tak'),
   mod('telemetry', 'workspace.settings.label.module_telemetry', 'telemetry'),
   mod('trafficmanagement', 'trafficmanagement_config.title', 'trafficmanagement'),
-  radio('maintenance/backup', 'config.backup_management', lazy(() => import('./categories/BackupCategory.tsx')), { group: 'maintenance' }),
+  radio('maintenance/backup', 'config.backup_management', lazy(() => import('./categories/BackupCategory.tsx')), { section: 'maintenance' }),
   // Today's gate: an admin, on an install with OTA updates on (ConfigurationTab showFirmware).
   radio('maintenance/firmware', 'firmware.title', lazy(() => import('./categories/FirmwareCategory.tsx')), {
-    group: 'maintenance',
+    section: 'maintenance',
     gate: (c) => c.isAdmin && c.firmwareOtaEnabled,
   }),
   // Remote only (Task 5.9): admins, as today's admin routes.
   radio('node-management', 'workspace.settings.remote.node_management', lazy(() => import('./remote/NodeManagementCategory.tsx')), {
+    section: 'remote',
     remote: 'only',
     gate: (c) => c.isAdmin,
   }),
   radio('remote-console', 'workspace.settings.remote.console', lazy(() => import('./remote/RemoteConsoleCategory.tsx')), {
+    section: 'remote',
     remote: 'only',
     gate: (c) => c.isAdmin,
   }),
   // MeshCore remote targets (Task 7.3), gated as today's remote console (`remote_admin:write` on this source).
   meshcoreRemote('node-settings', 'meshcore.repeater.remote_title', lazy(() => import('../meshcore/remote/RepeaterSettingsCategory.tsx'))),
-  radio('maintenance/danger', 'config.danger_zone', lazy(() => import('./categories/DangerCategory.tsx')), { group: 'maintenance', remote: 'yes' }),
 
   // The bridge setup reads `sources` (#5683 follow-up): its own grant, not the Settings tab's.
   meshmonitor('mqtt-bridge', 'mqtt_bridge_config.title', lazy(() => import('./categories/MqttBridgeCategory.tsx')), {
+    section: 'mqtt',
     sourceTypes: ['mqtt_bridge'],
     gate: (c) => c.hasPermission('sources', 'read'),
   }),
-  meshmonitor('node-display', 'settings.node_display', lazy(() => import('./categories/NodeDisplayCategory.tsx'))),
-  meshmonitor('telemetry', 'settings.telemetry', lazy(() => import('./categories/TelemetryCategory.tsx'))),
-  // App's Notifications tab is open to every signed-in user; its Audio row keeps the Settings tab's gate.
-  meshmonitor('notifications', 'nav.notifications', lazy(() => import('./categories/NotificationsCategory.tsx')), { gate: canReadNotifications }),
-  meshmonitor('packet-monitor', 'settings.packet_monitor', lazy(() => import('./categories/PacketMonitorCategory.tsx'))),
-  // Its routes check this source's `configuration`; today a viewer without Settings finds it in Configuration instead.
-  meshmonitor('pki-dm', 'workspace.settings.label.pki_dm', lazy(() => import('./categories/PkiDmCategory.tsx')), { sourceTypes: RADIO, gate: canReadConfig }),
-  meshmonitor('reliable-pki', 'settings.reliable_pki.title', lazy(() => import('./categories/ReliablePkiCategory.tsx')), { sourceTypes: RADIO }),
-  meshmonitor('data', 'workspace.settings.label.data', lazy(() => import('./categories/DataCategory.tsx'))),
+  // Writes need `sources` write, which the section checks; its status read needs `messages` read on this source (#4305).
+  meshmonitor('mqtt-native-send', 'settings.mqtt_native.title', lazy(() => import('./categories/MqttNativeSendCategory.tsx')), {
+    section: 'mqtt',
+    sourceTypes: ['mqtt_broker', 'mqtt_bridge'],
+    gate: (c) => c.hasPermission('sources', 'read') && c.hasPermission('messages', 'read', { sourceId: c.sourceId }),
+  }),
   meshmonitor('coverage-recording', 'settings.coverage_mqtt_section', lazy(() => import('./categories/CoverageRecordingCategory.tsx')), {
+    section: 'mqtt',
     sourceTypes: ['mqtt_broker', 'mqtt_bridge'],
     gate: (c) =>
       canReadSettings(c) && isCoverageMqttSourceType(c.sourceType) && c.hasPermission('settings', 'write', { sourceId: c.sourceId }),
   }),
+  // PKI DM decryption checks this source's `configuration`, Reliable PKI the Settings tab's grant: each part shows on its own.
+  meshmonitor('pki-dm', 'workspace.settings.page.dm_encryption', lazy(() => import('./categories/DmEncryptionCategory.tsx')), {
+    section: 'security',
+    sourceTypes: RADIO,
+    gate: (c) => canReadConfig(c) || canReadSettings(c),
+  }),
   // Classic's MQTT-consent source types are exactly this list's (Meshtastic radio, broker, bridge).
   meshmonitor('anonymous-viewers', 'settings.anon_mqtt_consent.title', lazy(() => import('./categories/AnonymousViewersCategory.tsx')), {
+    section: 'security',
     gate: (c) => canReadSettings(c) && c.hasPermission('settings', 'write', { sourceId: c.sourceId }),
   }),
-  // Classic's section as-is, last as in Classic (#4305); writes need `sources` write, which the section checks.
-  // Its status read needs `messages` read on this source.
-  meshmonitor('mqtt-native-send', 'settings.mqtt_native.title', lazy(() => import('./categories/MqttNativeSendCategory.tsx')), {
-    sourceTypes: ['mqtt_broker', 'mqtt_bridge'],
-    gate: (c) => c.hasPermission('sources', 'read') && c.hasPermission('messages', 'read', { sourceId: c.sourceId }),
-  }),
+  meshmonitor('node-display', 'workspace.settings.page.node_list_map', lazy(() => import('./categories/NodeDisplayCategory.tsx')), { section: 'display' }),
+  meshmonitor('telemetry', 'workspace.settings.page.telemetry_history', lazy(() => import('./categories/TelemetryCategory.tsx')), { section: 'display' }),
+  // App's Notifications tab is open to every signed-in user; its Audio row keeps the Settings tab's gate.
+  meshmonitor('notifications', 'nav.notifications', lazy(() => import('./categories/NotificationsCategory.tsx')), { section: 'display', gate: canReadNotifications }),
+  meshmonitor('packet-monitor', 'workspace.settings.page.packet_capture', lazy(() => import('./categories/PacketMonitorCategory.tsx')), { section: 'display' }),
+  meshmonitor('data', 'workspace.settings.page.clear_data', lazy(() => import('./categories/DataCategory.tsx')), { section: 'maintenance' }),
+  radio('maintenance/danger', 'workspace.settings.page.restart_reset', lazy(() => import('./categories/DangerCategory.tsx')), { section: 'maintenance', remote: 'yes' }),
   ...MESHCORE_CATEGORIES,
   ...RETICULUM_CATEGORIES,
 ];
@@ -376,7 +411,7 @@ export const SECTION_TO_CATEGORY: Readonly<Record<string, string>> = {
   'settings-node-display': 'node-display',
   'settings-telemetry': 'telemetry',
   'settings-pki-dm': 'pki-dm',
-  'settings-reliable-pki': 'reliable-pki',
+  'settings-reliable-pki': 'pki-dm',
   'settings-notifications': 'notifications',
   'settings-packet-monitor': 'packet-monitor',
   'settings-reset-ui': 'data',
@@ -411,8 +446,9 @@ export function readOnlyFor(def: CategoryDef | undefined, hasPermission: GateCtx
   if (def?.remote === 'only' && def.sourceTypes.includes('meshcore')) return !hasPermission('remote_admin', 'write', { sourceId });
   // The serial console sends commands (MeshCoreLocalConsole's gate); a MeshCore page of today's Settings tab saves settings.
   if (def?.id === 'console' && def.sourceTypes.includes('meshcore')) return !hasPermission('configuration', 'write', { sourceId });
-  // PKI DM decryption saves this source's configuration.
-  const configuration = !def || def.scope === 'radio' || def.id === 'pki-dm';
+  // A page with parts on both sides is view only when every part is; each part checks its own grant.
+  if (def?.scope === 'both' || def?.id === 'pki-dm') return !hasPermission('configuration', 'write', { sourceId }) && !hasPermission('settings', 'write', { sourceId });
+  const configuration = !def || def.scope === 'radio';
   return !hasPermission(configuration ? 'configuration' : 'settings', 'write', { sourceId });
 }
 
@@ -425,20 +461,30 @@ export function visibleCategories(ctx: GateCtx): CategoryDef[] {
 
 /**
  * What `/settings/<rest>` asks for: a category (its id may hold a slash, so
- * the longest match wins), a group's index, or nothing. `sub` is the rest of
+ * the longest match wins), Modules' index, or nothing. `sub` is the rest of
  * the path, for a category's own deeper pages.
  */
-export function resolveSettingsPath(rest: string): { categoryId?: string; group?: CategoryGroup; sub: string } {
+export function resolveSettingsPath(rest: string): { categoryId?: string; group?: 'modules'; sub: string } {
   const parts = rest.split('/').filter(Boolean);
   if (parts.length >= 2 && BY_ID.has(`${parts[0]}/${parts[1]}`)) {
     return { categoryId: `${parts[0]}/${parts[1]}`, sub: parts.slice(2).join('/') };
   }
-  // A group's index before a page of the same name (a MeshCore device's `maintenance` page reads it as its id).
-  if (parts.length >= 1 && (GROUPS as readonly string[]).includes(parts[0])) {
-    return { group: parts[0] as CategoryGroup, sub: parts.slice(1).join('/') };
-  }
+  if (parts[0] === 'modules') return { group: 'modules', sub: parts.slice(1).join('/') };
   if (parts.length >= 1 && BY_ID.has(parts[0])) return { categoryId: parts[0], sub: parts.slice(1).join('/') };
   return { sub: parts.join('/') };
+}
+
+/**
+ * The page an old path opens now, among those this viewer may open, or null:
+ * a joined page's, or the first one of an index that is gone (`device`,
+ * `maintenance`).
+ */
+export function settingsAlias(rest: string, categories: CategoryDef[]): string | null {
+  const path = rest.split('/').filter(Boolean).join('/');
+  if (!path || categories.some((c) => c.id === path)) return null;
+  const to = SETTINGS_ALIASES[path];
+  if (to && categories.some((c) => c.id === to)) return to;
+  return categories.find((c) => c.id.startsWith(`${path}/`) && c.group !== 'modules')?.id ?? null;
 }
 
 /**

@@ -141,19 +141,19 @@ describe('a local repeater', () => {
     expect(screen.getByText('Allow read-only login')).toBeInTheDocument();
   });
 
-  it('reads its settings once while its settings stay open (Adverts → Access → Maintenance)', async () => {
+  it('reads its settings once while its settings stay open (Adverts → Access → Restart and reset)', async () => {
     renderMeshCore(`${HELTEC}/settings/adverts`, repeater);
     await screen.findByText('Flood hop limit');
     fireEvent.click(screen.getByRole('link', { name: 'Access' }));
     await screen.findByText('Guest password');
-    fireEvent.click(screen.getByRole('link', { name: 'Maintenance' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Restart and reset' }));
     await screen.findByRole('button', { name: 'Reboot Device' });
     expect(requests('GET', /\/config\/repeater-settings$/)).toBe(1);
   });
 });
 
 describe('role facts outlive the frame (Ruling HL)', () => {
-  it('after a repeater\'s settings close, search offers none of the Companion pages', async () => {
+  it('after a repeater\'s settings close, search offers none of the Companion rows', async () => {
     renderMeshCore(`${HELTEC}/settings/adverts`, { meshcore: { deviceType: 2 } });
     await screen.findByText('Flood hop limit');
     fireEvent.click(screen.getByTestId('settings-back'));
@@ -257,8 +257,8 @@ describe('review round 2', () => {
     renderMeshCore(`${HELTEC}/settings/contacts`, { fixtures: hang });
     fireEvent.click(await screen.findByRole('button', { name: 'Discover Nearby Nodes' }));
     await waitFor(() => expect(requests('POST', /\/meshcore\/discover$/)).toBe(1));
-    // Leave for Path hash & scope while it runs: region discovery is held and sends nothing.
-    fireEvent.click(screen.getByRole('link', { name: 'Path hash & scope' }));
+    // Leave for Routing and regions while it runs: region discovery is held and sends nothing.
+    fireEvent.click(screen.getByRole('link', { name: 'Routing and regions' }));
     const regions = await screen.findByRole('button', { name: 'Discover regions from repeaters' });
     expect(regions).toBeDisabled();
     fireEvent.click(regions);
@@ -276,7 +276,7 @@ describe('review round 2', () => {
     renderMeshCore(`${HELTEC}/settings/channels`);
     fireEvent.click(await screen.findByRole('button', { name: 'Edit ops' }));
     fireEvent.change(await screen.findByLabelText('Region / Scope (optional)'), { target: { value: 'gr-att' } });
-    fireEvent.click(screen.getByRole('link', { name: 'Radio' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Radio and power' }));
     const sheet = await screen.findByRole('dialog');
     expect(within(sheet).getByText(/Region \/ Scope \(optional\)/)).toBeInTheDocument();
     expect(within(sheet).queryByText(/Secret \(hex, 32 chars\)/)).toBeNull();

@@ -650,3 +650,17 @@
 [data-phone] .embedded :where(input:not([type='checkbox']), select, button) {
   min-height: 44px;
 }
+
+/* The name of one part of a page that holds two subjects' worth of rows. */
+.partTitle {
+  margin: 20px 0 8px 4px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+section:first-child > .partTitle {
+  margin-top: 0;
+}

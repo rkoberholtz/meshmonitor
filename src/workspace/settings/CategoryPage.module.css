@@ -312,15 +312,3 @@
   color: var(--color-text);
 }
 
-.rowText {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.summary {
-  font-size: 14px;
-  color: var(--color-text-subtle);
-}

@@ -30,23 +30,23 @@ describe('pins', () => {
   it('the ☆ on a category header pins it, and pins follow the user to another device', async () => {
     const prefs = prefsFixture();
     renderSettings(`${g2}/settings/node-display`, { fixtures: prefs.fixtures });
-    await screen.findByRole('heading', { level: 1, name: 'Node Display' }, { timeout: 5000 });
+    await screen.findByRole('heading', { level: 1, name: 'Node list and map' }, { timeout: 5000 });
     await nav();
     expect(pinnedList()).toBeNull();
-    const star = screen.getByRole('button', { name: 'Pin Node Display' });
+    const star = screen.getByRole('button', { name: 'Pin Node list and map' });
     expect(star).toHaveAttribute('aria-pressed', 'false');
     fireEvent.click(star);
     await waitFor(() => expect(withoutActivity(prefs.puts)).toEqual([['settings.pins', ['node-display']]]));
     await waitFor(() => expect(pinnedList()).not.toBeNull());
-    expect(within(pinnedList()!).getByRole('link', { name: 'Node Display' })).toHaveAttribute('href', `${g2}/settings/node-display`);
-    expect(screen.getByRole('button', { name: 'Pin Node Display' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(pinnedList()!).getByRole('link', { name: 'Node list and map' })).toHaveAttribute('href', `${g2}/settings/node-display`);
+    expect(screen.getByRole('button', { name: 'Pin Node list and map' })).toHaveAttribute('aria-pressed', 'true');
 
     goTo(`${mqtt}/settings/telemetry`);
-    await screen.findByRole('heading', { level: 1, name: 'Telemetry' });
-    await waitFor(() => expect(within(pinnedList()!).getByRole('link', { name: 'Node Display' })).toHaveAttribute('href', `${mqtt}/settings/node-display`));
+    await screen.findByRole('heading', { level: 1, name: 'Telemetry history' });
+    await waitFor(() => expect(within(pinnedList()!).getByRole('link', { name: 'Node list and map' })).toHaveAttribute('href', `${mqtt}/settings/node-display`));
 
     goTo(`${mqtt}/settings/node-display`);
-    fireEvent.click(await screen.findByRole('button', { name: 'Pin Node Display', pressed: true }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Pin Node list and map', pressed: true }));
     await waitFor(() => expect(withoutActivity(prefs.puts).at(-1)).toEqual(['settings.pins', []]));
     await waitFor(() => expect(pinnedList()).toBeNull());
   });
@@ -56,14 +56,14 @@ describe('pins', () => {
     renderSettings(`${g2}/settings/node-display`, {
       fixtures: { ...prefs.fixtures, 'PUT /api/user/preferences/:key': () => new Response('{}', { status: 500 }) },
     });
-    fireEvent.click(await screen.findByRole('button', { name: 'Pin Node Display' }, { timeout: 5000 }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Pin Node list and map' }, { timeout: 5000 }));
     expect(await screen.findByText('Failed to save settings')).toBeInTheDocument();
   });
 
   it('the phone page bar carries the ☆ too', async () => {
     const prefs = prefsFixture({ 'settings.pins': ['lora'] });
     renderSettings(`${g2}/settings/node-display`, { phone: true, fixtures: prefs.fixtures });
-    fireEvent.click(await screen.findByRole('button', { name: 'Pin Node Display' }, { timeout: 5000 }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Pin Node list and map' }, { timeout: 5000 }));
     await waitFor(() => expect(withoutActivity(prefs.puts)).toEqual([['settings.pins', ['lora', 'node-display']]]));
   });
 
@@ -72,7 +72,7 @@ describe('pins', () => {
       anonymous: true,
       permissions: { bySource: { [SOURCE_IDS.g2]: { settings: { read: true, write: false } } } },
     });
-    await screen.findByRole('heading', { level: 1, name: 'Node Display' }, { timeout: 5000 });
+    await screen.findByRole('heading', { level: 1, name: 'Node list and map' }, { timeout: 5000 });
     expect(screen.queryByRole('button', { name: /^Pin / })).toBeNull();
   });
 });
@@ -80,7 +80,7 @@ describe('pins', () => {
 describe('the list\'s search field', () => {
   it('filters the list to this device\'s categories and offers Search everywhere', async () => {
     renderSettings(`${g2}/settings/node-display`);
-    await screen.findByRole('heading', { level: 1, name: 'Node Display' }, { timeout: 5000 });
+    await screen.findByRole('heading', { level: 1, name: 'Node list and map' }, { timeout: 5000 });
     const field = screen.getByRole('searchbox', { name: 'Search settings' });
     expect(field).toHaveAttribute('placeholder', 'Search Station G2 settings');
     fireEvent.change(field, { target: { value: 'gps' } });
@@ -95,7 +95,7 @@ describe('the list\'s search field', () => {
 
   it('with no match it says so and still offers Search everywhere', async () => {
     renderSettings(`${g2}/settings/node-display`);
-    await screen.findByRole('heading', { level: 1, name: 'Node Display' }, { timeout: 5000 });
+    await screen.findByRole('heading', { level: 1, name: 'Node list and map' }, { timeout: 5000 });
     fireEvent.change(screen.getByRole('searchbox', { name: 'Search settings' }), { target: { value: 'theme' } });
     const list = await nav();
     expect(within(list).getByText('No matching sections')).toBeInTheDocument();
@@ -104,18 +104,18 @@ describe('the list\'s search field', () => {
 
   it('the query clears after navigating away by another route (rail, link, back)', async () => {
     renderSettings(`${g2}/settings/node-display`);
-    await screen.findByRole('heading', { level: 1, name: 'Node Display' }, { timeout: 5000 });
+    await screen.findByRole('heading', { level: 1, name: 'Node list and map' }, { timeout: 5000 });
     const field = screen.getByRole('searchbox', { name: 'Search settings' });
     fireEvent.change(field, { target: { value: 'mqtt' } });
     expect(field).toHaveValue('mqtt');
     goTo(`${g2}/settings/telemetry`);
-    await screen.findByRole('heading', { level: 1, name: 'Telemetry' });
+    await screen.findByRole('heading', { level: 1, name: 'Telemetry history' });
     expect(screen.getByRole('searchbox', { name: 'Search settings' })).toHaveValue('');
   });
 
   it('following a filtered row clears the field', async () => {
     renderSettings(`${g2}/settings/node-display`);
-    await screen.findByRole('heading', { level: 1, name: 'Node Display' }, { timeout: 5000 });
+    await screen.findByRole('heading', { level: 1, name: 'Node list and map' }, { timeout: 5000 });
     const field = screen.getByRole('searchbox', { name: 'Search settings' });
     fireEvent.change(field, { target: { value: 'mqtt' } });
     fireEvent.click(within(await nav()).getByRole('link', { name: 'MQTT' }));

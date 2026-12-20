@@ -53,21 +53,21 @@ describe('what the settings list says beside its categories', () => {
     await waitFor(() => expect(within(sidebar()).queryByText(/^\d+ edits?$/)).toBeNull());
   });
 
-  it('lists what the Device group holds without opening it, edits included', async () => {
+  it('a page under Hardware says what it holds from any other page', async () => {
     renderSettings(`${g2}/settings/device/position`);
     fireEvent.change(await screen.findByLabelText('Position Broadcast Interval (seconds)', {}, T), { target: { value: '1200' } });
     await bar();
     fireEvent.click(row(/^LoRa/));
     await screen.findByLabelText('Hop Limit', {}, T);
-    for (const name of [/^Position/, /^Power/, /^Display/, /^Network/]) expect(row(name)).toBeInTheDocument();
+    for (const name of [/^Position/, /^Power/, /^Screen/, /^Network/]) expect(row(name)).toBeInTheDocument();
     expect(editsIn(row(/^Position/))).toHaveTextContent('1 edit');
   });
 
   it('lists the modules that are on, and the open one even when it is off', async () => {
     renderSettings(`${g2}/settings/lora`);
     await screen.findByLabelText('Hop Limit', {}, T);
-    await waitFor(() => expect(row(/^Modules/)).toHaveTextContent(/\d+ on/));
-    const group = row(/^Modules/);
+    await waitFor(() => expect(row(/^All modules/)).toHaveTextContent(/\d+ on/));
+    const group = row(/^All modules/);
     const on = within(sidebar()).getAllByRole('link').filter((a) => /\/settings\/modules\//.test(a.getAttribute('href')!));
     expect(on.length).toBeGreaterThan(0);
     expect(group).toHaveTextContent(`${on.length} on`);

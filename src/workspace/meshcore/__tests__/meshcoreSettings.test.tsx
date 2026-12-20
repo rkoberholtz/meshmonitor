@@ -60,13 +60,27 @@ describe('settings search over MeshCore pages (MESHCORE_FIELDS)', () => {
 
   it('⌘, finds a row on a page that is not open, and opens the page at that row', async () => {
     renderMeshCore(`${HELTEC}/settings/name`);
-    await screen.findByLabelText('Name');
+    await screen.findByRole('textbox', { name: 'Name' });
     fireEvent.keyDown(document, { key: ',', ctrlKey: true, metaKey: true });
     const d = within(await screen.findByRole('dialog', { name: 'Search settings' }));
     fireEvent.change(d.getByRole('combobox', { name: 'Search settings' }), { target: { value: 'spreading' } });
     expect(d.getByRole('option', { name: /Spreading Factor/ })).toHaveAttribute('href', `${HELTEC}/settings/radio#setting-meshcore.sf`);
     fireEvent.change(d.getByRole('combobox', { name: 'Search settings' }), { target: { value: 'observer' } });
     expect(d.getAllByRole('option').some((o) => o.getAttribute('href') === `${HELTEC}/settings/observer`)).toBe(true);
+  });
+});
+
+describe('settings search finds the parts of joined pages by the names their pages had', () => {
+  it.each([
+    ['tx power', 'radio'], ['location', 'name'], ['sender names', 'reactions'], ['required repeaters', 'path-scope'], ['regions', 'path-scope'], ['danger', 'reset'], ['radio contact list', 'contacts'],
+  ])('%s', async (query, page) => {
+    renderMeshCore(`${HELTEC}/settings/filters`);
+    const nav = await screen.findByRole('navigation', { name: 'Settings' });
+    await within(nav).findByRole('link', { name: 'Restart and reset' });
+    fireEvent.keyDown(document, { key: ',', ctrlKey: true, metaKey: true });
+    const d = within(await screen.findByRole('dialog', { name: 'Search settings' }));
+    fireEvent.change(d.getByRole('combobox', { name: 'Search settings' }), { target: { value: query } });
+    expect(d.getAllByRole('option').map((o) => o.getAttribute('href')!.split('#')[0])).toContain(`${HELTEC}/settings/${page}`);
   });
 });
 
@@ -107,7 +121,7 @@ describe('In MeshMonitor pages', () => {
   });
 
   it('a Regions save is one MeshMonitor request and sends nothing to the radio', async () => {
-    const { log } = renderMeshCore(`${HELTEC}/settings/regions`, { fixtures });
+    const { log } = renderMeshCore(`${HELTEC}/settings/path-scope`, { fixtures });
     await screen.findByText('gr-ath');
     fireEvent.change(screen.getByRole('textbox', { name: 'Regions' }), { target: { value: 'gr-pir' } });
     fireEvent.click(screen.getByRole('button', { name: 'Add' }));
@@ -120,7 +134,7 @@ describe('In MeshMonitor pages', () => {
       permissions: { bySource: { [SOURCE_IDS.heltec]: { connection: { read: true, write: false }, configuration: { read: true, write: false } } } },
     });
     const nav = await screen.findByRole('navigation', { name: 'Settings' });
-    await within(nav).findByRole('link', { name: 'Radio' });
+    await within(nav).findByRole('link', { name: 'Radio and power' });
     expect(within(nav).queryByRole('link', { name: 'Receive-only' })).toBeNull();
     expect(within(nav).queryByRole('link', { name: 'Console' })).toBeNull();
   });

@@ -1,9 +1,10 @@
 /**
- * Device › Device: today's Device Configuration section (DeviceConfigSection)
+ * Role and buttons: today's Device Configuration section (DeviceConfigSection)
  * on the row kit, with its ranges and checks: NodeInfo every 3600 s or more
  * (0 = firmware default), choosing ROUTER asks first with today's words, a
  * rebroadcast mode other than ALL carries today's warning, and the GPIO pins
- * sit under Advanced. Edits queue as the `device` section.
+ * sit under Advanced, with every pin in use below them. Edits queue as the
+ * `device` section.
  */
 import { useState } from 'react';
 import { BUZZER_MODE_OPTIONS, REBROADCAST_MODE_OPTIONS, ROLE_OPTIONS, TIMEZONE_PRESETS } from '../../../components/configuration/constants';
@@ -11,13 +12,15 @@ import ConfirmSheet from '../../patterns/ConfirmSheet';
 import StateView from '../../patterns/StateView';
 import AdvancedCard from '../kit/AdvancedCard';
 import SettingGroup from '../kit/SettingGroup';
+import type { CategoryProps } from '../categories';
+import PinsInUseCard from '../PinsInUseCard';
 import { named, useRows } from './rows';
 import { Warn } from './RowParts';
 import styles from './SettingsPages.module.css';
 
 const ROUTER = 2;
 
-export default function DeviceCategory() {
+export default function DeviceCategory({ sourceId, target }: CategoryProps) {
   const r = useRows('device', 'device');
   const [routerConfirm, setRouterConfirm] = useState(false);
   if (!r) return <StateView kind="loading" />;
@@ -85,6 +88,7 @@ export default function DeviceCategory() {
         }}
         onCancel={() => setRouterConfirm(false)}
       />
+      {target.kind === 'local' && <PinsInUseCard state={s} base={`/source/${encodeURIComponent(sourceId)}/settings`} />}
     </>
   );
 }

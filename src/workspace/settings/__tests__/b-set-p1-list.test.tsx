@@ -29,7 +29,7 @@ describe('b-set-p1-list', () => {
     await waitFor(() => expect(hops).toHaveValue(3));
     fireEvent.change(hops, { target: { value: '4' } });
     goTo(`${g2}/settings`);
-    await within(await list()).findByText('Store & Forward');
+    await within(await list()).findAllByText('Store & Forward');
     expect(screen.getByRole('region', { name: 'Unsaved radio changes' })).toHaveTextContent('1 unsaved change');
     expectBoard('b-set-p1-list', container);
     const pinned = within(await list()).getByRole('list', { name: 'Pinned' });
@@ -37,23 +37,23 @@ describe('b-set-p1-list', () => {
     expect(screen.queryByTestId('page-app')).toBeNull();
   });
 
-  it('lists the radio first, in the Android order, then MeshMonitor', async () => {
+  it('lists the pages under what they are about, each once', async () => {
     renderSettings(`${g2}/settings`, { phone: true });
     const nav = await list();
-    await within(nav).findByRole('link', { name: /Node Identity/ });
-    const radio = within(nav).getByRole('list', { name: 'On the radio' });
-    expect(within(radio).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
-      ['Node Identity', `${g2}/settings/identity`],
-      ['LoRa', `${g2}/settings/lora`],
-      ['Channels', `${g2}/settings/channels`],
-      ['Security', `${g2}/settings/security`],
-      ['Device', `${g2}/settings/device`],
-      ['Modules', `${g2}/settings/modules`],
-      ['Maintenance', `${g2}/settings/maintenance`],
+    await within(nav).findByRole('link', { name: /^Neighbor Info/ }, { timeout: 5000 });
+    const groups = within(nav).getAllByRole('list').map((l) => [
+      within(nav).getByRole('heading', { name: new RegExp(`^${l.getAttribute('aria-label') ?? document.getElementById(l.getAttribute('aria-labelledby')!)!.textContent}$`) }).textContent,
+      within(l).getAllByRole('link').map((a) => a.getAttribute('href')!.replace(`${g2}/settings/`, '')),
     ]);
-    const mm = within(nav).getByRole('list', { name: 'In MeshMonitor' });
-    expect(within(mm).getAllByRole('link').map((a) => a.textContent)).toEqual([
-      'Node Display', 'Telemetry', 'Notifications', 'Packet Monitor', 'PKI Direct Message Decryption', 'Reliable PKI', 'Data', 'Anonymous viewers',
+    const modules = groups.find(([name]) => name === 'Modules')![1] as string[];
+    expect(modules[0]).toBe('modules');
+    expect(modules.slice(1).every((p) => p.startsWith('modules/'))).toBe(true);
+    expect(groups.filter(([name]) => name !== 'Modules')).toEqual([
+      ['Radio', ['identity', 'lora', 'channels', 'device/position']],
+      ['Hardware', ['device/device', 'device/power', 'device/display', 'device/network']],
+      ['Security and privacy', ['security', 'pki-dm', 'anonymous-viewers']],
+      ['Display and alerts', ['node-display', 'telemetry', 'notifications', 'packet-monitor']],
+      ['Maintenance', ['maintenance/backup', 'data', 'maintenance/danger']],
     ]);
   });
 
@@ -84,21 +84,21 @@ describe('b-set-p1-list', () => {
     });
     const nav = await list();
     await within(nav).findByRole('link', { name: /Node Identity/ });
-    // All of On the radio: one badge on the group.
-    const radioTitle = within(nav).getByText('On the radio').closest('h2')!;
+    // All of Radio: one badge on the group.
+    const radioTitle = within(nav).getByText('Radio').closest('h2')!;
     expect(within(radioTitle).getByText('View only')).toBeInTheDocument();
-    // In MeshMonitor is mixed (Notifications is the viewer's own): a badge on each row they may only look at.
-    const mm = within(nav).getByRole('list', { name: 'In MeshMonitor' });
-    expect(within(within(nav).getByText('In MeshMonitor').closest('h2')!).queryByText('View only')).toBeNull();
-    expect(within(mm).getByRole('link', { name: /^Node Display/ })).toHaveTextContent('View only');
-    expect(within(mm).getByRole('link', { name: /^Notifications/ })).not.toHaveTextContent('View only');
+    // Display and alerts is mixed (Notifications is the viewer's own): a badge on each row they may only look at.
+    const display = within(nav).getByRole('list', { name: 'Display and alerts' });
+    expect(within(within(nav).getByText('Display and alerts').closest('h2')!).queryByText('View only')).toBeNull();
+    expect(within(display).getByRole('link', { name: /^Node list and map/ })).toHaveTextContent('View only');
+    expect(within(display).getByRole('link', { name: /^Notifications/ })).not.toHaveTextContent('View only');
   });
 
-  it('a device with no radio lists only In MeshMonitor', async () => {
+  it('a broker lists no radio page, and its own under MQTT', async () => {
     renderSettings(`${mqtt}/settings`, { phone: true });
     const nav = await list();
-    await within(nav).findByRole('link', { name: 'Node Display' });
-    expect(within(nav).queryByRole('list', { name: 'On the radio' })).toBeNull();
-    expect(within(nav).getByRole('link', { name: 'Coverage recording' })).toBeInTheDocument();
+    await within(nav).findByRole('link', { name: 'Node list and map' });
+    for (const name of ['Radio', 'Hardware', 'Modules']) expect(within(nav).queryByRole('list', { name })).toBeNull();
+    expect(within(within(nav).getByRole('list', { name: 'MQTT' })).getByRole('link', { name: 'Coverage recording' })).toBeInTheDocument();
   });
 });

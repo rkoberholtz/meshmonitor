@@ -36,7 +36,7 @@ describe('a device whose configuration was never read from the radio', () => {
     renderSettings(`${g2}/settings/lora`, { fixtures: { 'GET /api/config/current': () => ({ deviceConfig: {}, moduleConfig: {}, localNodeInfo: null }) } });
     expect(await screen.findByText(WARNING, {}, { timeout: 10_000 })).toBeInTheDocument();
     goTo(`${g2}/settings/node-display`);
-    await screen.findByRole('heading', { level: 1, name: 'Node Display' }, { timeout: 10_000 });
+    await screen.findByRole('heading', { level: 1, name: 'Node list and map' }, { timeout: 10_000 });
     expect(screen.queryByText(WARNING)).toBeNull();
   });
 
@@ -58,7 +58,7 @@ describe('b-set-d1-lora', () => {
     await within(await bar()).findByText('Save & restart');
     expect(screen.getByText('· firmware 2.7.15: saving restarts the node')).toBeInTheDocument();
     expect(screen.getByText('was 3')).toBeInTheDocument();
-    expect(await bar()).toHaveTextContent('2 changes in LoRa and Device · Node restarts');
+    expect(await bar()).toHaveTextContent('2 changes in LoRa and Role and buttons · Node restarts');
     expect(await bar()).toHaveTextContent('Station G2 restarts about 7 s after saving');
     expectBoard('b-set-d1-lora', container);
   });

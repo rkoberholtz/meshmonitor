@@ -203,7 +203,7 @@ const bar = () => screen.findByRole('region', { name: 'Unsaved radio changes' })
 
 describe('Device and module categories on the row kit (Task 5.6)', () => {
   it('covers every queued section but MQTT, which keeps its own save (Ruling 5.6)', () => {
-    const queued = CATEGORIES.filter((c) => c.group !== undefined && c.saveSection && c.id !== 'modules/mqtt').map((c) => c.id).sort();
+    const queued = CATEGORIES.filter((c) => (c.section === 'modules' || c.id.startsWith('device/')) && c.saveSection && c.id !== 'modules/mqtt').map((c) => c.id).sort();
     expect(CASES.map((c) => c.path).sort()).toEqual(queued);
   });
 
@@ -336,25 +336,21 @@ describe('module gates and checks', () => {
   });
 });
 
-describe('Device index: summaries and the pins in use (12-06 / 12-22)', () => {
-  it('each hardware category says what it holds, and the pins in use list where each is set', async () => {
-    renderSettings(`${g2}/settings/device`);
-    const rows = await screen.findByRole('list', { name: 'Categories' }, { timeout: 5000 });
-    expect(await within(rows).findByText('Role CLIENT · rebroadcast ALL · NodeInfo every 3 h · LED heartbeat on', {}, { timeout: 5000 })).toBeInTheDocument();
-    expect(within(rows).getByText('Fixed position · broadcast every 15 min · smart broadcast on · GPS disabled')).toBeInTheDocument();
-    expect(within(rows).getByText('Wi-Fi on · Athens-Lab · DHCP · NTP pool.ntp.org')).toBeInTheDocument();
-    const pins = screen.getByRole('region', { name: 'Pins in use' });
+describe('Role and buttons: the pins in use', () => {
+  it('lists each pin and the page that sets it', async () => {
+    renderSettings(`${g2}/settings/device/device`);
+    const pins = await screen.findByRole('region', { name: 'Pins in use' }, { timeout: 5000 });
     const table = within(pins).getByRole('table');
     expect(within(table).getAllByRole('row').map((r) => r.textContent)).toEqual([
       'GPIOUsed asSet in',
-      `GPIO 4${en['gpio_summary.buzzer_gpio']}Device`,
-      `GPIO 13${en['gpio_summary.button_gpio']}Device`,
+      `GPIO 4${en['gpio_summary.buzzer_gpio']}Role and buttons`,
+      `GPIO 13${en['gpio_summary.button_gpio']}Role and buttons`,
     ]);
-    expect(within(table).getAllByRole('link', { name: 'Device' })[0]).toHaveAttribute('href', `${g2}/settings/device/device`);
+    expect(within(table).getAllByRole('link', { name: 'Role and buttons' })[0]).toHaveAttribute('href', `${g2}/settings/device/device`);
   });
 
   it('two uses of one pin are flagged with today\'s warning', async () => {
-    renderSettings(`${g2}/settings/device`, { fixtures: all({ moduleConfig: { externalNotification: { enabled: true, output: 4 } } }) });
+    renderSettings(`${g2}/settings/device/device`, { fixtures: all({ moduleConfig: { externalNotification: { enabled: true, output: 4 } } }) });
     const pins = await screen.findByRole('region', { name: 'Pins in use' }, { timeout: 5000 });
     expect(await within(pins).findByRole('alert')).toHaveTextContent(en['gpio_summary.conflict_warning']);
   });

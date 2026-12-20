@@ -13,12 +13,14 @@ import { configurationNavItems, meshcoreConfigurationNavItems, settingsNavItems 
 import {
   CATEGORIES,
   MESHCORE_CATEGORIES,
+  SECTIONS,
   SECTION_TO_CATEGORY,
   categoryById,
   categoryIndex,
   readOnlyFor,
   moduleAvailable,
   resolveSettingsPath,
+  settingsAlias,
   visibleCategories,
   type GateCtx,
 } from '../categories';
@@ -83,24 +85,24 @@ describe('categories', () => {
     expect(categoryById('channels')?.sourceTypes).toEqual(['meshtastic_tcp']);
   });
 
-  it('a MeshCore device lists its pages by role (today\'s sections)', () => {
+  it('a MeshCore device lists its pages by role', () => {
     const mc = (meshcore?: GateCtx['meshcore'], over: Partial<GateCtx> = {}) =>
       visibleCategories(ctx({ sourceType: 'meshcore', meshcore, ...over })).map((c) => c.id);
     const companion = mc({ deviceType: 1, advType: 1 });
     expect(companion).toEqual([
-      'name', 'location', 'radio', 'tx-power', 'telemetry', 'path-scope', 'sender-names', 'channels', 'contacts', 'observer', 'console', 'maintenance',
-      'connection', 'receive-only', 'reactions', 'required-repeaters', 'regions', 'display', 'filters', 'notifications',
+      'name', 'radio', 'channels', 'contacts', 'path-scope', 'reactions', 'filters', 'telemetry', 'receive-only', 'observer',
+      'display', 'notifications', 'connection', 'console', 'maintenance', 'reset',
     ]);
     const repeater = mc({ deviceType: 2, advType: 2 });
     expect(repeater).toContain('adverts');
     expect(repeater).toContain('clock');
     expect(repeater).not.toContain('channels');
-    expect(repeater).not.toContain('path-scope');
+    // Routing and regions stays: required repeaters are every role's.
+    expect(repeater).toContain('path-scope');
     // On a remote target only the target's pages.
     expect(mc({ deviceType: 1 }, { remote: true })).toEqual(['node-settings', 'console']);
-    // A repeater has Access as its own page, and no Regions (today: a Companion only).
     expect(repeater).toContain('access');
-    expect(repeater).not.toContain('regions');
+    expect(repeater).toContain('reset');
     // An unknown role offers only the pages every role has: never one a repeater lacks.
     const unknown = mc(undefined);
     expect(unknown.filter((id) => !repeater.includes(id))).toEqual([]);
@@ -144,17 +146,40 @@ describe('categories', () => {
     expect(CATEGORIES.filter((c) => !en[c.labelKey]).map((c) => c.labelKey)).toEqual([]);
   });
 
-  it('a radio sees On the radio and In MeshMonitor; a broker only In MeshMonitor; a bridge also its setup and coverage', () => {
+  it('a broker sees no radio page; a bridge also its setup and coverage', () => {
     const radio = visibleCategories(ctx()).map((c) => c.id);
     expect(radio.slice(0, 4)).toEqual(['identity', 'lora', 'channels', 'security']);
     expect(radio).toContain('maintenance/firmware');
     expect(radio).not.toContain('mqtt-bridge');
     expect(radio).not.toContain('coverage-recording');
     const broker = visibleCategories(ctx({ sourceType: 'mqtt_broker' })).map((c) => c.id);
-    expect(broker).toEqual(['node-display', 'telemetry', 'notifications', 'packet-monitor', 'data', 'coverage-recording', 'anonymous-viewers', 'mqtt-native-send']);
+    expect(broker).toEqual(['mqtt-native-send', 'coverage-recording', 'anonymous-viewers', 'node-display', 'telemetry', 'notifications', 'packet-monitor', 'data']);
     const bridge = visibleCategories(ctx({ sourceType: 'mqtt_bridge' })).map((c) => c.id);
     expect(bridge[0]).toBe('mqtt-bridge');
     expect(bridge).toContain('coverage-recording');
+  });
+
+  it('every page of a radio, broker, bridge and MeshCore device is under a heading, in the headings\' order', () => {
+    for (const sourceType of ['meshtastic_tcp', 'mqtt_broker', 'mqtt_bridge', 'meshcore']) {
+      const pages = visibleCategories(ctx({ sourceType, meshcore: { deviceType: 1, advType: 1 } }));
+      expect(pages.filter((c) => !c.section).map((c) => c.id), sourceType).toEqual([]);
+    }
+    const meshcore = visibleCategories(ctx({ sourceType: 'meshcore', meshcore: { deviceType: 2, advType: 2 } })).map((c) => SECTIONS.indexOf(c.section!));
+    expect(meshcore).toEqual([...meshcore].sort((a, b) => a - b));
+  });
+
+  it('an address of a joined or removed page opens the page that holds it now, if this viewer may open it', () => {
+    const radio = visibleCategories(ctx());
+    expect(settingsAlias('device', radio)).toBe('device/device');
+    expect(settingsAlias('maintenance', radio)).toBe('maintenance/backup');
+    expect(settingsAlias('reliable-pki', radio)).toBe('pki-dm');
+    expect(settingsAlias('lora', radio)).toBeNull();
+    expect(settingsAlias('', radio)).toBeNull();
+    expect(settingsAlias('nope', radio)).toBeNull();
+    const mc = visibleCategories(ctx({ sourceType: 'meshcore', meshcore: { deviceType: 1, advType: 1 } }));
+    expect(['location', 'tx-power', 'regions', 'required-repeaters', 'sender-names'].map((p) => settingsAlias(p, mc))).toEqual(['name', 'radio', 'path-scope', 'path-scope', 'reactions']);
+    expect(settingsAlias('maintenance', mc)).toBeNull();
+    expect(settingsAlias('tx-power', visibleCategories(ctx({ sourceType: 'meshcore', hasPermission: (r) => r === 'settings' })))).toBeNull();
   });
 
   it('follows today\'s gates', () => {
@@ -181,7 +206,7 @@ describe('categories', () => {
     ['lora', { categoryId: 'lora' }],
     ['modules/mqtt', { categoryId: 'modules/mqtt' }],
     ['channels/2', { categoryId: 'channels', sub: '2' }],
-    ['device', { group: 'device' }],
+    ['device', { sub: 'device' }],
     ['modules', { group: 'modules' }],
     ['nope', { sub: 'nope' }],
   ])('/settings/%s resolves', (rest, want) => {
@@ -208,8 +233,12 @@ describe('categories', () => {
       expect(readOnlyFor(undefined, only('configuration:write'), 's1')).toBe(false);
     });
 
-    it('pki-dm saves with configuration:write, not settings:write', () => {
-      expect(ro('pki-dm', 'settings:write')).toBe(true);
+    it('a page with parts on both sides is view only when every part is', () => {
+      for (const id of ['pki-dm', 'path-scope', 'reactions']) {
+        expect(ro(id)).toBe(true);
+        expect(ro(id, 'settings:write')).toBe(false);
+        expect(ro(id, 'configuration:write')).toBe(false);
+      }
       expect(ro('pki-dm', 'configuration:write')).toBe(false);
     });
 
@@ -239,7 +268,7 @@ describe('categories', () => {
     // One entry per id: Meshtastic's where a MeshCore page shares it (channels, telemetry, notifications).
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids.slice(0, 4)).toEqual(['identity', 'lora', 'channels', 'security']);
-    expect(ids).toEqual(expect.arrayContaining(['name', 'radio', 'path-scope', 'maintenance', 'console', 'access', 'regions', 'display']));
+    expect(ids).toEqual(expect.arrayContaining(['name', 'radio', 'path-scope', 'maintenance', 'console', 'access', 'reset', 'display']));
     expect(index.find((e) => e.id === 'channels')?.keywords).toContain('psk');
     expect(index.find((e) => e.id === 'lora')?.keywords).toContain('region');
     expect(index.find((e) => e.id === 'data')?.keywords).toEqual(expect.arrayContaining(['layout', 'purge']));

@@ -15,7 +15,8 @@ Changes in this fork, on top of upstream 4.18.4-rc1.
 - Workspace: a MeshCore device has the same main menu as a Meshtastic one, with Rooms. Channels and Rooms open on the last one used, with the list beside the page.
 - Workspace: a MeshCore device's Advert and Flood advert buttons are under its name in the menu on every page, and on the phone's home screen. The separate copies on the channel, map, messages and Contacts pages are gone. Disconnect is in the panel that opens from the connection status.
 - Workspace: page titles are one size and start at one height.
-- Workspace: the device settings list shows what each group holds, which modules are on, and how many edits are waiting. Reload and Import or export are at the top.
+- Workspace: Device Configuration pages are grouped by subject, with the same headings for Meshtastic and MeshCore: Radio, Hardware, Messages, Security and privacy, Modules, Display and alerts, and Maintenance. Small pages about one subject are one page with one save bar: name and location, radio and power, routing and regions, reactions and sender names, direct message encryption. The pins in use are on Role and buttons. Restart and reset is a page of its own. Old addresses and pins lead to the new pages. No setting, value or permission changed.
+- Workspace: the device settings list shows which modules are on and how many edits are waiting. Reload and Import or export are at the top.
 - Workspace: with the labelled menu, phones get tabs for Map, Channels, Messages, Dashboard and More, and a channel picker in the channel title.
 - Workspace: Global Settings has one name, its pages in groups, and a Find a setting button. Preferences shows live examples of the time and date formats.
 - Workspace: the built-in automations stay listed beside the open one, with On or Off for each and a Tokens button.

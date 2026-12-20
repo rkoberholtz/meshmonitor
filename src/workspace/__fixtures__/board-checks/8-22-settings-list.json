@@ -1,15 +1,14 @@
 {
   "must": [
     "This radio",
-    "On the radio",
     "Radio",
-    "Path hash",
     "Channels",
     "Console",
-    "Maintenance",
-    "In MeshMonitor",
     "Connection",
-    "Receive-only"
+    "Receive-only",
+    "Routing and regions",
+    "Maintenance",
+    "Restart and reset"
   ],
   "absent": [],
   "source": "checks/s08.json"

@@ -357,7 +357,7 @@ export function ReactionsCategory({ sourceId, readOnly }: CategoryProps) {
         saveLabel={t('common.save', 'Save')}
         saving={saving}
         blocked={off}
-        onSave={() => void save()}
+        onSave={save}
         onDiscard={draft.discard}
       />
     </McPage>
@@ -475,7 +475,7 @@ export function RequiredRepeatersCategory({ sourceId, readOnly }: CategoryProps)
         saveLabel={t('common.save', 'Save')}
         saving={saving}
         blocked={off}
-        onSave={() => void save()}
+        onSave={save}
         onDiscard={draft.discard}
       />
     </McPage>
