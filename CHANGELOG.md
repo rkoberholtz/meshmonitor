@@ -17,7 +17,7 @@ Changes in this fork, on top of upstream 4.18.4-rc1.
 - Workspace: page titles are one size and start at one height.
 - Workspace: the device settings list shows what each group holds, which modules are on, and how many edits are waiting. Reload and Import or export are at the top.
 - Workspace: with the labelled menu, phones get tabs for Map, Channels, Messages, Dashboard and More, and a channel picker in the channel title.
-- Workspace: Global Settings has one name, its pages in groups, a Find a setting button, and live examples of the time and date formats.
+- Workspace: Global Settings has one name, its pages in groups, and a Find a setting button. Preferences shows live examples of the time and date formats.
 - Workspace: the built-in automations stay listed beside the open one, with On or Off for each and a Tokens button.
 - Workspace: the Security page lists every finding as its own row.
 - Workspace: the map's node list stands beside the map, and its layer groups fold and show what is on.

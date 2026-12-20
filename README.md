@@ -20,8 +20,24 @@ Most of it is in the **Workspace** layout (You › Layout). [See every differenc
 - **Device cards:** the all-devices pages list each device with its state, active nodes and unread count, with the pages along the top.
 - **One menu for both radio types:** MeshCore and Meshtastic devices list their pages in the same order, under the same names. MeshCore adds Rooms. Channels and Rooms open on the last one you used, and Messages keeps its list beside the conversation.
 - **MeshCore adverts in one place:** Advert and Flood advert sit under the device's name on every page, in one style, and on the phone's home screen. Flood advert still asks first.
-- **One place for the whole install:** Automation Engine, Users and Audit Log are in Global Settings.
 - **Page tabs on phones:** Map, Channels, Messages, Dashboard and More. Tap a channel's name to switch channel. Long names go on to a second line instead of being cut off.
+
+**Global Settings, decluttered and reorganized**
+
+- **Pages by subject:** every setting sits under what it is about: basics, radio networks, map and analysis, automation, access and sharing, data, and connected services. General used to mix layout, sources, MeshCore and Reticulum settings; it now holds only the layout and the landing page.
+- **Easier to find:** a Find a setting button, and the open page's sections listed under it.
+- **Easier to read:** every page is a single column instead of two narrow ones. Your own Preferences pages are too, and they show a live example of each time and date format.
+- **Nothing lost:** no setting, value or permission changed, and old addresses lead to the new pages.
+
+| Before (Server) | Now (Global Settings) |
+| --- | --- |
+| General: MeshCore and Reticulum settings | MeshCore, Reticulum |
+| General: default source | Devices |
+| Security & privacy | Privacy & public access; remote administration and direct message encryption are in Meshtastic |
+| Background jobs | Mesh health; Map data (position estimation, solar); Storage & cleanup (telemetry and reception history) |
+| Integrations | Translation, ATAK feed, Map data (elevation, ducting, flight matching), MeshCore (MeshWars), Meshtastic (MQTT root, Virtual Node) |
+| Backup & maintenance | Backups, Storage & cleanup (how long each kind of data is kept) |
+| Overview: Automation Engine, Users and Audit Log | Automation Engine, Users, Audit Log |
 
 **Redesigned Workspace pages**
 
@@ -34,12 +50,18 @@ Most of it is in the **Workspace** layout (You › Layout). [See every differenc
 - **Packet Monitor:** MeshCore has the same controls as Meshtastic: search, type buttons, Columns, and one Filters button that shows how many filters are in use.
 - **MeshCore channel settings:** the list uses the whole width of the page.
 - **Page titles:** one size, starting at one height.
-- **Global Settings:** one name instead of two, pages organized by subject (radio networks, map, access, data, connected services) in a single column with their sections in the list, a Find a setting button, and live examples of the time and date formats. Your own Preferences pages are a single column too.
 
 **Readable in every theme**
 
 - **Contrast:** muted text, coloured text, text on buttons and badges, and text on hovered rows were adjusted toward the 4.5:1 accessibility minimum, and tests hold the theme colours to it in all 15 built-in themes. The muted text and button colours apply in Classic too.
 - **Accessibility fixes:** pages can be pinch-zoomed, the Send button has a name for screen readers, and several links and buttons follow the theme.
+
+**Fixed**
+
+- A Meshtastic device's Info page opens when its radio reports no voltage, instead of showing an error.
+- A device's Channels opens the channel you last used, instead of the Classic page.
+- On phones, warnings and the traceroute picker no longer run over or off their cards.
+- [The changelog](CHANGELOG.md) lists every change.
 
 ### Before and after
 
@@ -50,6 +72,18 @@ Sample data. The light theme pictures use the device icons.
 | Before | After |
 | --- | --- |
 | <img src="docs/images/fork/menu-before.webp" alt="A channel with the main navigation, before"> | <img src="docs/images/fork/menu-after.webp" alt="A channel with the main navigation, after"> |
+
+**Global Settings: General, and the list of pages**
+
+| Before | After |
+| --- | --- |
+| <img src="docs/images/fork/settings-before.webp" alt="Global Settings before: one flat list of pages, and General mixing layout, sources, MeshCore and Reticulum settings"> | <img src="docs/images/fork/settings-after.webp" alt="Global Settings after: pages in groups by subject, and General with only the layout and landing page"> |
+
+**Global Settings: one subject and one column per page**
+
+| Before | After |
+| --- | --- |
+| <img src="docs/images/fork/columns-before.webp" alt="Security &amp; privacy before: two narrow columns mixing remote administration, encryption and public access"> | <img src="docs/images/fork/columns-after.webp" alt="Privacy &amp; public access after: one column, with the page's sections in the list"> |
 
 **MeshCore: the same menu, with the Advert buttons in it**
 
@@ -82,7 +116,7 @@ Sample data. The light theme pictures use the device icons.
 | <img src="docs/images/fork/phone-before.webp" width="300" alt="A channel on a phone, before"> | <img src="docs/images/fork/phone-after.webp" width="300" alt="A channel on a phone, after"> |
 
 <details>
-<summary><b>More comparisons:</b> device cards, Device setup, Automation, MeshCore pages, Global Settings and the light theme</summary>
+<summary><b>More comparisons:</b> device cards, Device setup, Automation, MeshCore pages and the light theme</summary>
 
 **Device cards on the all-devices pages**
 
@@ -119,12 +153,6 @@ Sample data. The light theme pictures use the device icons.
 | Before | After |
 | --- | --- |
 | <img src="docs/images/fork/mcchannels-before.webp" alt="MeshCore channel settings, before"> | <img src="docs/images/fork/mcchannels-after.webp" alt="MeshCore channel settings, after"> |
-
-**Global Settings**
-
-| Before | After |
-| --- | --- |
-| <img src="docs/images/fork/settings-before.webp" alt="Global Settings, General, before"> | <img src="docs/images/fork/settings-after.webp" alt="Global Settings, General, after"> |
 
 **Light theme contrast**
 
