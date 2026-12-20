@@ -16,7 +16,7 @@ Most of it is in the **Workspace** layout (You › Layout). [See every differenc
 
 **Finding your way around**, with **Labelled menu** (**Page tabs** on a phone) chosen under You › Layout › Navigation. It is off by default:
 
-- **Labelled main menu:** every page has its name in one menu, in place of the icon rail and the mixed sidebar.
+- **Labelled main menu:** every page has its name in one menu, in place of the icon rail and the mixed sidebar. MeshCore and Reticulum devices use the new frame but keep their own page lists inside it.
 - **Device cards:** the all-devices pages list each device with its state, active nodes and unread count, with the pages along the top.
 - **Page tabs on phones:** Map, Channels, Messages, Dashboard and More. Tap a channel's name to switch channel.
 
