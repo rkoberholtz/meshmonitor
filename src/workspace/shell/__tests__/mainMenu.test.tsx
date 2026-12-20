@@ -281,9 +281,10 @@ describe('a MeshCore device’s menu', () => {
     ['room/7c22aa01', 'Rooms', 'Athens Room', 'athens'],
   ])('%s has its list beside it, and only that one', async (page, title, has, hasNot) => {
     renderMc(page);
-    const pane = await screen.findByRole('complementary', { name: title });
-    expect(await within(pane).findByRole('link', { name: new RegExp(has) })).toBeInTheDocument();
-    expect(within(pane).queryByRole('link', { name: new RegExp(`^#?${hasNot}`) })).toBeNull();
+    // Asked again each time: the rows are drawn anew when the live data replaces the first answer.
+    const pane = () => screen.getByRole('complementary', { name: title });
+    await waitFor(() => expect(within(pane()).getByRole('link', { name: new RegExp(has) })).toBeInTheDocument(), { timeout: 8000 });
+    expect(within(pane()).queryByRole('link', { name: new RegExp(`^#?${hasNot}`) })).toBeNull();
     expect(within(await menu()).getByRole('link', { name: new RegExp(`^${title}`) })).toHaveAttribute('aria-current', 'page');
   });
 
