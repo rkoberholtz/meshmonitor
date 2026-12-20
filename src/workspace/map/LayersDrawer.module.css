@@ -75,7 +75,7 @@
 }
 
 .groupToggle:hover {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 .summary {
