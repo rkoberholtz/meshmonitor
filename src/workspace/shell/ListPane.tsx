@@ -1,7 +1,9 @@
 /**
  * The pane beside the labelled main menu on a Meshtastic-family device's
- * Channels and Messages pages: the same lists the sidebar holds.
+ * Channels and Messages pages, and a MeshCore device's Channels and Rooms: the
+ * same lists the sidebar holds.
  */
+import { lazy, Suspense } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { UiIcon } from '../../components/icons';
@@ -11,9 +13,22 @@ import { useDeviceTab, type ListKind } from './deviceTabs';
 import type { WorkspaceSource } from './useWorkspaceSources';
 import styles from './DeviceSidebar.module.css';
 
+const MeshCoreSidebar = lazy(() => import('../meshcore/MeshCoreSidebar.tsx'));
+
 export default function ListPane({ kind, source }: { kind: ListKind; source: WorkspaceSource }) {
   const { t } = useTranslation();
   const tab = useDeviceTab(source);
+  if (source.type === 'meshcore' && kind !== 'dms') {
+    return (
+      <aside className={styles.sidebar} aria-label={kind === 'rooms' ? t('meshcore.nav.rooms', 'Rooms') : t('channels.title')}>
+        <div className={styles.body}>
+          <Suspense fallback={null}>
+            <MeshCoreSidebar key={source.id} source={source} only={kind} />
+          </Suspense>
+        </div>
+      </aside>
+    );
+  }
   const to = tab(kind);
   if (!to) return null;
   const title = t(kind === 'channels' ? 'channels.title' : 'workspace.menu.messages');

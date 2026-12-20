@@ -82,9 +82,11 @@ interface MeshCoreSidebarProps {
   onNavigate?: () => void;
   /** `home`: the phone Home's tiles and 52 px rows (8-16). */
   variant?: 'sidebar' | 'home';
+  /** One list by itself, in the pane beside the labelled main menu (ListPane). */
+  only?: 'channels' | 'rooms';
 }
 
-export default function MeshCoreSidebar({ source, onNavigate, variant = 'sidebar' }: MeshCoreSidebarProps) {
+export default function MeshCoreSidebar({ source, onNavigate, variant = 'sidebar', only }: MeshCoreSidebarProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { authStatus, hasPermission } = useAuth();
@@ -297,9 +299,9 @@ export default function MeshCoreSidebar({ source, onNavigate, variant = 'sidebar
   );
 
   return (
-    <div className={styles.lists} data-variant={variant}>
-      <PublicInstanceNotice />
-      {home ? (
+    <div className={styles.lists} data-variant={only ? 'pane' : variant}>
+      {!only && <PublicInstanceNotice />}
+      {only ? null : home ? (
         <nav className={homeStyles.tiles} aria-label={t('workspace.home.tools_label')}>
           {tools.flatMap(({ key, icon, label: text }) => {
             const to = tab(key);
@@ -327,7 +329,7 @@ export default function MeshCoreSidebar({ source, onNavigate, variant = 'sidebar
         </ul>
       )}
 
-      {tab('channels') && (
+      {tab('channels') && only !== 'rooms' && (
         <section className={styles.section}>
           {heading(t('channels.title'), lists.unreadChannels.size > 0, { label: t('workspace.meshcore.channels_menu'), items: channelMenu })}
           <ul className={listStyles.list}>
@@ -360,7 +362,7 @@ export default function MeshCoreSidebar({ source, onNavigate, variant = 'sidebar
         </section>
       )}
 
-      {visible.includes('rooms') && (
+      {visible.includes('rooms') && only !== 'channels' && (
         <section className={styles.section}>
           {heading(t('meshcore.nav.rooms', 'Rooms'), unreadRoomKeys.size > 0, {
             label: t('meshcore.rooms.order.sort_by', 'Sort rooms by'),
@@ -396,7 +398,7 @@ export default function MeshCoreSidebar({ source, onNavigate, variant = 'sidebar
         </section>
       )}
 
-      {tab('dms') && (
+      {tab('dms') && !only && (
         <section className={styles.section}>
           {heading(t('workspace.shell.direct_messages'), lists.unreadDms.size > 0, {
             label: t('workspace.meshcore.dms_menu'),

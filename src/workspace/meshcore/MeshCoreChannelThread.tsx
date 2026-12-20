@@ -55,6 +55,7 @@ import type { MessageActionContext, MessageActionItem } from '../chat/messageAct
 import type { RowTranslationActions } from '../chat/MessageRowD';
 import OfflineBanner from '../devices/OfflineBanner';
 import { composerGate } from '../chat/composerGate';
+import { rememberChannel } from '../shell/lastChannel';
 import { useShellDevices } from '../shell/shellDevices';
 import { useIsPhone } from '../shell/useIsPhone';
 import HeardBySheet from './HeardBySheet';
@@ -86,6 +87,7 @@ export default function MeshCoreChannelThread({ idx }: { idx: number }) {
   const { tapbackEmojis } = useSettings();
   const mute = useOptionalChannelMuteSettings();
   const base = `/source/${encodeURIComponent(sourceId)}`;
+  useEffect(() => rememberChannel(sourceId, idx), [sourceId, idx]);
   const selfKey = meshCore.status?.localNode?.publicKey;
   const contacts = meshCore.contacts;
   const channel = ch.channel;

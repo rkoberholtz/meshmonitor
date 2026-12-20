@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 Changes in this fork, on top of upstream 4.18.4-rc1.
 
 ### Added
+- Workspace: a MeshCore device has the same main menu as a Meshtastic one, with Rooms. Channels and Rooms open on the last one used, with the list beside the page.
 - Workspace: a MeshCore device's Advert and Flood advert buttons are under its name in the menu on every page, and on the phone's home screen. The separate copies on the channel, map, messages and Contacts pages are gone. Disconnect is in the panel that opens from the connection status.
 - Workspace: page titles are one size and start at one height.
 - Workspace: the device settings list shows what each group holds, which modules are on, and how many edits are waiting. Reload and Import or export are at the top.

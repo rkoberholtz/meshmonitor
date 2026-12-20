@@ -6,7 +6,7 @@
  * logged in (with any saved posts read-only under them, as today), the posts
  * and the composer once logged in.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
@@ -17,6 +17,7 @@ import { useOptionalMuteSettings, useSettings } from '../../contexts/SettingsCon
 import { formatMessageTime } from '../../utils/datetime';
 import OfflineBanner from '../devices/OfflineBanner';
 import Sheet from '../patterns/Sheet';
+import { rememberRoom } from '../shell/lastChannel';
 import { useIsPhone } from '../shell/useIsPhone';
 import MeshCoreErrorBar from './MeshCoreErrorBar';
 import { useMeshCoreRuntime } from './runtime';
@@ -40,6 +41,7 @@ export default function MeshCoreRoom({ roomKey }: { roomKey: string }) {
   const name = room.room?.advName || room.room?.name || `${roomKey.slice(0, 12)}…`;
   const key = `${roomKey.slice(0, 4)}…${roomKey.slice(-4)}`;
   const base = `/source/${encodeURIComponent(sourceId)}`;
+  useEffect(() => rememberRoom(sourceId, roomKey), [sourceId, roomKey]);
 
   const state = room.loggedIn
     ? [

@@ -2,11 +2,12 @@
  * The labelled main menu (`workspace.navigation` = `menu`), in the device
  * rail's place: the Overview, the open device and a switcher, message search,
  * every page of that device by name in groups, then the account. Channels and
- * Messages open their list in a pane beside it (ListPane).
+ * Messages open their list in a pane beside it (ListPane). A MeshCore device
+ * has the same menu, with its Rooms (MeshCoreItems).
  *
- * Without an open device it lists the all-devices pages. MeshCore, Reticulum
- * and region-feed devices bring their own list (tools, channels, contacts),
- * the same one the sidebar shows.
+ * Without an open device it lists the all-devices pages. Reticulum and
+ * region-feed devices bring their own list (tools, channels, contacts), the
+ * same one the sidebar shows.
  *
  * At 768–1023 px (a tablet held upright) it is slim: the name sits under the
  * icon, and an item whose page has a list opens that list over the page.
@@ -17,9 +18,11 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import { UiIcon, type UiIconName } from '../../components/icons';
 import { deviceConfigurationNav, globalSettingsNav, mapNav } from '../../components/nav/sourceNavEntries';
+import { visibleMeshCoreViews, type MeshCoreView } from '../../components/MeshCore/meshCoreViewAccess';
 import PublicInstanceNotice from '../../components/PublicInstanceNotice';
 import { isMeshCoreMqttFedSourceType } from '../../utils/meshcoreSourceTypes';
 import { SignInDialog } from '../auth/SignInCard';
+import { useMeshCoreLists } from '../meshcore/useMeshCoreLists';
 import { deviceFill } from '../patterns/deviceFill';
 import { useOverviewTools } from '../overview/overviewTools';
 import { isInstallToolPath } from '../server/serverEntries';
@@ -29,12 +32,12 @@ import DeviceSwitcherSheet from './DeviceSwitcherSheet';
 import AdvertRow from './AdvertRow';
 import { DeviceTools } from './DeviceSidebar';
 import { isMeshtasticFamily, overviewStatus, useDeviceTab } from './deviceTabs';
+import { lastChannel, lastRoom } from './lastChannel';
 import { useOpenDeviceUnread } from './shellUnread';
 import { abbrevOf, type WorkspaceSource } from './useWorkspaceSources';
 import frame from './DeviceSidebar.module.css';
 import styles from './MainMenu.module.css';
 
-const MeshCoreSidebar = lazy(() => import('../meshcore/MeshCoreSidebar.tsx'));
 const RegionFeedSidebar = lazy(() => import('../meshcore/RegionFeedSidebar.tsx'));
 const ReticulumSidebar = lazy(() => import('../reticulum/ReticulumSidebar.tsx'));
 
@@ -106,7 +109,7 @@ export default function MainMenu({ sources, source, openId, onSearch, slim = nul
         <UiIcon name="chevronDown" size={slim ? 14 : 18} />
       </button>
       <DeviceSwitcherSheet open={switching} onClose={() => setSwitching(false)} sources={sources} openId={openId} overviewActive={null} side="left" />
-      {source ? <div className={styles.status}><DeviceTools source={source} dotOnly={!!slim} /></div> : !slim && <p className={styles.summary}>{overviewStatus(t, sources)}</p>}
+      {source ? <div className={styles.status}><DeviceTools source={source} dotOnly={!!slim} noSettings /></div> : !slim && <p className={styles.summary}>{overviewStatus(t, sources)}</p>}
       {source && <AdvertRow source={source} variant={slim ? 'slim' : 'row'} />}
 
       <div className={styles.body}>
@@ -133,13 +136,14 @@ function DeviceItems({ source }: { source: WorkspaceSource }) {
   const { data: unread } = useOpenDeviceUnread(source.id);
   const slim = useContext(SlimContext);
 
+  if (source.type === 'meshcore') return <MeshCoreItems source={source} />;
   if (!isMeshtasticFamily(source.type)) {
     // Its own list holds full rows, so the slim menu opens it over the page.
     if (slim) {
       const base = `/source/${encodeURIComponent(source.id)}`;
       return <Group title={source.name} pathname={pathname} items={[{ key: 'pages', to: base, label: t('workspace.menu.pages'), icon: 'menu', alsoOn: [`${base}/*`], list: true }]} />;
     }
-    const Own = source.type === 'meshcore' ? MeshCoreSidebar : isMeshCoreMqttFedSourceType(source.type) ? RegionFeedSidebar : ReticulumSidebar;
+    const Own = isMeshCoreMqttFedSourceType(source.type) ? RegionFeedSidebar : ReticulumSidebar;
     return <Suspense fallback={null}><Own source={source} /></Suspense>;
   }
 
@@ -166,6 +170,61 @@ function DeviceItems({ source }: { source: WorkspaceSource }) {
           { key: 'config', to: tab('config'), label: deviceConfigurationNav(t).label, icon: 'configuration', alsoOn: [at('settings/*')], list: true },
           { key: 'automation', to: tab('automation'), label: t('nav.automation'), icon: 'bot', alsoOn: [at('automation/*')] },
           ...toolItems.filter((i) => i.key === 'security'),
+        ]}
+      />
+      <PublicInstanceNotice />
+    </>
+  );
+}
+
+/**
+ * A MeshCore device's pages, in the Meshtastic menu's order and words. Channels
+ * and Rooms lead to the one last open, else the first listed. Their counts are
+ * conversations with something unread, as MeshCore keeps no message count.
+ */
+function MeshCoreItems({ source }: { source: WorkspaceSource }) {
+  const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const { authStatus, hasPermission } = useAuth();
+  const tab = useDeviceTab(source);
+  const lists = useMeshCoreLists(source.id, source.status === 'connected');
+  const visible = visibleMeshCoreViews({
+    canRead: (resource) => hasPermission(resource, 'read', { sourceId: source.id }),
+    isAuthenticated: authStatus?.authenticated ?? false,
+  });
+  const base = `/source/${encodeURIComponent(source.id)}`;
+  const at = (...pages: string[]) => pages.map((page) => `/source/:sourceId/${page}`);
+  const view = (key: MeshCoreView, page: string = key) => (visible.includes(key) ? `${base}/${page}` : null);
+  const ids = lists.channels.map((c) => c.id);
+  const last = lastChannel(source.id);
+  const channel = last !== null && ids.includes(last) ? last : ids[0];
+  const keys = lists.rooms.map((r) => r.publicKey);
+  const lastKey = lastRoom(source.id);
+  const room = lastKey !== null && keys.includes(lastKey) ? lastKey : keys[0];
+  return (
+    <>
+      <Group
+        title={t('workspace.menu.monitor')}
+        pathname={pathname}
+        items={[
+          { key: 'map', to: tab('map'), label: mapNav(t).label, icon: 'map' },
+          { key: 'nodes', to: tab('nodes'), label: t('nodes.title'), icon: 'radioSignal', alsoOn: at('node/*') },
+          { key: 'channels', to: channel === undefined ? tab('channels') : view('channels', `channel/${channel}`), label: t('channels.title'), icon: 'channels', unread: lists.unreadChannels.size, alsoOn: at('channels', 'channel/*'), list: channel !== undefined },
+          { key: 'rooms', to: room === undefined ? view('rooms') : view('rooms', `room/${encodeURIComponent(room)}`), label: t('meshcore.nav.rooms', 'Rooms'), icon: 'users', unread: lists.unread.unreadRooms.size, alsoOn: at('rooms', 'room/*'), list: room !== undefined },
+          { key: 'dms', to: tab('dms'), label: t('workspace.menu.messages'), icon: 'messages', unread: lists.unreadDms.size, alsoOn: at('dm/*') },
+          { key: 'dashboard', to: tab('dashboard'), label: t('nav.dashboard'), icon: 'dashboard' },
+          { key: 'info', to: view('info'), label: t('nav.info'), icon: 'info' },
+          { key: 'packets', to: view('packets'), label: t('nav.packet_monitor'), icon: 'list' },
+        ]}
+      />
+      <Group
+        title={t('workspace.menu.configure')}
+        pathname={pathname}
+        items={[
+          { key: 'config', to: view('settings') ?? view('configuration', 'settings'), label: deviceConfigurationNav(t).label, icon: 'configuration', alsoOn: at('settings/*'), list: true },
+          { key: 'automation', to: tab('automation'), label: t('nav.automation'), icon: 'bot', alsoOn: at('automations/*') },
+          { key: 'notifications', to: view('notifications'), label: t('meshcore.nav.notifications', 'Notifications'), icon: 'notifications' },
+          { key: 'security', to: view('security'), label: t('nav.security'), icon: 'security', alsoOn: at('security/*') },
         ]}
       />
       <PublicInstanceNotice />

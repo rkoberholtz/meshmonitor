@@ -18,6 +18,7 @@ Most of it is in the **Workspace** layout (You › Layout). [See every differenc
 
 - **Labelled main menu:** every page has its name in one menu, in place of the icon rail and the mixed sidebar. On a tablet held upright it is slim, with the names under the icons. MeshCore and Reticulum devices use the new frame but keep their own page lists inside it.
 - **Device cards:** the all-devices pages list each device with its state, active nodes and unread count, with the pages along the top.
+- **One menu for both radio types:** MeshCore and Meshtastic devices list their pages in the same order, under the same names.
 - **MeshCore adverts in one place:** Advert and Flood advert sit under the device's name on every page, in one style.
 - **One place for the whole install:** Automation Engine, Users and Audit Log are in Global Settings.
 - **Page tabs on phones:** Map, Channels, Messages, Dashboard and More. Tap a channel's name to switch channel.

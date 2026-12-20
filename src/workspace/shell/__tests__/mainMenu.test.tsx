@@ -17,8 +17,11 @@ import LayoutPage from '../../you/LayoutPage';
 import { DEFAULT_NAV_STYLE, setDefaultNavStyleForTests } from '../navStyleDefault';
 import WorkspaceShell from '../WorkspaceShell';
 import { listFor } from '../deviceTabs';
+import { rememberChannel } from '../lastChannel';
+import { meshcoreFixtures } from '../../__fixtures__/meshcore';
 
 const G2 = `/source/${SOURCE_IDS.g2}`;
+const HELTEC = `/source/${SOURCE_IDS.heltec}`;
 
 function renderMenu(route: string, { prefs = { 'workspace.navigation': 'menu' }, ...opts }: RenderWorkspaceOptions & { prefs?: Record<string, unknown> } = {}) {
   const store = prefsFixture(prefs);
@@ -197,10 +200,12 @@ describe('the labelled main menu', () => {
     await waitFor(() => expect(screen.queryByRole('complementary')).toBeNull());
   });
 
-  it('slim: opens a MeshCore device’s own list', async () => {
-    renderMenu(`/source/${SOURCE_IDS.heltec}`, { width: 820 });
-    fireEvent.click(within(await menu()).getByRole('link', { name: 'Pages' }));
-    expect(await screen.findByRole('complementary')).toBeInTheDocument();
+  it('slim: a MeshCore device’s Channels opens its list over the page', async () => {
+    renderMenu(`${HELTEC}/nodes`, { width: 820, fixtures: meshcoreFixtures({ writes: [] }) });
+    const channels = await within(await menu()).findByRole('link', { name: /^Channels/ });
+    await waitFor(() => expect(channels).toHaveAttribute('href', `${HELTEC}/channel/0`));
+    fireEvent.click(channels);
+    expect(await screen.findByRole('complementary', { name: 'Channels' })).toBeInTheDocument();
   });
 
   it('slim: lists the all-devices pages on the Overview', async () => {
@@ -253,6 +258,59 @@ describe('the labelled main menu', () => {
   });
 });
 
+describe('a MeshCore device’s menu', () => {
+  const renderMc = (page: string, opts: Parameters<typeof renderMenu>[1] = {}) =>
+    renderMenu(`${HELTEC}/${page}`, { ...opts, fixtures: { ...meshcoreFixtures({ writes: [] }), ...opts.fixtures } });
+  const names = (nav: HTMLElement) => within(nav).getAllByRole('link').map((l) => l.textContent!.replace(/\d+$/, ''));
+
+  it('has the Meshtastic menu’s groups and words, with Rooms', async () => {
+    renderMc('nodes');
+    const nav = await menu();
+    await within(nav).findByRole('link', { name: /^Rooms/ });
+    expect(within(nav).getByRole('heading', { name: 'Monitor' })).toBeInTheDocument();
+    expect(within(nav).getByRole('heading', { name: 'Configure' })).toBeInTheDocument();
+    expect(names(nav)).toEqual(expect.arrayContaining(['Map', 'Nodes', 'Channels', 'Rooms', 'Messages', 'Dashboard', 'Info', 'Packet Monitor', 'Device Configuration', 'Automation', 'Notifications', 'Security']));
+    // Settings are a row, so there is no gear; nothing hides under More tools….
+    expect(within(nav).queryByRole('link', { name: 'Settings' })).toBeNull();
+    expect(within(nav).queryByRole('button', { name: 'More tools…' })).toBeNull();
+    expect(within(nav).getAllByRole('link', { current: 'page' }).map((l) => l.textContent)).toEqual(['Nodes']);
+  });
+
+  it.each([
+    ['channel/1', 'Channels', 'athens', 'Athens Room'],
+    ['room/7c22aa01', 'Rooms', 'Athens Room', 'athens'],
+  ])('%s has its list beside it, and only that one', async (page, title, has, hasNot) => {
+    renderMc(page);
+    const pane = await screen.findByRole('complementary', { name: title });
+    expect(await within(pane).findByRole('link', { name: new RegExp(has) })).toBeInTheDocument();
+    expect(within(pane).queryByRole('link', { name: new RegExp(`^#?${hasNot}`) })).toBeNull();
+    expect(within(await menu()).getByRole('link', { name: new RegExp(`^${title}`) })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('Channels leads to the channel last open, unless it is gone', async () => {
+    rememberChannel(SOURCE_IDS.heltec, 2);
+    renderMc('nodes');
+    const channels = await within(await menu()).findByRole('link', { name: /^Channels/ });
+    await waitFor(() => expect(channels).toHaveAttribute('href', `${HELTEC}/channel/2`));
+  });
+
+  it('a remembered channel the device no longer has gives way to the first', async () => {
+    rememberChannel(SOURCE_IDS.heltec, 77);
+    renderMc('nodes');
+    const channels = await within(await menu()).findByRole('link', { name: /^Channels/ });
+    await waitFor(() => expect(channels).toHaveAttribute('href', `${HELTEC}/channel/0`));
+  });
+
+  it('leaves out what the viewer may not open', async () => {
+    renderMc('nodes', { permissions: { isAdmin: false, bySource: { [SOURCE_IDS.heltec]: { nodes: { read: true, write: false }, connection: { read: true, write: false } } } } } as RenderWorkspaceOptions);
+    const nav = await menu();
+    await within(nav).findByRole('link', { name: 'Info' });
+    for (const name of [/^Channels/, /^Rooms/, /^Messages/, 'Packet Monitor', 'Automation', 'Security', 'Device Configuration']) {
+      expect(within(nav).queryByRole('link', { name })).toBeNull();
+    }
+  });
+});
+
 describe('listFor', () => {
   it.each([
     ['/source/a/channels', 'channels'],
@@ -260,5 +318,13 @@ describe('listFor', () => {
     ['/source/a/dm/!abc', 'dms'],
     ['/source/a/nodes', null],
     ['/overview/messages', null],
-  ])('%s -> %s', (path, list) => expect(listFor(path)).toBe(list));
+  ])('%s -> %s', (path, list) => expect(listFor(path, 'meshtastic_tcp')).toBe(list));
+
+  it.each([
+    ['/source/a/channel/2', 'channels'],
+    ['/source/a/room/ab12', 'rooms'],
+    // These pages still bring their own list.
+    ['/source/a/dms', null],
+    ['/source/a/channels', null],
+  ])('MeshCore: %s -> %s', (path, list) => expect(listFor(path, 'meshcore')).toBe(list));
 });
