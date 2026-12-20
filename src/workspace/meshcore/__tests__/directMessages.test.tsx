@@ -37,6 +37,20 @@ describe('MeshCore direct messages', () => {
     await waitFor(() => expect(box).toHaveValue(''));
   });
 
+  it('says when the contact is not in the radio\'s list, which the radio cannot message, and only then', async () => {
+    const { log } = renderMeshCore(DM);
+    expect(await screen.findByText("Not in the radio's contact list")).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Add to radio/ })).toBeInTheDocument();
+    expect(log.writes).toEqual([]);
+  });
+
+  it('has no such notice for a contact the radio holds', async () => {
+    renderMeshCore(`${HELTEC}/dm/${MC.nikos}`);
+    expect(await screen.findByRole('heading', { level: 1, name: /Nikos T-Echo/ })).toBeInTheDocument();
+    expect(await screen.findByText('No messages with this contact yet')).toBeInTheDocument();
+    expect(screen.queryByText("Not in the radio's contact list")).toBeNull();
+  });
+
   it('a key prefix in the address opens the contact it names', async () => {
     renderMeshCore(`${HELTEC}/dm/${MC.glyfada.slice(0, 12)}`);
     expect(await screen.findByText('Great, I will bring the spare antenna.')).toBeInTheDocument();

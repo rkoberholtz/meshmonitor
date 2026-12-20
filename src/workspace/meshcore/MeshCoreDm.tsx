@@ -13,8 +13,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { UiIcon } from '../../components/icons';
 import { MuteMenu } from '../../components/notifications/MuteMenu';
 import { canonicalizePeerKey } from '../../components/MeshCore/meshcoreUnreadStore';
+import { MeshCoreNotOnDeviceNotice } from '../../components/MeshCore/MeshCoreNotOnDeviceNotice';
 import { RESEND_MAX } from '../../components/MeshCore/meshcoreResend';
 import { meshcoreRoleLabel, meshcoreRoleLabelKey } from '../../components/MeshCore/meshcoreRole';
+import { useAuth } from '../../contexts/AuthContext';
 import { useOptionalMuteSettings, useSettings } from '../../contexts/SettingsContext';
 import { formatRelativeTime } from '../../utils/datetime';
 import { meshcoreLastHeardMs } from '../../utils/meshcoreAge';
@@ -26,6 +28,7 @@ import { mcKeys } from './meshcoreQueries';
 import { useMeshCoreRuntime } from './runtime';
 import { useMeshCoreDm } from './useMeshCoreDm';
 import threadStyles from '../chat/ChannelThread.module.css';
+import styles from './MeshCoreChannelThread.module.css';
 import headerStyles from '../chat/DmHeader.module.css';
 
 const REPEATER = 2;
@@ -47,6 +50,8 @@ function Conversation({ peer, draft }: { peer: string; draft: string | null }) {
   const queryClient = useQueryClient();
   const { timeFormat, dateFormat } = useSettings();
   const { sourceId, meshCore, receiveOnly } = useMeshCoreRuntime();
+  const { hasPermission } = useAuth();
+  const { status, actions } = meshCore;
   const conv = useMeshCoreDm(peer);
   const mute = useOptionalMuteSettings();
   const contact = meshCore.contacts.find((c) => c.publicKey === peer);
@@ -88,6 +93,13 @@ function Conversation({ peer, draft }: { peer: string; draft: string | null }) {
             buttonClassName={isPhone ? threadStyles.icon : threadStyles.button}
             alignRight
           />
+        )
+      }
+      notice={
+        status?.deviceType === 1 && contact?.onDevice === false && (
+          <div className={styles.dmNotice}>
+            <MeshCoreNotOnDeviceNotice publicKey={peer} onAddToDevice={actions.addContactToDevice} canAdd={hasPermission('nodes', 'write', { sourceId }) && !!status.connected} />
+          </div>
         )
       }
       noteText={receiveOnly ? t('meshcore.receive_only.control_tooltip') : null}

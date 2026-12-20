@@ -90,6 +90,8 @@ export interface MeshCoreConversationProps {
   phoneRow?: ReactNode;
   /** Why this conversation can never send (receive-only, a virtual channel): one line in the composer's place. */
   noteText: string | null;
+  /** Above the composer, which stays (a contact that is not in the radio's list). */
+  notice?: ReactNode;
   /** No conversation here (an unknown channel). */
   missing?: boolean;
   hideComposer?: boolean;
@@ -474,7 +476,8 @@ export default function MeshCoreConversation(props: MeshCoreConversationProps) {
           translations={translatedMessages}
           translationActions={translationActions}
         />
-        {composer}
+        {props.notice}
+      {composer}
       </div>
       {!isPhone && route && <RouteDetails row={route} onClose={() => setRoute(null)} />}
     </div>
