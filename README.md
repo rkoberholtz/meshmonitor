@@ -16,10 +16,10 @@ Most of it is in the **Workspace** layout (You › Layout). [See every differenc
 
 **Finding your way around.** This is on by default here; You › Layout › Navigation brings back upstream's device icons (the Home tab on a phone):
 
-- **Labelled main menu:** every page has its name in one menu, in place of the icon rail and the mixed sidebar. On a tablet held upright it is slim, with the names under the icons. MeshCore and Reticulum devices use the new frame but keep their own page lists inside it.
+- **Labelled main menu:** every page has its name in one menu, in place of the icon rail and the mixed sidebar. On a tablet held upright it is slim, with the names under the icons. Reticulum devices use the new frame but keep their own page list inside it.
 - **Device cards:** the all-devices pages list each device with its state, active nodes and unread count, with the pages along the top.
-- **One menu for both radio types:** MeshCore and Meshtastic devices list their pages in the same order, under the same names.
-- **MeshCore adverts in one place:** Advert and Flood advert sit under the device's name on every page, in one style.
+- **One menu for both radio types:** MeshCore and Meshtastic devices list their pages in the same order, under the same names. MeshCore adds Rooms. Channels and Rooms open on the last one you used.
+- **MeshCore adverts in one place:** Advert and Flood advert sit under the device's name on every page, in one style, and on the phone's home screen. Flood advert still asks first.
 - **One place for the whole install:** Automation Engine, Users and Audit Log are in Global Settings.
 - **Page tabs on phones:** Map, Channels, Messages, Dashboard and More. Tap a channel's name to switch channel.
 
@@ -29,6 +29,8 @@ Most of it is in the **Workspace** layout (You › Layout). [See every differenc
 - **Security:** one row for every node that needs a look, with its problem and actions, and a filter by issue.
 - **Device setup:** the settings list shows what each group holds, which modules are on, and how many edits are waiting. Reload and Import or export are at the top.
 - **Automation:** all the built-in automations stay listed beside the open one, with On or Off for each. A Tokens button lists what a message can contain.
+- **MeshCore channel settings:** the list uses the whole width of the page.
+- **Page titles:** one size, starting at one height.
 - **Global Settings:** one name instead of two, pages organized by subject (radio networks, map, access, data, connected services) in a single column with their sections in the list, a Find a setting button, and live examples of the time and date formats.
 
 **Readable in every theme**
@@ -45,6 +47,12 @@ Sample data. The light theme pictures use the device icons.
 | Before | After |
 | --- | --- |
 | <img src="docs/images/fork/menu-before.webp" alt="A channel with the main navigation, before"> | <img src="docs/images/fork/menu-after.webp" alt="A channel with the main navigation, after"> |
+
+**MeshCore: the same menu, with the Advert buttons in it**
+
+| Before | After |
+| --- | --- |
+| <img src="docs/images/fork/meshcore-before.webp" alt="A MeshCore channel, before"> | <img src="docs/images/fork/meshcore-after.webp" alt="A MeshCore channel, after"> |
 
 **Map**
 
@@ -65,7 +73,7 @@ Sample data. The light theme pictures use the device icons.
 | <img src="docs/images/fork/phone-before.webp" width="300" alt="A channel on a phone, before"> | <img src="docs/images/fork/phone-after.webp" width="300" alt="A channel on a phone, after"> |
 
 <details>
-<summary><b>More comparisons:</b> device cards, Device setup, Automation, Global Settings and the light theme</summary>
+<summary><b>More comparisons:</b> device cards, Device setup, Automation, MeshCore pages, Global Settings and the light theme</summary>
 
 **Device cards on the all-devices pages**
 
@@ -84,6 +92,12 @@ Sample data. The light theme pictures use the device icons.
 | Before | After |
 | --- | --- |
 | <img src="docs/images/fork/automation-before.webp" alt="Auto Acknowledge, before"> | <img src="docs/images/fork/automation-after.webp" alt="Auto Acknowledge, after"> |
+
+**MeshCore channel settings**
+
+| Before | After |
+| --- | --- |
+| <img src="docs/images/fork/mcchannels-before.webp" alt="MeshCore channel settings, before"> | <img src="docs/images/fork/mcchannels-after.webp" alt="MeshCore channel settings, after"> |
 
 **Global Settings**
 
