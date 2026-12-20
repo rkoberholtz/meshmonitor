@@ -321,7 +321,8 @@ describe('WorkspaceApp routes (spec §5.5)', () => {
     ['/server/backup', 'System backups'],
   ])('%s is the Workspace page, with no Classic page mounted (Task 6.4)', async (route, text) => {
     renderAt(route);
-    expect(await screen.findByText(text)).toBeInTheDocument();
+    // A section's title is in the settings list as well as on the page.
+    expect((await screen.findAllByText(text)).length).toBeGreaterThan(0);
     expect(screen.queryByTestId('page-global-settings')).toBeNull();
   });
 
