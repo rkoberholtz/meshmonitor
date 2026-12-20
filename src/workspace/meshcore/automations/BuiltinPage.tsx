@@ -272,6 +272,7 @@ function Checks({ field, value, onChange, readOnly }: { field: Field; value: unk
 export function FieldRow({ field: f, id, values, readOnly, onChange, savedItems }: {
   field: Field; id: string; values: Values; readOnly: boolean; onChange(v: unknown): void; savedItems?: Values[];
 }) {
+  const { t } = useTranslation();
   const raw = f.read ? f.read(values) : getPath(values, f.key);
   let control: ReactNode;
   switch (f.kind) {
@@ -309,6 +310,7 @@ export function FieldRow({ field: f, id, values, readOnly, onChange, savedItems 
   return (
     <SettingRow id={id} label={f.label} help={f.help} stacked={f.kind === 'textarea' || f.kind === 'multi'}>
       {control}
+      {f.preview && <p className={own.preview}><strong>{t('workspace.automations.preview')}:</strong> {f.preview(values)}</p>}
       {f.bytes && <ByteCount {...f.bytes(values)} />}
       {f.warn && (!f.warnIf || f.warnIf(values)) && <Warn>{f.warn}</Warn>}
     </SettingRow>

@@ -51,6 +51,7 @@ import { useIsPhone } from '../shell/useIsPhone';
 import { BuiltinView, type BuiltinPartProps } from '../meshcore/automations/BuiltinPage';
 import type { Field, Values } from '../meshcore/automations/builtins';
 import type { MeshtasticBuiltin } from './builtins';
+import { TokensButton } from './TokenReference';
 import { nodeName, scriptsQuery, type ApiNode } from './useBuiltins';
 import kit from '../settings/kit/kit.module.css';
 import styles from '../meshcore/McTools.module.css';
@@ -69,11 +70,14 @@ interface Props {
 }
 
 const q = (sourceId: string) => `?sourceId=${encodeURIComponent(sourceId)}`;
+/** Built-ins whose messages take tokens. */
+const TEMPLATED = new Set<string>(['auto-acknowledge', 'auto-responder', 'auto-announce', 'auto-welcome', 'timer-triggers', 'geofence-triggers']);
 const when = (ms: number | null | undefined, never: string) => (ms ? new Date(ms).toLocaleString() : never);
 
 export default function BuiltinPage({ b, sourceId, source, result, channels, nodes, localNodeNum, onSaved, reload }: Props) {
   const { t } = useTranslation();
   const { hasPermission } = useAuth();
+  const { dateFormat, timeFormat } = useSettings();
   // Today's App gate for the automations that transmit: TX off, or an MQTT source (App.tsx txGated).
   const { isTxDisabled } = useTxStatus({ baseUrl: appBasename, sourceId });
   const receiveOnly = isTxDisabled || source.type === 'mqtt_broker' || source.type === 'mqtt_bridge';
@@ -90,10 +94,14 @@ export default function BuiltinPage({ b, sourceId, source, result, channels, nod
         return { ...f, itemExtra: (item, set) => <><PatternGallery onPick={(pattern) => set({ ...item, trigger: pattern })} /><ResponderTests item={item} /></> };
       }
       if (f.key === 'geofenceTriggers') return { ...f, itemExtra: (item, set) => <GeofenceParts item={item} set={set} nodes={nodes} /> };
+      // Each reply template shows the message it makes.
+      if (f.key === 'autoAckMessage' || f.key === 'autoAckMessageDirect') {
+        return { ...f, preview: (values) => autoAckSampleMessage(String(values[f.key] ?? ''), f.key === 'autoAckMessageDirect', { dateFormat, timeFormat }) };
+      }
       if (f.key === 'timerTriggers') return { ...f, itemExtra: (item) => <TimerTest item={item} /> };
       return f;
     }),
-  }), [b, nodes]);
+  }), [b, nodes, dateFormat, timeFormat]);
 
   return (
     <BuiltinView
@@ -108,7 +116,12 @@ export default function BuiltinPage({ b, sourceId, source, result, channels, nod
       back={{ label: t('workspace.automations.builtins'), to: `${base}/builtins` }}
       subtitle={t('workspace.automations.builtin_subtitle', { device: source.name })}
       phoneSubtitle
-      headActions={(p) => (b.enabledKey ? <HeadSwitch b={b} p={p} /> : null)}
+      headActions={(p) => (
+        <span className={mine.headActions}>
+          {TEMPLATED.has(b.id) && <TokensButton />}
+          {b.enabledKey && <HeadSwitch b={b} p={p} />}
+        </span>
+      )}
       top={(p) => (b.id === 'auto-acknowledge' ? <ConvertBanner p={p} sourceId={sourceId} onConverted={reload} /> : null)}
       extra={(p) => <Extra {...ctx} p={p} />}
     />
@@ -171,7 +184,6 @@ const MATRIX_ROWS = (['zeroHop', 'multiHop', 'ip'] as const).flatMap((hop) =>
 function AckParts({ p }: ExtraProps) {
   const { t } = useTranslation();
   const isPhone = useIsPhone();
-  const { dateFormat, timeFormat } = useSettings();
   const matrix = p.values.matrix as AutoAckMatrix;
   const regex = String(p.values.autoAckRegex ?? '');
   const tests = String(p.values.autoAckTestMessages ?? '').split('\n').filter((l) => l.trim());
@@ -247,11 +259,6 @@ function AckParts({ p }: ExtraProps) {
         </div>
         <p className={styles.muted}>{t('automation.auto_ack.direct_reply_always_dm')}. {t('workspace.automations.ip_note')}</p>
         <p className={styles.muted}>{t('workspace.automations.hop_emojis')} {HOP_COUNT_EMOJIS.join(' ')}</p>
-      </section>
-      <section className={styles.section} aria-label={t('workspace.automations.preview')}>
-        <h2 className={styles.sectionTitle}>{t('workspace.automations.preview')}</h2>
-        <p className={styles.quote}>{autoAckSampleMessage(String(p.values.autoAckMessage ?? ''), false, { dateFormat, timeFormat })}</p>
-        <p className={styles.quote}>{autoAckSampleMessage(String(p.values.autoAckMessageDirect ?? ''), true, { dateFormat, timeFormat })}</p>
       </section>
     </>
   );

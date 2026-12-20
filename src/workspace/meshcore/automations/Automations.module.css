@@ -240,3 +240,11 @@
 .filterSelect[data-phone] {
   min-height: 44px;
 }
+
+.preview {
+  margin: 8px 0 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

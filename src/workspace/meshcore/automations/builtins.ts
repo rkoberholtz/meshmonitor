@@ -103,6 +103,8 @@ export interface Field {
   itemFilter?: { label: string; options: Option[]; match(item: Values, value: string): boolean };
   /** The value the input shows when it is not the stored one (a distance in the user's unit); `set` stores it back. */
   read?(v: Values): unknown;
+  /** textarea: the message it makes, with sample values for its tokens, shown under it as it is typed. */
+  preview?(v: Values): string;
   /** textarea: today's byte counter (#6702), over the text a send would carry (tokens expanded). */
   bytes?(v: Values): { text: string; max: number; note?: string };
 }
