@@ -14,6 +14,7 @@
 > | Text on coloured items, and coloured text, is readable in every theme in the Workspace | Both were too faint on many colours, worst in the light themes | To send upstream |
 > | Global Settings has one name, grouped pages, a Find a setting button and format examples | It was called Server in one place and Global Settings in others | To send upstream |
 > | Page tabs on phones, with the labelled menu turned on | The pages of a device were two or three taps away | To send upstream |
+> | The Workspace device settings list shows what each group holds, which modules are on and waiting edits | The groups hid their pages, and Reload and Import or export were hard to find | To send upstream |
 > | Publish this fork's own image ([`fork-image.yml`](.github/workflows/fork-image.yml)) | Run the interface changes from a ready-made image. It turns off the in-app update check, which follows upstream's releases | Fork-only |
 
 # MeshMonitor
