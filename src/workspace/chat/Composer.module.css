@@ -31,7 +31,7 @@
 }
 
 .chip:hover:not(:disabled) {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 .chip:focus-visible {

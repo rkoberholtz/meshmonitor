@@ -400,7 +400,7 @@
 }
 
 .clickRow:hover td {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 .badge {

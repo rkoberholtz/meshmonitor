@@ -118,7 +118,7 @@ button.chip {
 }
 
 button.chip:hover {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 button.chip:focus-visible {

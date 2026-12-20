@@ -32,7 +32,7 @@
 }
 
 .toolRow:hover {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 .toolRow:focus-visible {

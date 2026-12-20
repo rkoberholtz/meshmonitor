@@ -517,7 +517,7 @@
 
 .pickRow:hover,
 .pickRow:focus-visible {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 .pickIcon {

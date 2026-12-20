@@ -51,7 +51,7 @@
 }
 
 .close:hover {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover-control);
   color: var(--color-text);
 }
 

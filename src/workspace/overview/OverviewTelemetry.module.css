@@ -120,7 +120,7 @@
 
 .button:hover:not(:disabled),
 .jumpChip:hover:not(:disabled) {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 /* Custom date range toggle while open or in use (#6829). */
@@ -254,7 +254,7 @@
 
 .moreButton[aria-expanded='true'],
 .moreButton:hover {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 .menu {
@@ -298,7 +298,7 @@
 }
 
 .menuItem:hover:not(:disabled) {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 .menuItem:disabled {
@@ -406,7 +406,8 @@
 }
 
 .star:hover:not(:disabled) {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover-control);
+  color: var(--color-text);
 }
 
 /* Phone (7-07): the page's own header, the title row with Refresh, segmented views, chips. */

@@ -74,7 +74,7 @@
 }
 
 .row:hover td {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 .row[data-selected] td {

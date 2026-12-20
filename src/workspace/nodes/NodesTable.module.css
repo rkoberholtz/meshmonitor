@@ -175,7 +175,7 @@
 }
 
 .export :global(.export-menu-item:hover) {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 .toolbar {
@@ -337,7 +337,7 @@
 }
 
 .table tr:not([aria-hidden]):hover td {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 .table tr[data-stale] td {

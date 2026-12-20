@@ -32,7 +32,8 @@
 
 .action:hover:not(:disabled),
 .bar[data-open] .more {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover-control);
+  color: var(--color-text);
 }
 
 .action:disabled,
@@ -90,7 +91,7 @@
 }
 
 .itemButton:hover:not(:disabled) {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 .item[data-danger] .itemButton:not(:disabled) {

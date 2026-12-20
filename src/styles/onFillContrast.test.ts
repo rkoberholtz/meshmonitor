@@ -164,3 +164,26 @@ describe('accent and status colours as Workspace text', () => {
     expect(wrong).toEqual([]);
   });
 });
+
+describe('text under the pointer in the Workspace', () => {
+  const all = themes(`${appCss}\n${workspaceCss}`);
+  const hovered = cssFiles
+    .filter((f) => f.startsWith('src/workspace/'))
+    .flatMap((f) => [...read(f).matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+      .filter(([, selector]) => selector.includes(':hover'))
+      .map(([, selector, body]) => ({ at: `${f} ${selector.trim().replace(/\s+/g, ' ')}`, body })));
+
+  it('a hovered row takes the surface every text colour is tuned for', () => {
+    for (const [name, vars] of Object.entries(all)) expect(vars['--ws-hover'], name).toBe('var(--color-surface)');
+    expect(hovered.filter(({ body }) => /background[^;]*var\(--color-surface-hover\)/.test(body)).map(({ at }) => at)).toEqual([]);
+  });
+
+  it.each(Object.keys(all).filter((n) => n !== 'base'))('a hovered button keeps its text at 4.5:1 in %s', (name) => {
+    expect(contrast(hex(all[name], '--color-text'), hex(all[name], '--ws-hover-control'))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('a hovered button writes in the text colour', () => {
+    const wrong = hovered.filter(({ body }) => body.includes('var(--ws-hover-control)') && !/(?:^|[;\s])color\s*:\s*var\(--color-text\)/.test(body));
+    expect(wrong.map(({ at }) => at)).toEqual([]);
+  });
+});

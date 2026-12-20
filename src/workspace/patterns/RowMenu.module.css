@@ -23,7 +23,7 @@
 }
 
 .trigger:hover {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover-control);
   color: var(--color-text);
 }
 
@@ -67,7 +67,7 @@
 
 .menuItem:hover,
 .menuItem:focus-visible {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 .menuItem:disabled {

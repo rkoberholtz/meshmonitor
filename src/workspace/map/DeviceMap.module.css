@@ -145,7 +145,7 @@
 }
 
 button.chip:hover {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 .chip[aria-pressed='true'] {
@@ -281,7 +281,8 @@ button.chip:hover {
 }
 
 .iconButton:hover {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover-control);
+  color: var(--color-text);
 }
 
 .listOpen {
@@ -328,7 +329,7 @@ button.chip:hover {
 
 .row:hover,
 .row[aria-current='true'] {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 .avatar {

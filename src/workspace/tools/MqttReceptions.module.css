@@ -61,7 +61,7 @@
 }
 
 .button:hover:not(:disabled) {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 .button[aria-pressed='true'] {
@@ -290,7 +290,7 @@
 }
 
 .tableRow:hover td {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 .tableRow[data-selected] td {

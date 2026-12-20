@@ -408,7 +408,7 @@
 }
 
 .slot[data-active] {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 .slot[data-phone] {
