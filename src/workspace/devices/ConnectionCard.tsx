@@ -15,7 +15,8 @@
  *     reads once from `/api/connection` while it is open and offline.
  *   - The source card's Connect / Disconnect (DashboardSidebar, admins):
  *     `sourceControls`, through `connectSourceAndWait` (today's re-poll) and
- *     `/api/sources/:id/disconnect`. A MeshCore manager stays registered.
+ *     `/api/sources/:id/disconnect`. A MeshCore manager stays registered, and
+ *     its two are also open to `connection:write`, as its status bar was.
  *   - Edit connection (admins): Server › Devices' edit flow on this device.
  * Nothing here transmits on the mesh: a reconnect re-reads the node's config
  * over its own link, as today.
@@ -77,9 +78,11 @@ function CardBody({ source: s, onClose }: { source: WorkspaceSource; onClose(): 
   });
   const linkConnect = link && !connected && linkState.data?.userDisconnected === true;
   const linkDisconnect = link && connected;
+  // A MeshCore radio: connect and disconnect are open to connection:write (#6524), whatever its auto-connect.
+  const radio = s.type === 'meshcore' && s.enabled && authStatus?.authenticated === true && hasPermission('connection', 'write', { sourceId: s.id });
   const card = isAdmin ? sourceControls(s, status) : null;
-  const showConnect = linkConnect || !!card?.canConnect;
-  const showDisconnect = linkDisconnect || !!card?.canDisconnect;
+  const showConnect = linkConnect || (radio && !connected) || !!card?.canConnect;
+  const showDisconnect = linkDisconnect || (radio && connected) || !!card?.canDisconnect;
 
   const [busy, setBusy] = useState<'connect' | 'disconnect' | null>(null);
   // A connect from Server › Devices' row for this source counts as this card's too: one POST at a time.
@@ -202,6 +205,7 @@ function CardBody({ source: s, onClose }: { source: WorkspaceSource; onClose(): 
           )}
         </div>
       )}
+      {radio && connected && <p className={styles.detail}>{t('workspace.meshcore.disconnect_hint')}</p>}
     </div>
   );
 }

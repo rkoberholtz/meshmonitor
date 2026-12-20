@@ -20,21 +20,21 @@ describe('MeshCore device controls', () => {
   it('desktop: no controls without connection:write', async () => {
     renderMeshCore(`${HELTEC}/channel/1`, { permissions: readOnly });
     await screen.findAllByRole('log');
-    await screen.findByText(/Connected to Heltec MeshCore/);
+    await screen.findByRole('complementary', { name: 'Heltec MeshCore' });
     expect(controls()).toEqual([]);
   }, 30_000);
 
   it('desktop: no controls when signed out', async () => {
     renderMeshCore(`${HELTEC}/channel/1`, { anonymous: true, permissions: readOnly, publicInstance: {} } as never);
     await screen.findAllByRole('log');
-    await screen.findByText(/Connected to Heltec MeshCore/);
+    await screen.findByRole('complementary', { name: 'Heltec MeshCore' });
     expect(controls()).toEqual([]);
   }, 30_000);
 
-  it('phone: no Device actions menu without connection:write', async () => {
+  it('phone: no controls without connection:write', async () => {
     renderMeshCore(HELTEC, { phone: true, permissions: readOnly });
     await screen.findByText('Kifisia BBS');
-    expect(screen.queryByRole('button', { name: 'Device actions' })).toBeNull();
+    expect(controls()).toEqual([]);
   }, 30_000);
 
   it('an admin keeps them', async () => {

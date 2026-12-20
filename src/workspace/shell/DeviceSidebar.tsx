@@ -21,6 +21,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { NavLink, matchPath, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import AdvertRow from './AdvertRow';
 import { useAuth } from '../../contexts/AuthContext';
 import { UiIcon, type UiIconName } from '../../components/icons';
 import { deviceConfigurationNav, mapNav } from '../../components/nav/sourceNavEntries';
@@ -102,7 +103,7 @@ export default function DeviceSidebar({ mode, source, onNavigate, onSearch }: De
 
   if (source.type === 'meshcore') {
     return (
-      <Frame title={source.name} header={header}>
+      <Frame title={source.name} header={<>{header}<AdvertRow source={source} /></>}>
         <Suspense fallback={null}>
           <MeshCoreSidebar key={source.id} source={source} onNavigate={onNavigate} />
         </Suspense>

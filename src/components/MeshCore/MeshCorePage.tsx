@@ -272,19 +272,22 @@ export const MeshCorePage: React.FC<MeshCorePageProps> = ({ baseUrl, sourceId, e
 
   return (
     <div className="meshcore-page">
-      <MeshCoreStatusBar
-        status={status}
-        loading={loading}
-        // Connect lives on the Settings tab. Without that tab, connect directly;
-        // POST /connect checks `connection:write` itself.
-        onOpenSettings={() => (canOpenSettings ? setView('settings') : void actions.connect())}
-        actions={actions}
-        hideConnectionText={!!onStatusChange}
-        receiveOnly={receiveOnly}
-        // #6524: advert/connect/disconnect routes need a signed-in user with
-        // `connection:write` on this source; hide the controls otherwise.
-        canControl={!!authStatus?.authenticated && hasPermission('connection', 'write', { sourceId })}
-      />
+      {/* In the Workspace the main menu holds the device's state and adverts; only the receive-only chip stays. */}
+      {(!embedded || receiveOnly) && (
+        <MeshCoreStatusBar
+          status={status}
+          loading={loading}
+          // Connect lives on the Settings tab. Without that tab, connect directly;
+          // POST /connect checks `connection:write` itself.
+          onOpenSettings={() => (canOpenSettings ? setView('settings') : void actions.connect())}
+          actions={actions}
+          hideConnectionText={!!onStatusChange}
+          receiveOnly={receiveOnly}
+          // #6524: advert/connect/disconnect routes need a signed-in user with
+          // `connection:write` on this source; hide the controls otherwise.
+          canControl={!embedded && !!authStatus?.authenticated && hasPermission('connection', 'write', { sourceId })}
+        />
+      )}
 
       {error && (
         <div className="meshcore-error-bar">

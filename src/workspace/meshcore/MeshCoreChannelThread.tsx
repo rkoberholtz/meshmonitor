@@ -2,8 +2,7 @@
  * A MeshCore channel in layout D (boards 8-01, 8-02, 8-19, 8-24):
  * `/source/:id/channel/:idx`.
  *
- * - Desktop: the device bar (status, Advert nearby, Flood advert, Disconnect,
- *   their Sends lines), then the header: `# name`, its kind and message count,
+ * - Desktop: the header (the device's state and adverts are the menu's): `# name`, its kind and message count,
  *   Scope, Mute and Clear channel messages. The phone header has Back, the
  *   bell and ⋯ (Clear), with Scope under it.
  * - Messages (MeshCoreThread): received ones carry today's hops and SNR, their
@@ -58,7 +57,6 @@ import OfflineBanner from '../devices/OfflineBanner';
 import { composerGate } from '../chat/composerGate';
 import { useShellDevices } from '../shell/shellDevices';
 import { useIsPhone } from '../shell/useIsPhone';
-import { MeshCoreDeviceBar } from './AdvertMenu';
 import HeardBySheet from './HeardBySheet';
 import MeshCoreErrorBar from './MeshCoreErrorBar';
 import { useMeshCoreRuntime } from './runtime';
@@ -469,7 +467,6 @@ export default function MeshCoreChannelThread({ idx }: { idx: number }) {
 
   return (
     <section className={threadStyles.page} data-phone={isPhone || undefined}>
-      {!isPhone && <MeshCoreDeviceBar />}
       {header}
       {isPhone && scopeMenu && <div className={styles.scopeRow}>{scopeMenu}</div>}
       <OfflineBanner sourceId={sourceId} />

@@ -26,6 +26,7 @@ import { isInstallToolPath } from '../server/serverEntries';
 import { isMac } from '../settings/kit/useFieldRegistry';
 import { useDeviceTools } from '../tools/deviceTools';
 import DeviceSwitcherSheet from './DeviceSwitcherSheet';
+import AdvertRow from './AdvertRow';
 import { DeviceTools } from './DeviceSidebar';
 import { isMeshtasticFamily, overviewStatus, useDeviceTab } from './deviceTabs';
 import { useOpenDeviceUnread } from './shellUnread';
@@ -106,6 +107,7 @@ export default function MainMenu({ sources, source, openId, onSearch, slim = nul
       </button>
       <DeviceSwitcherSheet open={switching} onClose={() => setSwitching(false)} sources={sources} openId={openId} overviewActive={null} side="left" />
       {source ? <div className={styles.status}><DeviceTools source={source} dotOnly={!!slim} /></div> : !slim && <p className={styles.summary}>{overviewStatus(t, sources)}</p>}
+      {source && <AdvertRow source={source} variant={slim ? 'slim' : 'row'} />}
 
       <div className={styles.body}>
         {onSearch && (

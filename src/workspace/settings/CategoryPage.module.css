@@ -2,7 +2,7 @@
 .page {
   box-sizing: border-box;
   max-width: 1400px;
-  padding: 28px 40px 96px;
+  padding: 16px 40px 96px;
 }
 
 .page[data-phone] {
@@ -97,7 +97,8 @@
 
 .title {
   margin: 0;
-  font-size: 28px;
+  font-size: 24px;
+  line-height: 30px;
   font-weight: 700;
   color: var(--color-text);
 }

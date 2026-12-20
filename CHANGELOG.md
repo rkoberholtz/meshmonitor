@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 Changes in this fork, on top of upstream 4.18.4-rc1.
 
 ### Added
+- Workspace: a MeshCore device's Advert and Flood advert buttons are under its name in the menu on every page, and on the phone's home screen. The separate copies on the channel, map, messages and Contacts pages are gone. Disconnect is in the panel that opens from the connection status.
+- Workspace: page titles are one size and start at one height.
 - Workspace: the device settings list shows what each group holds, which modules are on, and how many edits are waiting. Reload and Import or export are at the top.
 - Workspace: with the labelled menu, phones get tabs for Map, Channels, Messages, Dashboard and More, and a channel picker in the channel title.
 - Workspace: Global Settings has one name, its pages in groups, a Find a setting button, and live examples of the time and date formats.
@@ -24,6 +26,7 @@ Changes in this fork, on top of upstream 4.18.4-rc1.
 - This fork's own container image, `ghcr.io/rkoberholtz/meshmonitor`, for amd64 and arm64. The in-app update check is off by default in it, because that check follows upstream's releases.
 
 ### Fixed
+- Workspace: the MeshCore channel settings list uses the page's width instead of being squeezed beside an empty column.
 - Workspace: on narrow windows, the open sidebar is no longer behind the map.
 - Workspace: text on a hovered row stays readable in every theme.
 - Workspace: coloured text, and text on coloured badges, buttons and device squares, is readable in all 15 themes.

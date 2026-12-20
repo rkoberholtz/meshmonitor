@@ -1,0 +1,71 @@
+/* A MeshCore device's Advert and Flood advert, under its name. */
+.row {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  padding: 2px 12px 10px;
+}
+
+.button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 36px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--ws-hover);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.row[data-variant='slim'] {
+  padding: 6px 8px 4px;
+}
+
+/* RowMenu's own wrapper. */
+.row[data-variant='slim'] > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+.row[data-variant='slim'] .button {
+  min-height: 48px;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px 2px;
+  font-size: 11px;
+}
+
+.row[data-variant='phone'] {
+  gap: 10px;
+  padding: 12px 16px 0;
+}
+
+.row[data-variant='phone'] .button {
+  min-height: 44px;
+  font-size: 15px;
+}
