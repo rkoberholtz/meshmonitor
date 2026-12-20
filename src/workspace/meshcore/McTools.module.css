@@ -611,6 +611,18 @@
   min-height: 44px;
 }
 
+.filterCheck {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.sheet[data-phone] .filterCheck {
+  min-height: 44px;
+}
+
 .hashInput {
   width: 72px;
 }
@@ -708,6 +720,11 @@
 
 .listRow:last-child {
   border-bottom: 0;
+}
+
+.rowButton .rowTitle,
+.rowButton .rowSub {
+  display: block;
 }
 
 .rowTitle {

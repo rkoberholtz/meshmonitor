@@ -40,6 +40,7 @@ import Sheet from '../patterns/Sheet';
 import { useIsPhone } from '../shell/useIsPhone';
 import { PacketFilters, PacketFiltersSheetBody, PacketSearch } from './PacketFilters';
 import PacketSheet from './PacketSheet';
+import { useSavedColumns } from './useSavedColumns';
 import mc from '../meshcore/McTools.module.css';
 import StateView from '../patterns/StateView';
 import styles from './Tools.module.css';
@@ -50,33 +51,6 @@ type Monitor = ReturnType<typeof usePacketMonitor>;
 /** The board's columns until the viewer picks others. */
 const DEFAULT_COLUMNS: PacketColumnId[] = ['time', 'from', 'to', 'type', 'hops', 'snr'];
 const COLUMNS_KEY = 'workspace.packetColumns';
-
-/** Per-viewer convenience only: the picked columns, in this browser. */
-function useColumns(): [PacketColumnId[], (next: string[]) => void] {
-  const known = new Set<string>(PACKET_COLUMNS.map((c) => c.id));
-  const [columns, setColumns] = useState<PacketColumnId[]>(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(COLUMNS_KEY) ?? 'null') as unknown;
-      if (Array.isArray(saved)) {
-        const valid = saved.filter((id): id is PacketColumnId => typeof id === 'string' && known.has(id));
-        if (valid.length) return valid;
-      }
-    } catch {
-      // Storage blocked or bad JSON: the defaults.
-    }
-    return DEFAULT_COLUMNS;
-  });
-  const set = (next: string[]) => {
-    const valid = next.filter((id): id is PacketColumnId => known.has(id));
-    setColumns(valid);
-    try {
-      localStorage.setItem(COLUMNS_KEY, JSON.stringify(valid));
-    } catch {
-      // Not kept; this visit still shows them.
-    }
-  };
-  return [columns, set];
-}
 
 /** Type chips (the board's): shortcuts into today's type (portnum) and encrypted filters. */
 const CHIPS: Array<{ key: string; label: string; portnum?: number; encrypted?: true }> = [
@@ -132,7 +106,7 @@ function DevicePackets({ sourceId, deviceName }: { sourceId: string; deviceName:
   // The device's status and poll, as on the other device pages; the poll feeds the node filters.
   useChatRuntime(-1);
   const m = usePacketMonitor();
-  const [columns, setColumns] = useColumns();
+  const [columns, setColumns] = useSavedColumns(COLUMNS_KEY, PACKET_COLUMNS, DEFAULT_COLUMNS);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [clearOpen, setClearOpen] = useState(false);
@@ -238,13 +212,17 @@ function DevicePackets({ sourceId, deviceName }: { sourceId: string; deviceName:
       }}
     />
   );
+  // The filters that the type chips don't show: their number stays on the closed Filters button.
+  const inPanel = [m.filters.encrypted === false, m.filters.transport_mechanism, m.filters.from_node, m.filters.relay_node, m.timeWindow !== 'all']
+    .filter((v) => v !== undefined && v !== false).length;
+  const filtersLabel = inPanel ? `${t('common.filters')} (${inPanel})` : t('common.filters');
   const exportLabel = t('packet_monitor.export_title');
   const popoutLabel = t('packet_monitor.popout');
 
   if (isPhone) {
     // Every control the desktop head has stays reachable: Pause in the bar, the rest under ⋯.
     const menu: RowMenuItem[] = [
-      { key: 'filters', label: t('common.filters'), icon: 'filter', onSelect: () => setFiltersOpen(true) },
+      { key: 'filters', label: filtersLabel, icon: 'filter', onSelect: () => setFiltersOpen(true) },
       ...(canExport ? [{ key: 'export', label: exportLabel, icon: 'download' as const, disabled: m.total === 0, onSelect: m.handleExport }] : []),
       { key: 'popout', label: popoutLabel, icon: 'maximize', onSelect: () => openPacketMonitorPopout(sourceId) },
       ...(canCapture ? [{ key: 'capture', label: captureLabel, icon: (m.captureEnabled ? 'statusOff' : 'statusOn') as 'statusOff' | 'statusOn', disabled: m.togglingCapture, onSelect: () => void m.handleToggleCapture() }] : []),
@@ -308,7 +286,7 @@ function DevicePackets({ sourceId, deviceName }: { sourceId: string; deviceName:
             <ColumnPicker columns={columns} onChange={setColumns} options={[...PACKET_COLUMNS]} />
             <button type="button" className={mc.button} aria-pressed={m.showFilters} onClick={() => m.setShowFilters(!m.showFilters)}>
               <UiIcon name="filter" size={16} />
-              {t('common.filters')}
+              {filtersLabel}
             </button>
             <PacketHiddenChip count={m.hiddenCount} onClick={() => m.setShowFilters(true)} />
             {canExport && (

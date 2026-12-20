@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 Changes in this fork, on top of upstream 4.18.4-rc1.
 
 ### Added
+- Workspace: the MeshCore Packet Monitor has the same controls as the Meshtastic one: search and type buttons above the table, a Columns picker, and the other filters, Grouped and Charts in Filters. The Filters button shows how many are in use.
 - Workspace: a MeshCore device has the same main menu as a Meshtastic one, with Rooms. Channels and Rooms open on the last one used, with the list beside the page.
 - Workspace: a MeshCore device's Advert and Flood advert buttons are under its name in the menu on every page, and on the phone's home screen. The separate copies on the channel, map, messages and Contacts pages are gone. Disconnect is in the panel that opens from the connection status.
 - Workspace: page titles are one size and start at one height.
@@ -27,6 +28,7 @@ Changes in this fork, on top of upstream 4.18.4-rc1.
 - This fork's own container image, `ghcr.io/rkoberholtz/meshmonitor`, for amd64 and arm64. The in-app update check is off by default in it, because that check follows upstream's releases.
 
 ### Fixed
+- Workspace: on phones, the MeshCore Packet Monitor lists the sender and its details on separate lines.
 - Workspace: the MeshCore channel settings list uses the page's width instead of being squeezed beside an empty column.
 - Workspace: on narrow windows, the open sidebar is no longer behind the map.
 - Workspace: text on a hovered row stays readable in every theme.
