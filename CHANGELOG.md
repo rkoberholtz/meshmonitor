@@ -25,11 +25,17 @@ Changes in this fork, on top of upstream 4.18.4-rc1.
 - Workspace: a labelled main menu in place of the icon rail, on by default in this fork. You › Layout › Navigation brings the icons back. On a tablet held upright it is slim, with the names under the icons.
 - Workspace: Global Settings pages are organized by subject. General holds only the layout and landing page; Meshtastic, MeshCore and Reticulum have pages of their own; every "how long to keep" setting is on Storage & cleanup. Integrations, Background jobs and Security & privacy are gone; their old addresses lead to the new pages. No setting, value or permission changed.
 - Workspace: the Global Settings list shows the open page's sections under it. Press one to jump to it, or the arrow to fold them away.
+- Workspace: the You › Preferences pages and Help & about are one column.
 - Workspace: every Global Settings page is one column. A channel key's or embed profile's form takes the list's place while it is open.
 - Workspace: with the labelled menu, Automation Engine, Users and Audit Log are in Global Settings, Overview is at the top of the menu, and the device list opens at its button.
 - This fork's own container image, `ghcr.io/rkoberholtz/meshmonitor`, for amd64 and arm64. The in-app update check is off by default in it, because that check follows upstream's releases.
 
 ### Fixed
+- Workspace: a Meshtastic device's Channels opens the channel last used, or the first one, instead of the Classic page.
+- Workspace: the Automation pages' save bar sits at the bottom edge of the page.
+- Workspace: with the icon rail, a MeshCore device's advert buttons are on its settings pages too.
+- Workspace: a Reticulum page's title starts where every other page's does; the status line is under the page.
+- The account initials and Classic's sort controls are readable in the light theme.
 - Workspace: on phones, the MeshCore Packet Monitor lists the sender and its details on separate lines.
 - Workspace: the MeshCore channel settings list uses the page's width instead of being squeezed beside an empty column.
 - Workspace: on narrow windows, the open sidebar is no longer behind the map.

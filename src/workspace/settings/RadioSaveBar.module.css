@@ -3,7 +3,9 @@
 /* Desktop: the bottom of the settings page, over its content as it scrolls. */
 .bar {
   position: sticky;
-  bottom: 0;
+  /* A page that scrolls inside its own padding (McTools) says how much, and the bar covers it. */
+  bottom: calc(-1 * var(--ws-dock-bleed-y, 0px));
+  margin: auto calc(-1 * var(--ws-dock-bleed-x, 0px)) calc(-1 * var(--ws-dock-bleed-y, 0px));
   z-index: 6;
   box-sizing: border-box;
   display: flex;
@@ -29,6 +31,7 @@
   left: 0;
   right: 0;
   bottom: calc(var(--ws-tabbar-height, 64px) + env(safe-area-inset-bottom, 0px));
+  margin: 0;
   z-index: 19;
   padding: 12px 16px;
   background: var(--color-surface);

@@ -32,19 +32,9 @@
   font-weight: 600;
 }
 
-/* Desktop: two columns of groups; phone: one. */
-.columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 0 24px;
-  align-items: start;
-}
-
-.columns[data-phone] {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.column {
+/* One column of groups, as in Global Settings. */
+.groups {
+  max-width: 740px;
   min-width: 0;
 }
 

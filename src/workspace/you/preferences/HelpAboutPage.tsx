@@ -37,7 +37,6 @@ const ONCE = { staleTime: 0, gcTime: 0, retry: false, refetchOnWindowFocus: fals
 
 export default function HelpAboutPage() {
   const { t } = useTranslation();
-  const isPhone = useIsPhone();
   return (
     <PrefsFrame
       categoryId="help"
@@ -47,14 +46,10 @@ export default function HelpAboutPage() {
       readOnly={false}
       needsSettings={false}
     >
-      <div className={styles.columns} data-phone={isPhone || undefined}>
-        <div className={styles.column}>
-          <SystemStatusCard />
-        </div>
-        <div className={styles.column}>
-          <NewsCard />
-          <HelpLinks />
-        </div>
+      <div className={styles.groups}>
+        <SystemStatusCard />
+        <NewsCard />
+        <HelpLinks />
       </div>
     </PrefsFrame>
   );

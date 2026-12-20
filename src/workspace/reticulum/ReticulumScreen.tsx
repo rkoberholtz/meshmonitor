@@ -108,12 +108,14 @@ function Runtime({ sourceId, deviceName, screen }: { sourceId: string; deviceNam
   const [picking, setPicking] = useRnsPicker(sourceId);
   useEffect(() => () => setPicking(false), [setPicking]);
 
+  // Under the page, so its title starts where every other page's does; an error stays above it.
   // The phone's pages draw their own bar; Home carries the status in its header.
   const statusLine = !isPhone && <ReticulumStatusLine />;
+  const failed = !!rns.error;
   return (
     <RnsRuntimeContext.Provider value={runtime}>
       <section className={styles.screen} data-phone={isPhone || undefined}>
-        {statusLine}
+        {failed && statusLine}
         <Suspense fallback={<StateView kind="loading" page />}>
           {screen.kind === 'home' ? (
             <ReticulumHome />
@@ -135,6 +137,7 @@ function Runtime({ sourceId, deviceName, screen }: { sourceId: string; deviceNam
             <DestinationsPage />
           )}
         </Suspense>
+        {!failed && statusLine}
         {picking && (
           <NewConversationSheet
             destinations={destinations}

@@ -29,6 +29,12 @@ describe('AdvertRow', () => {
     expect(screen.getAllByRole('button', { name: /^(Send advert|Flood advert|Advert \(nearby, zero-hop\))$/ })).toHaveLength(2);
   }, 30_000);
 
+  it('is on the settings pages with the icon rail too, once', async () => {
+    renderMeshCore(`${HELTEC}/settings/contacts`, { fixtures: prefsFixture({ 'workspace.navigation': 'icons' }).fixtures });
+    expect(await screen.findByRole('button', { name: NEARBY }, { timeout: 8000 })).toBeEnabled();
+    expect(screen.getAllByRole('button', { name: 'Flood advert' })).toHaveLength(1);
+  }, 30_000);
+
   it('a Meshtastic device has none', async () => {
     inMenu(`/source/${SOURCE_IDS.g2}/nodes`);
     await within(await menu()).findByRole('link', { name: 'Nodes' });

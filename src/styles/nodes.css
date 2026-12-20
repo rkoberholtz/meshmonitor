@@ -704,7 +704,7 @@
 }
 
 .sort-dropdown {
-  background: var(--color-surface-hover);
+  background: var(--color-surface);
   border: 2px solid var(--color-surface-active);
   color: var(--color-text);
   padding: 0.4rem 0.6rem;
@@ -729,7 +729,7 @@
 }
 
 .sort-direction-btn {
-  background: var(--color-surface-hover);
+  background: var(--color-surface);
   border: 2px solid var(--color-surface-active);
   color: var(--color-text);
   padding: 0.4rem 0.75rem;

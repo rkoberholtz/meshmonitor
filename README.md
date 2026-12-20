@@ -34,7 +34,7 @@ Most of it is in the **Workspace** layout (You › Layout). [See every differenc
 - **Packet Monitor:** MeshCore has the same controls as Meshtastic: search, type buttons, Columns, and one Filters button that shows how many filters are in use.
 - **MeshCore channel settings:** the list uses the whole width of the page.
 - **Page titles:** one size, starting at one height.
-- **Global Settings:** one name instead of two, pages organized by subject (radio networks, map, access, data, connected services) in a single column with their sections in the list, a Find a setting button, and live examples of the time and date formats.
+- **Global Settings:** one name instead of two, pages organized by subject (radio networks, map, access, data, connected services) in a single column with their sections in the list, a Find a setting button, and live examples of the time and date formats. Your own Preferences pages are a single column too.
 
 **Readable in every theme**
 
