@@ -31,6 +31,7 @@ Changes in this fork, on top of upstream 4.18.4-rc1.
 - This fork's own container image, `ghcr.io/rkoberholtz/meshmonitor`, for amd64 and arm64. The in-app update check is off by default in it, because that check follows upstream's releases.
 
 ### Fixed
+- Workspace: a Meshtastic device's Info page opens when the radio has no voltage, position or device statistics to report, instead of showing an error.
 - Workspace: a Meshtastic device's Channels opens the channel last used, or the first one, instead of the Classic page.
 - Workspace: the Automation pages' save bar sits at the bottom edge of the page.
 - Workspace: with the icon rail, a MeshCore device's advert buttons are on its settings pages too.
