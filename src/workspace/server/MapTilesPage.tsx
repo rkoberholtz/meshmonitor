@@ -52,20 +52,13 @@ import styles from './Server.module.css';
 
 export default function MapTilesPage() {
   const { t } = useTranslation();
-  const isPhone = useIsPhone();
   const { isAdmin } = useServerAccess();
   return (
     <ServerFrame categoryId="map" title={t('workspace.server.nav.map')} scope={t('workspace.server.scope_everyone')} icon="map" gate="read">
-      <div className={prefs.columns} data-phone={isPhone || undefined}>
-        <div className={prefs.column}>
-          <TileServers />
-        </div>
-        <div className={prefs.column}>
-          <GeoJsonLayers />
-          <MapStyles />
-          {isAdmin && <KeysAndDefaults />}
-        </div>
-      </div>
+      <TileServers />
+      <GeoJsonLayers />
+      <MapStyles />
+      {isAdmin && <KeysAndDefaults />}
     </ServerFrame>
   );
 }

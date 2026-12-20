@@ -116,7 +116,7 @@ function Scripts() {
       ) : inv.filtered.length === 0 ? (
         <p className={styles.lead}>{t('workspace.server.scripts_no_match')}</p>
       ) : (
-        <div className={styles.scriptGrid} data-phone={isPhone || undefined}>
+        <div className={styles.scriptGrid}>
           {inv.filtered.map((s) => (
             <ScriptCard key={s.path} script={s} update={inv.updates[s.filename]} inv={inv} />
           ))}

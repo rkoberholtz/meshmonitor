@@ -43,7 +43,6 @@ import { useIsPhone } from '../shell/useIsPhone';
 import ServerFrame from './ServerFrame';
 import { useServerAccess } from './serverEntries';
 import pages from '../settings/categories/SettingsPages.module.css';
-import prefs from '../you/preferences/Preferences.module.css';
 import styles from './Server.module.css';
 
 interface SystemBackupFile {
@@ -109,18 +108,11 @@ const message = (error: unknown) => (error instanceof Error ? error.message : 'U
 
 export default function BackupMaintenancePage() {
   const { t } = useTranslation();
-  const isPhone = useIsPhone();
   return (
     <ServerFrame categoryId="backup" title={t('workspace.server.nav.backup')} scope={t('workspace.server.scope_admins')} icon="server" gate="admin" needsSettings={false}>
-      <div className={prefs.columns} data-phone={isPhone || undefined}>
-        <div className={prefs.column}>
-          <BackupGroups />
-        </div>
-        <div className={prefs.column}>
-          <MaintenanceGroups />
-          <RestartZone />
-        </div>
-      </div>
+      <BackupGroups />
+      <MaintenanceGroups />
+      <RestartZone />
     </ServerFrame>
   );
 }

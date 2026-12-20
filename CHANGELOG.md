@@ -17,6 +17,7 @@ Changes in this fork, on top of upstream 4.18.4-rc1.
 - Workspace: the map's node list stands beside the map, and its layer groups fold and show what is on.
 - Workspace: with the labelled menu, the all-devices pages list every device as a card, with the pages along the top.
 - Workspace: a labelled main menu in place of the icon rail, on by default in this fork. You › Layout › Navigation brings the icons back. On a tablet held upright it is slim, with the names under the icons.
+- Workspace: every Global Settings page is one column. A channel key's or embed profile's form takes the list's place while it is open.
 - Workspace: with the labelled menu, Automation Engine, Users and Audit Log are in Global Settings, Overview is at the top of the menu, and the device list opens at its button.
 - This fork's own container image, `ghcr.io/rkoberholtz/meshmonitor`, for amd64 and arm64. The in-app update check is off by default in it, because that check follows upstream's releases.
 

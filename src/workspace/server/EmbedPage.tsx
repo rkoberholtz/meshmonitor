@@ -32,7 +32,6 @@ import { useIsPhone } from '../shell/useIsPhone';
 import Field from './Field';
 import ServerFrame from './ServerFrame';
 import pages from '../settings/categories/SettingsPages.module.css';
-import prefs from '../you/preferences/Preferences.module.css';
 import styles from './Server.module.css';
 import StateView from '../patterns/StateView';
 
@@ -49,7 +48,6 @@ export default function EmbedPage() {
 
 function EmbedBody() {
   const { t } = useTranslation();
-  const isPhone = useIsPhone();
   const e = useEmbedProfiles();
   const [deleting, setDeleting] = useState<string | null>(null);
   const editing = e.editingId !== null;
@@ -104,35 +102,20 @@ function EmbedBody() {
 
   return (
     <>
-      {isPhone ? (
-        editing ? (
-          <>
-            <p className={styles.crumb}>
-              <UiIcon name="code" size={16} />
-              {t('workspace.server.embed_profiles')} › {e.form.name || t('workspace.server.new_profile')}
-            </p>
-            {preview}
-            <ProfileForm e={e} />
-            {code}
-          </>
-        ) : (
-          <>
-            {list}
-            {code}
-          </>
-        )
+      {/* One column: a profile's form takes the list's place until it is saved or cancelled. */}
+      {editing ? (
+        <>
+          <p className={styles.crumb}>
+            <UiIcon name="code" size={16} />
+            {t('workspace.server.embed_profiles')} › {e.form.name || t('workspace.server.new_profile')}
+          </p>
+          {preview}
+          <ProfileForm e={e} />
+        </>
       ) : (
-        <div className={prefs.columns}>
-          <div className={prefs.column}>
-            {list}
-            {editing && <ProfileForm e={e} />}
-          </div>
-          <div className={prefs.column}>
-            {preview}
-            {code}
-          </div>
-        </div>
+        list
       )}
+      {code}
       <ConfirmSheet
         open={deleting !== null}
         title={t('settings.embed.delete_btn', 'Delete')}

@@ -52,7 +52,6 @@ import ServerFrame from './ServerFrame';
 import { useServerAccess } from './serverEntries';
 import { StatusSelect, StatusToggle } from './statusRows';
 import pages from '../settings/categories/SettingsPages.module.css';
-import prefs from '../you/preferences/Preferences.module.css';
 import you from '../you/YouHome.module.css';
 import styles from './Server.module.css';
 
@@ -77,18 +76,14 @@ export default function IntegrationsPage() {
           <KeysNote />
         </>
       ) : (
-        <div className={prefs.columns}>
-          <div className={prefs.column}>
-            <TranslationGroup />
-            <AdsbGroup />
-            <ElevationGroup />
-          </div>
-          <div className={prefs.column}>
-            <MeshWarsGroup />
-            <FeedsGroup />
-            <KeysNote />
-          </div>
-        </div>
+        <>
+          <TranslationGroup />
+          <AdsbGroup />
+          <ElevationGroup />
+          <MeshWarsGroup />
+          <FeedsGroup />
+          <KeysNote />
+        </>
       )}
     </IntegrationsFrame>
   );
