@@ -15,7 +15,16 @@ import { MeshCoreMap } from './MeshCoreMap';
 // WP3 (#6260): the map now pulls in the 3D toggle, local-marker authoring and
 // permission hooks. Stub them so these suites stay about their own feature.
 vi.mock('../../init', () => ({ appBasename: '' }));
-vi.mock('../map/MapInstanceBridge', () => ({ MapInstanceBridge: () => null }));
+const leaflet = vi.hoisted(() => ({ setView: vi.fn(), getZoom: () => 5 }));
+vi.mock('../map/MapInstanceBridge', async () => {
+  const { useEffect } = await import('react');
+  return {
+    MapInstanceBridge: ({ onMap }: { onMap: (m: unknown) => void }) => {
+      useEffect(() => onMap(leaflet), [onMap]);
+      return null;
+    },
+  };
+});
 vi.mock('../map/LocalMarkerPlacementBridge', () => ({ default: () => null }));
 vi.mock('../map/layers/MapMarkersLayer', () => ({ LocalMarkers: () => null }));
 vi.mock('../map/layers/CrossSourceLinksLayer', () => ({ CrossSourceLinksLayer: () => null }));
@@ -30,7 +39,7 @@ vi.mock('../../contexts/AuthContext', () => ({
 }));
 
 
-type Descriptor = { key: string; eventHandlers?: { add?: (e: { target: unknown }) => void } };
+type Descriptor = { key: string; eventHandlers?: { add?: (e: { target: unknown }) => void; remove?: () => void } };
 let lastMarkers: Descriptor[] = [];
 const baseMapKeys: string[] = [];
 
@@ -164,5 +173,40 @@ describe('MeshCoreMap — pending popup (#5964)', () => {
       <MeshCoreMap contacts={[]} selectedPublicKey={KEY_A} pendingPopupPublicKey={KEY_A} onPendingPopupHandled={onHandled} isLoading />,
     );
     expect(onHandled).not.toHaveBeenCalled();
+  });
+
+  describe('with its own controls (the Workspace map page)', () => {
+    const controls = () => <div data-testid="own-controls" />;
+    beforeEach(() => leaflet.setView.mockClear());
+
+    it('draws those controls, reports what it draws, and keeps its view while the contacts change', () => {
+      const onDrawnChange = vi.fn();
+      const { rerender, getByTestId } = render(<MeshCoreMap contacts={contacts} selectedPublicKey={null} renderControls={controls} onDrawnChange={onDrawnChange} />);
+      expect(getByTestId('own-controls')).toBeTruthy();
+      expect(onDrawnChange.mock.lastCall![0].map((c: { publicKey: string }) => c.publicKey)).toEqual([KEY_A, KEY_B]);
+      expect(leaflet.setView).toHaveBeenCalledTimes(1);
+      const pane = getByTestId('base-map');
+      rerender(<MeshCoreMap contacts={[contacts[1]]} selectedPublicKey={null} renderControls={controls} onDrawnChange={onDrawnChange} />);
+      expect(onDrawnChange.mock.lastCall![0]).toHaveLength(1);
+      expect(leaflet.setView).toHaveBeenCalledTimes(1);
+      expect(getByTestId('base-map')).toBe(pane);
+    });
+
+    it('a requested node that is already drawn is centred and opens its popup, again on a second request', () => {
+      const onHandled = vi.fn();
+      const view = (pending: string | null) => (
+        <MeshCoreMap contacts={contacts} selectedPublicKey={KEY_B} pendingPopupPublicKey={pending} onPendingPopupHandled={onHandled} renderControls={controls} />
+      );
+      const { rerender } = render(view(null));
+      const marker = fakeMarker();
+      addMarker(KEY_B, marker);
+      for (const n of [1, 2]) {
+        rerender(view(KEY_B));
+        expect(marker.openPopup).toHaveBeenCalledTimes(n);
+        expect(onHandled).toHaveBeenCalledTimes(n);
+        expect(leaflet.setView).toHaveBeenLastCalledWith([45.2, -75.2], 12, { animate: false });
+        rerender(view(null));
+      }
+    });
   });
 });

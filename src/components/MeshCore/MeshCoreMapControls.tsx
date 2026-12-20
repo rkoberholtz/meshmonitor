@@ -91,6 +91,12 @@ export interface MeshCoreMapControlsProps {
   geoJsonLayers: GeoJsonLayer[];
   toggleGeoJsonLayer: (id: string, visible: boolean) => void;
 
+  /** Estimated positions and their circles (drawn by `extraFeatureControls` in the Classic sidebar). */
+  showEstimatedPositions: boolean;
+  setShowEstimatedPositions: (v: boolean) => void;
+  showAccuracyRegions: boolean;
+  setShowAccuracyRegions: (v: boolean) => void;
+
   /**
    * Seam for extra feature toggles (the estimated-positions controls land
    * here), rendered after the built-in feature toggles.

@@ -14,7 +14,6 @@ import { useCallback, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { UiIcon } from '../../components/icons';
-import type { NodeFilterFeature } from '../../components/AdvancedNodeFilterPopup/AdvancedNodeFilterPopup';
 import NodeQuickAgeFilter from '../../components/NodeQuickAgeFilter';
 import { NodeSortControls } from '../../components/nodes/NodeSortControls';
 import { meshcoreRoleLabel, meshcoreRoleLabelKey } from '../../components/MeshCore/meshcoreRole';
@@ -58,17 +57,10 @@ import TwoLineRow from '../patterns/TwoLineRow';
 import { useIsPhone } from '../shell/useIsPhone';
 import DiscoverMenu from './DiscoverMenu';
 import { isSweeping, runSweep, useSweep } from './settings/sweepStore';
-import { shortMark } from './meshcoreLabels';
+import { keyFill, shortMark } from './meshcoreLabels';
+import { MESHCORE_NODE_FILTER_FEATURES } from './meshcoreNodeFilters';
 import { useMeshCoreRuntime } from './runtime';
 import styles from './MeshCoreNodesTable.module.css';
-import { deviceFill } from '../patterns/deviceFill';
-
-/** Today's filter sections for MeshCore (MeshCoreNodesView). */
-const FEATURES: Partial<Record<NodeFilterFeature, boolean>> = {
-  security: true, telemetry: false, environment: false, pki: false, remoteAdmin: false,
-  mqtt: false, favoriteLocked: false, hiddenFromMap: false, powerSource: false, channels: false,
-  position: true, unknown: true, ignored: true, favorites: true, hops: true, roles: true,
-};
 
 const SORT_LABELS: Record<string, [string, string]> = {
   lastHeard: ['nodes.sort_updated', 'Sort: Updated'],
@@ -80,8 +72,6 @@ const SORT_LABELS: Record<string, [string, string]> = {
   hops: ['nodes.sort_hops', 'Sort: Hops'],
 };
 
-const DEVICE_COLOURS = 8;
-const avatarStyle = (key: string) => deviceFill(`var(--device-${((parseInt(key.slice(0, 8), 16) || 0) % DEVICE_COLOURS) + 1})`);
 const dash = '—';
 
 export interface MeshCoreNodesTableProps {
@@ -261,7 +251,7 @@ export default function MeshCoreNodesTable({ feed = false }: MeshCoreNodesTableP
     </>
   );
   const avatar = (r: MeshCoreNodeRow) => (
-    <span className={nodesStyles.avatar} style={avatarStyle(r.publicKey)} aria-hidden="true">{shortMark(r.name)}</span>
+    <span className={nodesStyles.avatar} style={keyFill(r.publicKey)} aria-hidden="true">{shortMark(r.name)}</span>
   );
   const star = (r: MeshCoreNodeRow) => {
     const label = r.isFavorite ? t('meshcore.favorite.remove', 'Remove from favorites') : t('meshcore.favorite.add', 'Add to favorites');
@@ -534,7 +524,7 @@ export default function MeshCoreNodesTable({ feed = false }: MeshCoreNodesTableP
         securityFilter={securityFilter}
         onSecurityFilterChange={setSecurityFilter}
         channels={[]}
-        features={FEATURES}
+        features={MESHCORE_NODE_FILTER_FEATURES}
         roleOptions={MESHCORE_ROLE_FILTER_OPTIONS.map((o) => ({ value: o.value, label: t(meshcoreRoleLabelKey(o.value), o.label) }))}
       />
       <ConfirmSheet

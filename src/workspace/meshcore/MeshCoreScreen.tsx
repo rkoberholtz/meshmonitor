@@ -3,7 +3,7 @@
  * (`/source/:id/channel/:idx`), a room (`room/:key`) and the phone Home (the
  * bare device URL below 768 px); Nodes (`nodes`) and a node's page
  * (`node/:key[/<tab>]`, Task 7.2); a contact's direct messages (`dm/:key`) and
- * the list to start one from (`dms`); a remote target's settings
+ * the list to start one from (`dms`); the map (`map`); a remote target's settings
  * (`settings[/…]?node=<key>`, Task 7.3, through SettingsFrame); Info (`info`),
  * the packet monitor (`packets`) and Automations (`automations[/<built-in>]`,
  * Task 7.5); the Dashboard (`telemetry`, Task 8.1). Every other MeshCore view stays re-hosted (WorkspaceSource).
@@ -52,6 +52,8 @@ const MeshCorePacketsPage = lazy(() => import('./MeshCorePacketsPage.tsx'));
 const MeshCoreAutomationsPage = lazy(() => import('./automations/MeshCoreAutomationsPage.tsx'));
 /** The Dashboard (today's `telemetry` view, Task 8.1). */
 const MeshCoreDashboard = lazy(() => import('./MeshCoreDashboard.tsx'));
+/** The map brings Leaflet: load it when it is opened. */
+const MeshCoreMapPage = lazy(() => import('./MeshCoreMapPage.tsx'));
 /** Security (Task 8.5). */
 const SecurityPage = lazy(() => import('../tools/SecurityPage.tsx'));
 
@@ -62,6 +64,8 @@ export type MeshCoreScreenKind =
   /** A contact's direct messages (`draft`: text to pre-fill), and the list to start one from. */
   | { kind: 'dm'; key: string; draft: string | null }
   | { kind: 'dms' }
+  /** The map (`focus`: a node to centre on; `request` is new for each visit). */
+  | { kind: 'map'; focus: string | null; request: string }
   | { kind: 'nodes' }
   | { kind: 'node'; key: string; tab: string }
   /** Device settings with a remote target (Task 7.3): `path` follows `/settings/`. */
@@ -146,6 +150,8 @@ function Runtime({ sourceId, deviceName, screen }: { sourceId: string; deviceNam
         <MeshCoreDashboard />
       ) : screen.kind === 'security' ? (
         <SecurityPage sourceId={sourceId} deviceName={deviceName} sourceType="meshcore" deviceType={meshCore.status?.deviceType} quiet={screen.quiet} />
+      ) : screen.kind === 'map' ? (
+        <MeshCoreMapPage focus={screen.focus} request={screen.request} />
       ) : screen.kind === 'nodes' ? (
         <MeshCoreNodesTable />
       ) : screen.kind === 'node' ? (

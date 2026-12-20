@@ -13,6 +13,7 @@ import type { SortField } from '../types/ui.js';
 import type { SortKey } from './nodeSort.js';
 import type { NodeFilterSubject } from './nodeAdvancedFilter.js';
 import type { ExportColumn } from './nodeExport.js';
+import { calculateNodeOpacity } from './nodeDimming.js';
 import { findNameReuse, nameReuseSuspectKeys } from './meshcoreNameReuse.js';
 
 export interface MeshCoreNodeRow {
@@ -171,6 +172,37 @@ export function filterMeshCoreRowsByAge(
     if (isMeshCoreInfrastructureAdvType(r.advType)) return infraNever || isWithinMeshcoreAge(r, infraCutoffMs);
     return companionNever || isWithinMeshcoreAge(r, cutoffMs);
   });
+}
+
+/**
+ * Map-marker dimming by age (#6258), shared by the Classic and Workspace maps;
+ * lists are never dimmed. Each row fades towards the end of its own window
+ * from settings (not the quick filter); window 0 (show all) and the local node
+ * are never dimmed. Keys left out are drawn at full strength.
+ */
+export function meshcoreMarkerOpacities(
+  rows: readonly MeshCoreNodeRow[],
+  opts: { maxNodeAgeHours: number; maxInfraNodeAgeHours: number; nodeDimmingEnabled: boolean; nodeDimmingStartHours: number; nodeDimmingMinOpacity: number },
+): Map<string, number> {
+  const map = new Map<string, number>();
+  if (!opts.nodeDimmingEnabled) return map;
+  const nowMs = Date.now();
+  for (const r of rows) {
+    if (r.isLocal) continue;
+    const windowHours = isMeshCoreInfrastructureAdvType(r.advType) ? opts.maxInfraNodeAgeHours : opts.maxNodeAgeHours;
+    if (windowHours <= 0) continue;
+    const heardMs = meshcoreLastHeardMs(r);
+    const opacity = calculateNodeOpacity(
+      heardMs == null ? undefined : heardMs / 1000,
+      true,
+      opts.nodeDimmingStartHours,
+      opts.nodeDimmingMinOpacity,
+      windowHours,
+      nowMs,
+    );
+    if (opacity < 1) map.set(r.publicKey, opacity);
+  }
+  return map;
 }
 
 /** Sort fields the MeshCore node list offers (adverts lack short name / hardware). */

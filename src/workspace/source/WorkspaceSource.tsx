@@ -23,9 +23,8 @@
  *   by the one the page shows. A MeshCore channel (`channel/<idx>`), room
  *   (`room/<key>`) and the phone's bare device URL are the Workspace's own
  *   MeshCoreScreen (Task 7.1), with today's page not mounted, and so are Nodes
- *   (`nodes`) and a node's page (`node/<key>[/<tab>]`, Task 7.2). Today's
- *   Nodes view (list and map) is `map` (`?node=<key>` centres it on a node);
- *   `dm/<key>` opens today's DM view on that contact. Device settings
+ *   (`nodes`), a node's page (`node/<key>[/<tab>]`, Task 7.2), the map (`map`,
+ *   `?node=<key>` centres it on a node) and direct messages (`dm/<key>`, `dms`). Device settings
  *   (`settings[/…]`) are the settings frame: this radio's pages (Task 7.4) and a
  *   repeater's or room server's Settings and Console with `?node=<key>` (the
  *   node page's Log in and Console links, Task 7.3); today's Device
@@ -240,7 +239,9 @@ export default function WorkspaceSource() {
               ? { kind: 'node', key: node[1], tab: nodeTabKnown && node[2] ? node[2] : 'overview' }
               : isPhone && splat === '' && !location.hash
                 ? { kind: 'home' }
-                : null;
+                : (MAP_PATH.test(splat) || (splat === '' && !location.hash)) && visible.includes('nodes')
+                  ? { kind: 'map', focus: new URLSearchParams(location.search).get('node'), request: location.key }
+                  : null;
     if (screen) {
       return (
         <Redirect to={node && !nodeTabKnown ? `${base}/node/${encodeURIComponent(node[1])}` : null}>
@@ -250,7 +251,6 @@ export default function WorkspaceSource() {
         </Redirect>
       );
     }
-    const query = new URLSearchParams(location.search);
     // Device settings, this radio's and a remote target's (Tasks 7.3, 7.4): the settings frame.
     // Today's Device Configuration URLs (`configuration[#<section>]`, `#configuration`) open the page that holds them.
     const settingsTo = meshcoreSettingsRedirect(base, splat, location.hash);
@@ -269,6 +269,16 @@ export default function WorkspaceSource() {
     // Keep the URL on the view the page shows: a forbidden or unknown view, or
     // the `#configuration` deep link, becomes `/source/:id/<view>`.
     const fix = requested !== view;
+    // The map is the fallback view: show the Workspace's own straight away, at the screens' place above, so the fix-up does not remount it.
+    if (view === 'nodes') {
+      return (
+        <Redirect to={fix ? `${base}/map` : null}>
+          <Rehost>
+            <MeshCoreScreen key={sourceId} sourceId={sourceId} source={source} screen={{ kind: 'map', focus: null, request: location.key }} />
+          </Rehost>
+        </Redirect>
+      );
+    }
     const onViewChange = (next: MeshCoreView) => next !== view && goToView(mcViewPath(next));
     return (
       <Redirect to={fix ? `${base}/${mcViewPath(view)}` : null}>
@@ -277,8 +287,6 @@ export default function WorkspaceSource() {
             meshcore: {
               view,
               onViewChange,
-              dmRequest: location.key,
-              mapNode: splat.startsWith('map') ? query.get('node') : null,
             },
           })}
         </Rehost>

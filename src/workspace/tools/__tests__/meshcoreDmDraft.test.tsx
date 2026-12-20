@@ -1,9 +1,8 @@
 /**
  * @vitest-environment jsdom
  *
- * Task 8.5 fix round 1 (review M4): with today's real MeshCore page, a
- * Security "Send a DM" opens the contact's DM with today's notice in the
- * composer (the optional `dmDraft` hand-off) and sends nothing.
+ * Task 8.5 fix round 1 (review M4): a Security "Send a DM" opens
+ * the contact's messages with today's notice in the composer and sends nothing.
  */
 import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
@@ -34,12 +33,12 @@ const security = {
 };
 
 describe('MeshCore DM draft', () => {
-  it("today's MeshCore DM view opens on the contact with the notice in its composer and sends nothing", async () => {
+  it("the contact's messages open with the notice in its composer and sends nothing", async () => {
     renderMeshCore(`${HELTEC}/security`, { fixtures: security });
     fireEvent.click(await screen.findByRole('button', { name: 'Send a DM to Glyfada Beach' }));
     const notice = securityNotificationText('excessivePackets', { packetsPerHour: 90 });
     await waitFor(() => expect(screen.getByDisplayValue(notice)).toBeInTheDocument(), { timeout: 8000 });
-    // The only write is today's read-state mark on entering the DM view; nothing is sent.
-    expect(nonGets()).toEqual(['POST /api/read-state']);
+    // The only write is the read mark on entering the conversation; nothing is sent.
+    await waitFor(() => expect(nonGets()).toEqual(['POST /api/read-state']), { timeout: 8000 });
   });
 });
