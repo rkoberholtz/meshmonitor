@@ -8,6 +8,8 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { athensFixture } from '../../__fixtures__/athens';
+import { toolsFixtures } from '../../__fixtures__/tools';
 import { expectBoard } from '../../test/boardChecks';
 import { fetched, G2, nonGets, renderTools } from './renderTools';
 
@@ -29,6 +31,25 @@ describe('o2-info', () => {
     expect(screen.getByText('27%')).toBeInTheDocument();
     expect(screen.getByText('3.1%')).toBeInTheDocument();
     expect(screen.getByText('Mains · 5.10 V')).toBeInTheDocument();
+  });
+
+  it('opens when the radio has no battery, voltage or position reading (they arrive as null)', async () => {
+    const reply = toolsFixtures()['GET /api/poll'] as (url: URL) => typeof athensFixture.poll;
+    renderTools(`${G2}/info`, {
+      fixtures: {
+        'GET /api/poll': (url) => ({
+          ...reply(url),
+          nodes: athensFixture.poll.nodes!.map((n) => ({
+            ...n,
+            deviceMetrics: { batteryLevel: null, voltage: null, channelUtilization: null, airUtilTx: null },
+            position: { latitude: null, longitude: null },
+          })),
+        }),
+      },
+    });
+    await screen.findByText('EU_868 · LongFast');
+    expect(screen.getByRole('link', { name: 'This node: all of it' })).toBeInTheDocument();
+    expect(screen.queryByText(/null/)).toBeNull();
   });
 
   it('16-01-info shows the board', async () => {
