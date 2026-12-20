@@ -9531,7 +9531,6 @@
   "workspace.server.group.extras": "Extras",
   "workspace.server.find_setting": "Find a setting",
   "workspace.prefs.example": "Example: {{value}}",
-  "workspace.server.title": "Global Settings",
   "workspace.dashboard.subtitle": "{{device}} · mesh health, then your board",
   "workspace.dashboard.editing": "Editing dashboard",
   "workspace.dashboard.editing_hint": "Drag, or use the arrows. Saved to your account.",

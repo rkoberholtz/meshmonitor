@@ -32,7 +32,7 @@ export interface ServerFrameProps {
 export default function ServerFrame({ gate, back, ...props }: ServerFrameProps) {
   const { t } = useTranslation();
   const { ready, allows } = useServerAccess();
-  const way = back ?? { label: t('workspace.server.title'), to: '/server' };
+  const way = back ?? { label: t('nav.global_settings'), to: '/server' };
   if (!ready || !allows(gate)) {
     return (
       <YouPageFrame title={props.title} back={way}>

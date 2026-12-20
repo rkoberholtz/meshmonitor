@@ -25,10 +25,10 @@ export function ServerSidebar({ onNavigate }: { onNavigate?: () => void }) {
   const groups = useServerGroups();
   const { openSettingsSearch } = useShellDevices();
   return (
-    <aside className={shell.sidebar} aria-label={t('workspace.server.title')}>
+    <aside className={shell.sidebar} aria-label={t('nav.global_settings')}>
       <div className={shell.head}>
         <div className={shell.headText}>
-          <h2 className={shell.title}>{t('workspace.server.title')}</h2>
+          <h2 className={shell.title}>{t('nav.global_settings')}</h2>
           <p className={shell.status}>{t('workspace.server.sidebar_scope')}</p>
         </div>
       </div>
@@ -65,7 +65,7 @@ export function ServerList() {
   const id = useId();
   const groups = useServerGroups();
   return (
-    <YouPageFrame title={t('workspace.server.title')} back={{ label: t('workspace.tabs.you'), to: '/you' }}>
+    <YouPageFrame title={t('nav.global_settings')} back={{ label: t('workspace.tabs.you'), to: '/you' }}>
       <p className={styles.listScope}>
         <UiIcon name="server" size={18} />
         <span>{t('workspace.server.list_scope')}</span>
