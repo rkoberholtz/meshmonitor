@@ -143,7 +143,7 @@ const MeshCoreScreen = lazy(() => import('../meshcore/MeshCoreScreen.tsx'));
 const MC_CHANNEL_PATH = /^channel\/(\d+)\/?$/;
 const MC_ROOM_PATH = /^room\/([^/]+)\/?$/;
 const MC_DM_PATH = /^dm\/([^/]+)\/?$/;
-/** MeshCore Nodes (Task 7.2); today's Nodes view (list and map) is `map`. */
+/** MeshCore Nodes (Task 7.2); its map is `map`. */
 const MC_NODES_PATH = /^nodes\/?$/;
 /** The MeshCore node page's tabs besides Overview (Task 7.2). */
 const MC_NODE_TABS: readonly string[] = ['telemetry', 'links', 'position', 'admin', 'neighbours'];
@@ -163,7 +163,7 @@ const draftOf = (state: unknown): string | null => {
   const draft = (state as { draft?: unknown } | null)?.draft;
   return typeof draft === 'string' ? draft : null;
 };
-/** The URL of a MeshCore view: the re-hosted Nodes view (list and map) lives at `map`. */
+/** The URL of a MeshCore view: its Nodes view is the map. */
 const mcViewPath = (view: MeshCoreView) => (view === 'nodes' ? 'map' : view);
 
 export default function WorkspaceSource() {
