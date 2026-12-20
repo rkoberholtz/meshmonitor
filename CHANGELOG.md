@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 Changes in this fork, on top of upstream 4.18.4-rc1.
 
 ### Added
+- Workspace: the map's node list stands beside the map, and its layer groups fold and show what is on.
 - Workspace: the Devices page shows the navigation and a page header, like every other page.
 - Workspace: an optional labelled main menu in place of the icon rail. Turn it on under You › Layout.
 - This fork's own container image, `ghcr.io/rkoberholtz/meshmonitor`, for amd64 and arm64. The in-app update check is off by default in it, because that check follows upstream's releases.

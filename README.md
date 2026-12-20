@@ -8,6 +8,7 @@
 > | Darker or lighter muted and faint text, per theme | Small secondary text was hard to read in most themes | To send upstream |
 > | An optional labelled main menu in the Workspace (You › Layout) | Icons alone are hard to learn; every page is named and one click away | To send upstream |
 > | The Workspace Devices page has the navigation and page header of every other page | It was a dead end with its own layout | To send upstream |
+> | The Workspace map has its node list beside it, and folded layer groups that show what is on | Finding a node meant leaving the map, and the layer list was long | To send upstream |
 > | Publish this fork's own image ([`fork-image.yml`](.github/workflows/fork-image.yml)) | Run the interface changes from a ready-made image. It turns off the in-app update check, which follows upstream's releases | Fork-only |
 
 # MeshMonitor
