@@ -128,7 +128,7 @@ describe('9-13-settings-list', () => {
   it('9-13-settings-list shows the board', async () => {
     const { container } = renderReticulum(`${RNS_URL}/settings`, { phone: true });
     await screen.findByText('LXMF identity');
-    expect(screen.getByRole('link', { name: /Global Settings/ })).toHaveAttribute('href', '/server/general');
+    expect(screen.getByRole('link', { name: /Global Settings/ })).toHaveAttribute('href', '/server/reticulum');
     expectBoard('9-13-settings-list', container);
   });
 

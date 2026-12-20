@@ -827,6 +827,11 @@
   color: var(--color-text-subtle);
 }
 
+/* The setting below the list. */
+.note + section {
+  margin-top: 24px;
+}
+
 .note > svg {
   flex: none;
   margin-top: 3px;

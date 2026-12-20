@@ -1,4 +1,10 @@
 /* Server › General, Layout and Sources cards (board r4-server-general). */
+/* Reached from the list beside the page (pageSections); it is not a control, so no ring. */
+.section {
+  scroll-margin-top: calc(16px + var(--app-header-height, 0px));
+  outline: none;
+}
+
 .groupTitle {
   margin: 0 4px 10px;
   font-size: 13px;

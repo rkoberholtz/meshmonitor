@@ -27,7 +27,7 @@ Most of it is in the **Workspace** layout (You › Layout). [See every differenc
 - **Security:** one row for every node that needs a look, with its problem and actions, and a filter by issue.
 - **Device setup:** the settings list shows what each group holds, which modules are on, and how many edits are waiting. Reload and Import or export are at the top.
 - **Automation:** all the built-in automations stay listed beside the open one, with On or Off for each. A Tokens button lists what a message can contain.
-- **Global Settings:** one name instead of two, grouped pages in a single column with their sections in the list, a Find a setting button, and live examples of the time and date formats.
+- **Global Settings:** one name instead of two, pages organized by subject (radio networks, map, access, data, connected services) in a single column with their sections in the list, a Find a setting button, and live examples of the time and date formats.
 
 **Readable in every theme**
 

@@ -45,8 +45,8 @@ describe('the sections of the open page', () => {
   it('change with the page, and a page with one section lists none', async () => {
     renderServer('/server/map');
     await within(await list()).findByRole('button', { name: SECTIONS });
-    fireEvent.click(within(await list()).getByRole('link', { name: 'Security & privacy' }));
-    await within(await list()).findByRole('button', { name: 'Sections of Security & privacy' });
+    fireEvent.click(within(await list()).getByRole('link', { name: 'Privacy & public access' }));
+    await within(await list()).findByRole('button', { name: 'Sections of Privacy & public access' });
     expect(within(await list()).queryByRole('button', { name: SECTIONS })).toBeNull();
     fireEvent.click(within(await list()).getByRole('link', { name: 'Analytics' }));
     await screen.findByRole('group', { name: 'Visitor analytics' });

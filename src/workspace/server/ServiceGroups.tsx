@@ -1,58 +1,37 @@
 /**
- * Server › Integrations (boards 13-11 desktop, 13-27 phone): admins only, as
- * today's sections. Keys and connection fields keep their own Save and Test
- * (s13n1, KeyForm); every toggle and choice saves as you go in today's stored
- * format; each key is today's.
+ * Global Settings: the cards of the services the MeshMonitor server talks to
+ * or offers, each drawn by the page its subject belongs to (serverEntries):
+ * Message Translation, Flight matching (ADS-B), Elevation / Terrain, the
+ * ducting overlay, MeshWars, the ATAK / CoT feed, the MQTT root directory and
+ * Virtual Node message replay. Keys and connection fields keep their own Save
+ * and Test (s13n1, KeyForm); every toggle and choice saves as you go in
+ * today's stored format; each key is today's. The MeshWars key is never read
+ * back (Save sends it only when typed).
  *
- * - Message Translation: on/off, provider, both languages; the provider's
- *   fields (s13n5: LibreTranslate, OpenAI, DeepL, Google) with Test (today's
- *   check, `useTranslationTest`, Rule X) and Save.
- * - Flight matching (ADS-B): on/off and feed (OpenSky only with both
- *   credentials, as today); client ID, secret and API key with their Save.
- * - Elevation / Terrain: on/off; the source URL with Test and Save.
- * - MeshWars: on/off and source, read from today's status route; the key is
- *   never read back (Save sends it only when typed) and the URL has its Save.
- * - Feeds and overlays: ATAK / CoT (on/off, port), Virtual Node replay (on/off,
- *   excluded IPs), ducting overlay and MQTT root directory refresh.
- * On phone ADS-B, Elevation and MeshWars are pages of their own (s13n7).
- *
- * Mesh impact: none. Each integration runs on the MeshMonitor server and
- * talks to its own service (DeepL, adsb.lol, NOAA, api.meshtastic.org,
- * MeshWars); Virtual Node replay travels only the local link to the phone app.
- * Saving the CoT feed's switch or port restarts the feed, as today's Save did.
+ * Mesh impact: none. Each service runs on the MeshMonitor server; Virtual Node
+ * replay travels only the local link to the phone app. Saving the CoT feed's
+ * switch or port restarts the feed, as today's Save did.
  */
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { UiIcon, type UiIconName } from '../../components/icons';
+import { UiIcon } from '../../components/icons';
 import { useTranslationTest } from '../../components/configuration/useTranslationTest';
 import apiService from '../../services/api';
 import { DEFAULT_TERRARIUM_URL } from '../../types/elevation';
 import { STANDARD_LANGUAGES, type TranslationProvider } from '../../types/translation';
-import {
-  DEFAULT_TRANSLATION_PROVIDER,
-  getTranslationProviderFields,
-  isTranslationProvider,
-  TRANSLATION_PROVIDER_DESCRIPTORS,
-  TRANSLATION_PROVIDER_IDS,
-  type TranslationProviderFieldValues,
-} from '../../types/translationProviders';
+import { DEFAULT_TRANSLATION_PROVIDER, getTranslationProviderFields, isTranslationProvider, TRANSLATION_PROVIDER_DESCRIPTORS, TRANSLATION_PROVIDER_IDS, type TranslationProviderFieldValues } from '../../types/translationProviders';
 import { ADSB_FEED_IDS, ADSB_FEEDS, DEFAULT_ADSB_FEED, isAdsbFeed } from '../../utils/adsbFeeds';
 import { logger } from '../../utils/logger';
 import StateView from '../patterns/StateView';
-import TwoLineRow from '../patterns/TwoLineRow';
 import SettingGroup from '../settings/kit/SettingGroup';
 import { AutoNumber, AutoSelect, AutoText, AutoToggle } from '../settings/categories/autosave';
 import { Warn } from '../settings/categories/RowParts';
 import { useServerSettings } from '../settings/useAutosaveSetting';
-import { useIsPhone } from '../shell/useIsPhone';
 import KeyForm, { type TestResult } from './KeyForm';
 import { useRefreshSettings, useSaveSettings } from './settingsWrites';
-import ServerFrame from './ServerFrame';
-import { useServerAccess } from './serverEntries';
 import { StatusSelect, StatusToggle } from './statusRows';
 import pages from '../settings/categories/SettingsPages.module.css';
-import you from '../you/YouHome.module.css';
 import styles from './Server.module.css';
 
 const MW_KEY = ['workspace', 'meshwars', 'status'];
@@ -61,109 +40,14 @@ const ONCE = { staleTime: Infinity, refetchOnWindowFocus: false, retry: false } 
 const trueFalse = { parse: (raw?: string) => raw === 'true', serialize: (v: boolean) => (v ? 'true' : 'false') };
 const oneZero = { parse: (raw?: string) => raw === '1' || raw === 'true', serialize: (v: boolean) => (v ? '1' : '0') };
 
-export default function IntegrationsPage() {
-  const isPhone = useIsPhone();
-  const { isAdmin } = useServerAccess();
-  return (
-    <IntegrationsFrame gate="write">
-      {!isAdmin ? (
-        <WriterView />
-      ) : isPhone ? (
-        <>
-          <TranslationGroup />
-          <ServiceLinks />
-          <FeedsGroup />
-          <KeysNote />
-        </>
-      ) : (
-        <>
-          <TranslationGroup />
-          <AdsbGroup />
-          <ElevationGroup />
-          <MeshWarsGroup />
-          <FeedsGroup />
-          <KeysNote />
-        </>
-      )}
-    </IntegrationsFrame>
-  );
-}
-
-/**
- * A settings writer who is not an admin: today's page showed them Virtual Node
- * replay (no admin gate) but the server keeps its keys for admins, so it is
- * view only here; nothing admin-only is read.
- */
-function WriterView() {
-  const { t } = useTranslation();
-  return (
-    <>
-      <p className={styles.pageNote}>
-        <UiIcon name="info" size={16} />
-        <span>{t('workspace.server.integrations_writer_note')}</span>
-      </p>
-      <SettingGroup title={t('workspace.server.feeds')}>
-        <VnReplayRows />
-      </SettingGroup>
-    </>
-  );
-}
-
-function KeysNote() {
+/** Keys on the page keep their own Save and Test. */
+export function KeysNote() {
   const { t } = useTranslation();
   return (
     <p className={styles.pageNote}>
       <UiIcon name="info" size={16} />
       <span>{t('workspace.server.keys_note')}</span>
     </p>
-  );
-}
-
-export function IntegrationsFrame({ title, children, back, gate = 'admin' }: { title?: string; children: ReactNode; back?: { label: string; to: string }; gate?: 'write' | 'admin' }) {
-  const { t } = useTranslation();
-  const { isAdmin } = useServerAccess();
-  return (
-    <ServerFrame
-      categoryId="integrations"
-      title={title ?? t('workspace.server.nav.integrations')}
-      scope={t('workspace.server.integrations_scope')}
-      icon="package"
-      gate={gate}
-      readOnly={!isAdmin}
-      back={back}
-    >
-      {children}
-    </ServerFrame>
-  );
-}
-
-/** Phone (s13n7): ADS-B, Elevation and MeshWars open their own pages. */
-function ServiceLinks() {
-  const { t } = useTranslation();
-  const { data = {} } = useServerSettings();
-  const state = (on: boolean) => (on ? t('workspace.server.on') : t('workspace.server.off'));
-  const row = (to: string, icon: UiIconName, title: string, subtitle: string) => (
-    <TwoLineRow
-      to={`/server/integrations/${to}`}
-      leading={
-        <span className={styles.serviceIcon}>
-          <UiIcon name={icon} size={20} />
-        </span>
-      }
-      title={title}
-      subtitle={subtitle}
-      trailing={<UiIcon name="chevronRight" size={18} />}
-    />
-  );
-  const feed = isAdsbFeed(data.adsbFeed) ? data.adsbFeed : DEFAULT_ADSB_FEED;
-  return (
-    <SettingGroup title={t('workspace.server.services')}>
-      <div className={you.card}>
-        {row('adsb', 'aircraft', t('settings.adsb_section', 'Flight matching (ADS-B)'), `${state(data.adsbMatchEnabled === 'true')} · ${ADSB_FEEDS[feed].name}`)}
-        {row('elevation', 'altitude', t('settings.elevation_section', 'Elevation / Terrain'), `${state(data.elevationEnabled !== 'false')} · ${data.elevationSourceUrl || DEFAULT_TERRARIUM_URL}`)}
-        {row('meshwars', 'target', t('settings.meshwars.title', 'MeshWars'), state(data.meshwarsEnabled === 'true'))}
-      </div>
-    </SettingGroup>
   );
 }
 
@@ -508,12 +392,11 @@ function MeshWarsKey({ status }: { status: MeshWarsStatus }) {
   );
 }
 
-function FeedsGroup() {
+/** The ATAK / CoT feed: on/off and its port. A save restarts the feed, as today. */
+export function CotGroup() {
   const { t } = useTranslation();
-  const refresh = useRefreshSettings();
   return (
-    <SettingGroup title={t('workspace.server.feeds')}>
-      <h3 className={styles.subTitle}>{t('settings.atak_cot_section', 'ATAK / CoT Feed')}</h3>
+    <SettingGroup title={t('settings.atak_cot_section', 'ATAK / CoT Feed')}>
       <AutoToggle
         k="cotFeedEnabled"
         id="integrations.cotFeedEnabled"
@@ -541,8 +424,16 @@ function FeedsGroup() {
           />
         )}
       />
-      <VnReplayRows />
-      <h3 className={styles.subTitle}>{t('settings.ducting_section', 'Tropospheric ducting overlay')}</h3>
+    </SettingGroup>
+  );
+}
+
+/** The NOAA ducting forecast overlay. */
+export function DuctingGroup() {
+  const { t } = useTranslation();
+  const refresh = useRefreshSettings();
+  return (
+    <SettingGroup title={t('settings.ducting_section', 'Tropospheric ducting overlay')}>
       <AutoToggle
         k="ductingOverlayEnabled"
         id="integrations.ductingOverlayEnabled"
@@ -556,7 +447,15 @@ function FeedsGroup() {
         {...trueFalse}
         onSaved={refresh}
       />
-      <h3 className={styles.subTitle}>{t('settings.mqtt_root_directory_section', 'MQTT root directory refresh')}</h3>
+    </SettingGroup>
+  );
+}
+
+/** The community list the MQTT topic finder suggests roots from. */
+export function MqttRootGroup() {
+  const { t } = useTranslation();
+  return (
+    <SettingGroup title={t('settings.mqtt_root_directory_section', 'MQTT root directory refresh')}>
       <AutoToggle
         k="mqttRootDirectoryRefreshEnabled"
         id="integrations.mqttRootDirectoryRefreshEnabled"
@@ -573,12 +472,11 @@ function FeedsGroup() {
   );
 }
 
-/** Today's Virtual Node message replay rows: admins change them; a settings writer sees them view only, as today. */
-function VnReplayRows() {
+/** Virtual Node message replay: admins change it; a settings writer sees it view only, as today. */
+export function VnReplayGroup() {
   const { t } = useTranslation();
   return (
-    <>
-      <h3 className={styles.subTitle}>{t('settings.vn_replay_section', 'Virtual Node message replay')}</h3>
+    <SettingGroup title={t('settings.vn_replay_section', 'Virtual Node message replay')}>
       <AutoToggle
         k="virtualNodeReplayEnabled"
         id="integrations.virtualNodeReplayEnabled"
@@ -603,6 +501,6 @@ function VnReplayRows() {
           />
         )}
       />
-    </>
+    </SettingGroup>
   );
 }

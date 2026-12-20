@@ -47,7 +47,7 @@ describe('Preferences in settings search', () => {
     // MeshCore Messaging moved to Server › General (Task 6.4); a settings writer still finds it.
     expect(d.getByRole('option', { name: /Auto-retry automated MeshCore channel sends/ })).toHaveAttribute(
       'href',
-      '/server/general#setting-general.meshcoreChannelRetryEnabled',
+      '/server/meshcore#setting-general.meshcoreChannelRetryEnabled',
     );
     fireEvent.change(box, { target: { value: 'link previews' } });
     expect(d.getByRole('option', { name: /Show link previews/ })).toHaveAttribute('href', '/preferences/language#setting-link-previews.linkPreviewsEnabled');

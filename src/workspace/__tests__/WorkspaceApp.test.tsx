@@ -388,8 +388,8 @@ describe('redirects', () => {
     ['/settings#settings-language', true, '/preferences/language'],
     ['/settings#settings-units', true, '/preferences/language'],
     // A Server section opens the Workspace page that holds it now (Task 6.5).
-    ['/settings#settings-remote-admin', true, '/server/security'],
-    ['/settings#settings-translation', true, '/server/integrations'],
+    ['/settings#settings-remote-admin', true, '/server/meshtastic'],
+    ['/settings#settings-translation', true, '/server/translation'],
     [`${g2}/configuration`, true, `${g2}/settings`],
     [`${g2}/configuration#config-lora`, true, `${g2}/settings/lora`],
     [`${g2}/settings#settings-node-display`, true, `${g2}/settings/node-display`],

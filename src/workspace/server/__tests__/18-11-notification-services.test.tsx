@@ -23,7 +23,8 @@ describe('18-11 / 18-12 notification services', () => {
     await screen.findByText('Update Contact Email');
     fireEvent.click(screen.getByRole('button', { name: 'Test Connection' }));
     await screen.findByText('Connected successfully (42ms)');
-    expectBoard(board, container);
+    // The page is called Notifications now; only the desktop board has its old name.
+    expectBoard(board, container, { staged: phone ? [] : ['Notification services'] });
   });
 
   it('Test Connection sends one request with the URL as typed, only when pressed, and never retries', async () => {

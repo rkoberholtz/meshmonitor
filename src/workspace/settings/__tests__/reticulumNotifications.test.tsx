@@ -37,7 +37,7 @@ describe('Reticulum notifications', () => {
     renderReticulum(`${RNS_URL}/settings`, { fixtures: fixtures().handlers });
     const nav = await screen.findByRole('navigation', { name: 'Settings' }, { timeout: 10_000 });
     expect(await within(nav).findByRole('link', { name: 'Notifications' })).toBeInTheDocument();
-    expect(within(nav).getByRole('link', { name: /Global Settings/ })).toHaveAttribute('href', '/server/general');
+    expect(within(nav).getByRole('link', { name: /Global Settings/ })).toHaveAttribute('href', '/server/reticulum');
   });
 
   it("shows what Reticulum can raise, with Classic's notes, and saves to this source", async () => {

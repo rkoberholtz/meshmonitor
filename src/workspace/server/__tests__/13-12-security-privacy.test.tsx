@@ -11,9 +11,10 @@
 import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expectBoard } from '../../test/boardChecks';
-import { grants, renderServer } from './serverHarness';
+import { grants, renderPages, renderServer } from './serverHarness';
 
-const PATH = '/server/security';
+const PATH = '/server/privacy';
+const MESHTASTIC = '/server/meshtastic';
 const urls = () => vi.mocked(fetch).mock.calls.map(([u]) => String(u));
 const settingsWrites = (log: { writes: Array<{ path: string; body?: unknown }> }) => log.writes.filter((w) => w.path === '/api/settings').map((w) => w.body);
 
@@ -22,18 +23,21 @@ describe('13-12 / 13-28 security & privacy', () => {
     ['13-12-security-privacy', false],
     ['13-28-security-privacy', true],
   ])('%s shows the board', async (board, phone) => {
-    const { container } = renderServer(PATH, { phone });
-    await screen.findByText('Privacy Policy');
-    await screen.findByText('Reliable PKI (default for every source)');
-    expectBoard(board, container);
+    const all = await renderPages(
+      [
+        [PATH, () => screen.findByText('Privacy Policy')],
+        [MESHTASTIC, () => screen.findByText('Reliable PKI (default for every source)')],
+        ['/server/devices', () => screen.findByText('Default Meshtastic source')],
+      ],
+      { phone },
+    );
+    expectBoard(board, all);
   });
 
-  it('PKI, Reliable PKI, remote admin attempts and noindex save as you go in today\'s format', async () => {
-    const { log } = renderServer(PATH);
+  it('PKI, Reliable PKI and remote admin attempts save as you go in today\'s format', async () => {
+    const { log } = renderServer('/server/meshtastic');
     fireEvent.click(await screen.findByRole('radio', { name: 'Avoid PKI' }));
     await waitFor(() => expect(settingsWrites(log)).toContainEqual({ reliablePkiMode: 'avoid' }));
-    fireEvent.click(screen.getByRole('switch', { name: 'Discourage search engine & LLM indexing' }));
-    await waitFor(() => expect(settingsWrites(log)).toContainEqual({ noIndexEnabled: '0' }));
     fireEvent.click(screen.getByRole('switch', { name: 'Enable PKI direct message decryption' }));
     await waitFor(() => expect(settingsWrites(log)).toContainEqual({ pkiDmDecryptionGloballyEnabled: 'false' }));
     const attempts = screen.getByLabelText('Admin command attempts');
@@ -43,7 +47,7 @@ describe('13-12 / 13-28 security & privacy', () => {
   });
 
   it('Reliable PKI "As needed" carries its Sends line', async () => {
-    renderServer(PATH);
+    renderServer('/server/meshtastic');
     expect(await screen.findByText(/MeshMonitor sends it your node info first \(at most once an hour per node\)/)).toBeInTheDocument();
   });
 
@@ -55,10 +59,17 @@ describe('13-12 / 13-28 security & privacy', () => {
     await waitFor(() => expect(settingsWrites(log)).toContainEqual({ termsOfServiceUrl: 'https://athensmesh.gr/terms' }));
   });
 
-  it('the default Meshtastic source links to General, where it is set', async () => {
+  it('noindex saves as you go in today\'s format', async () => {
+    const { log } = renderServer(PATH);
+    fireEvent.click(await screen.findByRole('switch', { name: 'Discourage search engine & LLM indexing' }));
+    await waitFor(() => expect(settingsWrites(log)).toContainEqual({ noIndexEnabled: '0' }));
+  });
+
+  it('what is about the mesh, not about visitors, is on Meshtastic', async () => {
     renderServer(PATH);
-    const link = await screen.findByRole('link', { name: /Default Meshtastic source/ });
-    expect(link).toHaveAttribute('href', '/server/general');
+    await screen.findByText('Privacy Policy');
+    expect(screen.queryByText('Reliable PKI (default for every source)')).toBeNull();
+    expect(screen.queryByLabelText('Admin command attempts')).toBeNull();
   });
 
   it('a hosted document: Edit opens it, Publish writes today\'s body, ⋯ Unpublish removes it', async () => {

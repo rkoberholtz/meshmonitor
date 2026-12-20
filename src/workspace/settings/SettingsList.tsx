@@ -225,7 +225,7 @@ export default function SettingsList({ sourceId, sourceName, sourceType, variant
     ...categories.filter((c) => c.scope === 'meshmonitor').map((c) => row(c, 'meshmonitor')),
     // A Reticulum device's other MeshMonitor settings are today's Settings view: one link there.
     ...(reticulum
-      ? [{ key: 'global', to: '/server/general', label: t('nav.global_settings'), icon: 'settings', tone: 'meshmonitor', active: false, chevron: false, readOnly: false, external: true } as Row]
+      ? [{ key: 'global', to: '/server/reticulum', label: t('nav.global_settings'), icon: 'settings', tone: 'meshmonitor', active: false, chevron: false, readOnly: false, external: true } as Row]
       : []),
   ];
   const remoteOnly = meshcore ? [] : categories.filter((c) => c.remote === 'only').map((c) => row(c, 'radio'));

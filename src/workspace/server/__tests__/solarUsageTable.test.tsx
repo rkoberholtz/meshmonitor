@@ -7,10 +7,10 @@
  * phone's Solar page too. It reads the usage once; it calls nothing itself.
  */
 import { describe, it, expect } from 'vitest';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { renderServer } from './serverHarness';
 
-const PATH = '/server/background-jobs';
+const PATH = '/server/map-data';
 
 async function table() {
   return within(await screen.findByTestId('solar-usage-estimate', {}, { timeout: 10_000 })).getByRole('table');
@@ -26,9 +26,8 @@ describe('Open-Meteo calls per grid', () => {
     expect(rows[1]).toHaveAttribute('aria-current', 'true');
   });
 
-  it('shows on the phone Solar page too', async () => {
+  it('shows on phone too', async () => {
     renderServer(PATH, { phone: true });
-    fireEvent.click(await screen.findByRole('link', { name: /Solar Monitoring/ }, { timeout: 10_000 }));
     await table();
   });
 });

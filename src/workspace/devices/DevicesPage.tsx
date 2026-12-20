@@ -14,6 +14,7 @@
  *   geofence) and Delete (today's words; the server removes its data as today).
  * - Add device opens the flow (`?add=1`, also the rail's "+"); `?edit=<id>`
  *   opens it on that device (the Connection card's Edit connection).
+ * - Default Meshtastic source, below the list.
  * - A row's status line opens the device's Connection card (ds6, Task 6.7).
  *
  * Statuses ride the shell's existing device poll; this page adds no timer.
@@ -46,6 +47,8 @@ import RowMenu, { type RowMenuItem } from '../patterns/RowMenu';
 import SendsLine from '../patterns/SendsLine';
 import RowSwitch from '../server/RowSwitch';
 import ServerFrame from '../server/ServerFrame';
+import { AutoSelect } from '../settings/categories/autosave';
+import SettingGroup from '../settings/kit/SettingGroup';
 import { useServerSettings } from '../settings/useAutosaveSetting';
 import { useIsPhone } from '../shell/useIsPhone';
 import { useWorkspaceSources, type WorkspaceSource } from '../shell/useWorkspaceSources';
@@ -73,7 +76,38 @@ export default function DevicesPage() {
       actions={<AddLink />}
     >
       <DevicesBody />
+      <DefaultSource />
     </ServerFrame>
+  );
+}
+
+/** Today's `defaultMeshtasticSourceId` with today's choices (DefaultMeshtasticSourceSection), saved as you go. */
+function DefaultSource() {
+  const { t } = useTranslation();
+  const { data: settings } = useServerSettings();
+  const { data: sources = [] } = useDashboardSources();
+  const stored = (settings as Record<string, string> | undefined)?.defaultMeshtasticSourceId?.trim() ?? '';
+  const nodes = sources.filter((s) => s.type === 'meshtastic_tcp');
+  if (nodes.length === 0 && !stored) return null;
+  const options = [
+    { value: '', label: t('settings.default_source.automatic', 'Automatic (first started)') },
+    ...nodes.map((s) => ({ value: s.id, label: s.enabled ? s.name : t('settings.default_source.disabled_option', '{{name}} (disabled)', { name: s.name }) })),
+  ];
+  if (stored && !nodes.some((s) => s.id === stored)) {
+    options.push({ value: stored, label: t('settings.default_source.missing_option', 'Unknown source ({{id}})', { id: stored }) });
+  }
+  return (
+    <SettingGroup>
+      <AutoSelect
+        stacked
+        k="defaultMeshtasticSourceId"
+        id="devices.defaultMeshtasticSourceId"
+        label={t('settings.default_source.title', 'Default Meshtastic source')}
+        help={t('settings.default_source.label', 'Source used when none is chosen')}
+        options={options}
+        parse={(raw) => raw?.trim() ?? ''}
+      />
+    </SettingGroup>
   );
 }
 
@@ -127,7 +161,7 @@ function DevicesBody() {
   const editParam = params.get('edit');
   const editing = editId ?? (editParam && sources.some((s) => s.id === editParam) ? editParam : null);
   const byId = new Map(live.map((s) => [s.id, s]));
-  // Today's default Meshtastic source (Server › General); "Automatic" is the first enabled node.
+  // Today's default Meshtastic source (below the list); "Automatic" is the first enabled node.
   const primaryId =
     (settings as Record<string, string> | undefined)?.defaultMeshtasticSourceId?.trim() ||
     sources.find((s) => s.enabled && s.type === 'meshtastic_tcp')?.id;
