@@ -18,7 +18,8 @@
 
 .trigger[aria-expanded='true'],
 .trigger:hover {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover-control);
+  color: var(--color-text);
 }
 
 .trigger:focus-visible {
@@ -72,7 +73,7 @@
 }
 
 .item:hover {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 .item:focus-visible {
@@ -131,7 +132,7 @@
 }
 
 .segment:hover {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 .switch {

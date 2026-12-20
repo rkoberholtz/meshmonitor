@@ -16,6 +16,10 @@
   --ws-warning-text: color-mix(in srgb, var(--color-warning) 25%, var(--color-text));
   --ws-caution-text: var(--color-caution);
   --ws-info-text: var(--color-info);
+  /* Under the pointer. A row can hold any text colour, so it takes the surface they are all tuned for. */
+  --ws-hover: var(--color-surface);
+  /* A button that may sit on a hovered row: one step further, with --color-text on it. */
+  --ws-hover-control: var(--color-surface-hover);
 }
 
 :root[data-theme='latte'] {
@@ -27,6 +31,7 @@
   --ws-warning-text: #7b4e10;
   --ws-caution-text: #983c07;
   --ws-info-text: #025e83;
+  --ws-hover-control: #c1c5d1;
 }
 
 :root[data-theme='frappe'] {

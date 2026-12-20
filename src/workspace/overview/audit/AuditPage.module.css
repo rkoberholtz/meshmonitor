@@ -207,7 +207,7 @@
 
 .row:hover,
 .row[aria-expanded='true'] {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 .nowrap {

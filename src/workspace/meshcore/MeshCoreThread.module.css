@@ -47,7 +47,7 @@
 }
 
 .older:hover {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 .older:focus-visible,

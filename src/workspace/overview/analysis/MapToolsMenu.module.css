@@ -65,7 +65,7 @@
 
 .item:hover,
 .item[aria-checked='true'] {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 .item[aria-disabled='true'] {

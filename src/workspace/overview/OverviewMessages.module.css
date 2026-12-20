@@ -62,7 +62,7 @@
 }
 
 .button:hover:not(:disabled) {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 .button:disabled {
@@ -146,7 +146,7 @@
 }
 
 .channel:hover {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 .channel[aria-current] {
@@ -243,7 +243,7 @@
 
 .row:hover,
 .row[data-open] {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 .channelTag {

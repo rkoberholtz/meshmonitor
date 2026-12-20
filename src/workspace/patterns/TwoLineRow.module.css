@@ -22,7 +22,7 @@ button.row {
 
 a.row:hover,
 button.row:hover {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover);
 }
 
 a.row:focus-visible,

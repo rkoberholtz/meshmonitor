@@ -35,7 +35,8 @@
 
 .trigger[aria-expanded='true'],
 .trigger:hover {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover-control);
+  color: var(--color-text);
 }
 
 .trigger:focus-visible,
@@ -299,7 +300,8 @@
 }
 
 .tileButton:hover {
-  background: var(--color-surface-hover);
+  background: var(--ws-hover-control);
+  color: var(--color-text);
 }
 
 .tileButton:focus-visible {
