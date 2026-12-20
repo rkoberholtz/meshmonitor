@@ -5,7 +5,7 @@
  * (O5d), and the 16-05 digest toggles are the kit's switch (O9b).
  */
 import { describe, it, expect, vi } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { renderWorkspace } from '../../test/renderWorkspace';
 import { SOURCE_IDS as S } from '../../__fixtures__/athens';
 import { captureOn } from '../../__fixtures__/packets';
@@ -25,7 +25,7 @@ describe('Tools (W8)', () => {
 
   it('16-05 security toggles use the kit switch class', async () => {
     renderTools(`${G2}/security`, { phone: true });
-    await screen.findByText('Shared public key');
+    fireEvent.click(await screen.findByRole('button', { name: 'Security Digest' }));
     await waitFor(() => expect(screen.getByDisplayValue('discord://1187/Xk9f')).toBeInTheDocument());
     const switches = screen.getAllByRole('switch');
     expect(switches.length).toBeGreaterThanOrEqual(2);

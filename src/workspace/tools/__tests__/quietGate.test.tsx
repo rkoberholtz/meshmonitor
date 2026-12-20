@@ -18,7 +18,7 @@ vi.mock('../../../utils/securityCapabilities', async (orig) => {
 describe('Quiet nodes gate', () => {
   it('without the Dead nodes section, security/quiet opens Security instead', async () => {
     renderTools(`${G2}/security/quiet`);
-    expect(await screen.findByText('Shared public key')).toBeInTheDocument();
+    expect((await screen.findAllByText(/^Shared public key/))[0]).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByText('Penteli Hut')).toBeNull());
     expect(screen.queryByRole('button', { name: /^Quiet nodes/ })).toBeNull();
   });

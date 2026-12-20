@@ -2183,11 +2183,11 @@ export const BOARDS: Board[] = [
   } },
   { id: 'o2-info', size: 'desktop', path: '/source/src-g2/info', fixtures: TOOLS(), setup: (page) => page.getByText('24.2 km · Keratea Hill').waitFor() },
   { id: '16-01-info', size: 'phone', path: '/source/src-g2/info', fixtures: TOOLS(), setup: (page) => page.getByText('EU_868 · LongFast').waitFor() },
-  { id: 'o3-security', size: 'desktop', path: '/source/src-g2/security', fixtures: TOOLS(), setup: (page) => page.getByText('Shared public key').waitFor() },
-  { id: '16-02-security', size: 'phone', path: '/source/src-g2/security', fixtures: TOOLS(), setup: (page) => page.getByText('Shared public key').waitFor() },
+  { id: 'o3-security', size: 'desktop', path: '/source/src-g2/security', fixtures: TOOLS(), setup: (page) => page.getByText('Shared public key').first().waitFor() },
+  { id: '16-02-security', size: 'phone', path: '/source/src-g2/security', fixtures: TOOLS(), setup: (page) => page.getByText('Shared public key').first().waitFor() },
   { id: '16-05-security-digest', size: 'phone', path: '/source/src-g2/security', fixtures: TOOLS(), setup: async (page) => {
-    await page.getByText('Shared public key').waitFor();
-    await page.getByRole('heading', { name: 'Security Digest' }).scrollIntoViewIfNeeded();
+    await page.getByRole('button', { name: 'Security Digest' }).click();
+    await page.getByRole('dialog', { name: 'Security Digest' }).waitFor();
   } },
   { id: '16-06-quiet-nodes', size: 'phone', path: '/source/src-g2/security/quiet', fixtures: TOOLS(), setup: tickTwoQuiet },
   { id: '16-07-delete-nodes', size: 'phone', path: '/source/src-g2/security/quiet', fixtures: TOOLS(), setup: async (page) => {

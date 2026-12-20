@@ -44,7 +44,8 @@ test('Security: Send a DM in a list sheet is a phone target', async ({ page }) =
 test('16-05: the digest\'s fields and segments are phone targets', async ({ page }) => {
   await routeFixtures(page, fixtures());
   await page.goto(`${G2}/security`);
-  await page.getByText('Shared public key').waitFor();
+  await page.getByRole('button', { name: 'Security Digest' }).click();
+  await page.getByRole('dialog', { name: 'Security Digest' }).waitFor();
   await expectTall(page.locator('input[type="text"], input[type="time"]'));
   await expectTall(page.getByRole('group', { name: 'Report type' }).getByRole('button'));
   await expectTall(page.getByRole('group', { name: 'Format' }).getByRole('button'));
