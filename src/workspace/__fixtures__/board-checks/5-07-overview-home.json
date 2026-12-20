@@ -1,17 +1,22 @@
 {
   "must": [
     "Overview",
-    "All-devices map",
+    "Monitor",
+    "Map",
     "Dashboard",
     "Messages",
     "Telemetry",
     "Packets",
-    "Analysis",
-    "Reports",
-    "Automation Engine",
-    "Users",
-    "Audit Log"
+    "Map Analysis",
+    "Analysis & Reports",
+    "Devices",
+    "Station G2",
+    "Add device"
   ],
-  "absent": [],
+  "absent": [
+    "Automation Engine",
+    "Audit Log",
+    "Overview is the first row"
+  ],
   "source": "checks/s05.json"
 }

@@ -5,13 +5,13 @@
  * On desktop the rail is the switcher, or the labelled menu's button, which
  * opens this at its own (left) side.
  */
-import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import { UiIcon } from '../../components/icons';
 import Sheet, { type SheetProps } from '../patterns/Sheet';
 import TwoLineRow from '../patterns/TwoLineRow';
-import { deviceSquarePath, isReceiveOnly, statusLabel } from './deviceTabs';
+import { deviceLine, isReceiveOnly } from './deviceTabs';
+import { useDeviceTarget } from './useDeviceTarget';
 import { useMqttSendingIds } from './useMqttSendingIds';
 import type { WorkspaceSource } from './useWorkspaceSources';
 import styles from './DeviceSwitcherSheet.module.css';
@@ -27,31 +27,8 @@ interface DeviceSwitcherSheetProps {
   side?: SheetProps['side'];
 }
 
-const TYPE_KEYS: Record<string, string> = {
-  meshtastic_tcp: 'meshtastic',
-  meshtastic_mqtt: 'meshtastic',
-  meshcore: 'meshcore',
-  meshcore_mqtt: 'meshcore_mqtt',
-  meshcore_mqtt_broker: 'meshcore_mqtt',
-  reticulum: 'reticulum',
-  mqtt_broker: 'mqtt_broker',
-  mqtt_bridge: 'mqtt_bridge',
-};
-
 export default function DeviceSwitcherSheet({ open, onClose, sources, openId, overviewActive, side }: DeviceSwitcherSheetProps) {
   const { t } = useTranslation();
-  const { pathname } = useLocation();
-  const { authStatus } = useAuth();
-  const isAdmin = authStatus?.authenticated === true && authStatus.user?.isAdmin === true;
-  const sending = useMqttSendingIds(sources);
-
-  const line = (s: WorkspaceSource) => {
-    const type = TYPE_KEYS[s.type] ? t(`workspace.switcher.type.${TYPE_KEYS[s.type]}`) : s.type;
-    // A Reticulum device says what it carries rather than "Connected" (board).
-    const state = s.type === 'reticulum' && s.status === 'connected' ? t('workspace.switcher.lxmf') : statusLabel(t, s.status);
-    return `${type} · ${state}`;
-  };
-
   return (
     <Sheet open={open} onClose={onClose} side={side} title={t('workspace.shell.devices')}>
       {overviewActive !== null && <TwoLineRow
@@ -64,63 +41,88 @@ export default function DeviceSwitcherSheet({ open, onClose, sources, openId, ov
         trailing={<UiIcon name="chevronRight" size={18} />}
       />}
       {overviewActive !== null && <h3 className={styles.label}>{t('workspace.shell.devices')}</h3>}
-      <div className={styles.devices}>
-        {sources
-          .filter((s) => s.status !== 'disabled')
-          .map((s) => {
-            const current = s.id === openId;
-            // The suffix string carries its own leading ", ".
-            const unreadText = !current && s.unread > 0 ? t('workspace.shell.unread_suffix', { count: s.unread }) : '';
-            return (
-              <TwoLineRow
-                key={s.id}
-                aria-label={[s.name, isReceiveOnly(s, sending) && t('workspace.switcher.receive_only'), line(s)].filter(Boolean).join(', ') + unreadText}
-                to={deviceSquarePath(pathname, sources.find((o) => o.id === openId), s)}
-                onClick={onClose}
-                active={current}
-                leading={
-                  <span className={styles.square} style={deviceFill(s.colorToken)} aria-hidden="true">
-                    {s.abbrev}
-                  </span>
-                }
-                title={
-                  <>
-                    <span className={styles.name}>{s.name}</span>
-                    {isReceiveOnly(s, sending) && <span className={styles.chip}>{t('workspace.switcher.receive_only')}</span>}
-                  </>
-                }
-                subtitle={
-                  <>
-                    <span className={styles.dot} data-status={s.status} aria-hidden="true" />
-                    <span>{line(s)}</span>
-                    {!current && s.unread > 0 && <span className={styles.srOnly}>{t('workspace.shell.unread_suffix', { count: s.unread })}</span>}
-                  </>
-                }
-                trailing={
-                  current ? (
-                    <span className={styles.check}>
-                      <UiIcon name="check" size={20} />
-                    </span>
-                  ) : (
-                    s.unread > 0 && (
-                      <span className={styles.badge} aria-hidden="true">
-                        {s.unread > 99 ? '99+' : s.unread}
-                      </span>
-                    )
-                  )
-                }
-              />
-            );
-          })}
-        {isAdmin && (
-          <TwoLineRow
-            to="/server/devices?add=1"
-            onClick={onClose}
-            leading={<span className={`${styles.square} ${styles.plain}`}><UiIcon name="plus" size={22} /></span>}
-            title={<span className={styles.add}>{t('workspace.shell.add_device')}</span>}
-          />
-        )}
-      </div>
+      <DeviceRows sources={sources} openId={openId} onSelect={onClose} />
     </Sheet>
+  );
+}
+
+interface DeviceRowsProps {
+  sources: WorkspaceSource[];
+  /** The open device, which gets a check instead of its unread count. */
+  openId: string | null;
+  onSelect?: () => void;
+}
+
+/** The readable devices with their state and unread, then Add device for admins: the switcher's rows, also the phone Overview's. */
+export function DeviceRows({ sources, openId, onSelect }: DeviceRowsProps) {
+  const { t } = useTranslation();
+  const { authStatus } = useAuth();
+  const isAdmin = authStatus?.authenticated === true && authStatus.user?.isAdmin === true;
+  const sending = useMqttSendingIds(sources);
+  const current = sources.find((o) => o.id === openId);
+  return (
+    <div className={styles.devices}>
+      {sources
+        .filter((s) => s.status !== 'disabled')
+        .map((s) => (
+          <DeviceRow key={s.id} source={s} current={current} receiveOnly={isReceiveOnly(s, sending)} onSelect={onSelect} />
+        ))}
+      {isAdmin && (
+        <TwoLineRow
+          to="/server/devices?add=1"
+          onClick={onSelect}
+          leading={<span className={`${styles.square} ${styles.plain}`}><UiIcon name="plus" size={22} /></span>}
+          title={<span className={styles.add}>{t('workspace.shell.add_device')}</span>}
+        />
+      )}
+    </div>
+  );
+}
+
+function DeviceRow({ source: s, current: open, receiveOnly, onSelect }: { source: WorkspaceSource; current?: WorkspaceSource; receiveOnly: boolean; onSelect?: () => void }) {
+  const { t } = useTranslation();
+  const to = useDeviceTarget(s, open);
+  const current = s.id === open?.id;
+  const line = deviceLine(t, s);
+  // The suffix string carries its own leading ", ".
+  const unreadText = !current && s.unread > 0 ? t('workspace.shell.unread_suffix', { count: s.unread }) : '';
+  return (
+    <TwoLineRow
+      aria-label={[s.name, receiveOnly && t('workspace.switcher.receive_only'), line].filter(Boolean).join(', ') + unreadText}
+      to={to}
+      onClick={onSelect}
+      active={current}
+      leading={
+        <span className={styles.square} style={deviceFill(s.colorToken)} aria-hidden="true">
+          {s.abbrev}
+        </span>
+      }
+      title={
+        <>
+          <span className={styles.name}>{s.name}</span>
+          {receiveOnly && <span className={styles.chip}>{t('workspace.switcher.receive_only')}</span>}
+        </>
+      }
+      subtitle={
+        <>
+          <span className={styles.dot} data-status={s.status} aria-hidden="true" />
+          <span>{line}</span>
+          {unreadText && <span className={styles.srOnly}>{unreadText}</span>}
+        </>
+      }
+      trailing={
+        current ? (
+          <span className={styles.check}>
+            <UiIcon name="check" size={20} />
+          </span>
+        ) : (
+          s.unread > 0 && (
+            <span className={styles.badge} aria-hidden="true">
+              {s.unread > 99 ? '99+' : s.unread}
+            </span>
+          )
+        )
+      }
+    />
   );
 }

@@ -28,6 +28,7 @@ Changes in this fork, on top of upstream 4.18.4-rc1.
 - Workspace: the Global Settings list shows the open page's sections under it. Press one to jump to it, or the arrow to fold them away.
 - Workspace: the You › Preferences pages and Help & about are one column.
 - Workspace: every Device Configuration page is one column, for Meshtastic and MeshCore.
+- Workspace: the Overview keeps a device page's menu, with Overview open and All devices in the switcher box. Its pages are listed under Monitor instead of along the top, and the devices are listed as the switcher lists them. A device opened from the Overview's map, messages, telemetry or dashboard opens on the same page. On a phone the Overview lists its pages and the devices in place of tiles; Automation Engine, Users and Audit Log are in Global Settings.
 - Workspace: every Global Settings page is one column. A channel key's or embed profile's form takes the list's place while it is open.
 - Workspace: with the labelled menu, Automation Engine, Users and Audit Log are in Global Settings, Overview is at the top of the menu, and the device list opens at its button.
 - This fork's own container image, `ghcr.io/rkoberholtz/meshmonitor`, for amd64 and arm64. The in-app update check is off by default in it, because that check follows upstream's releases.

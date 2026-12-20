@@ -1,10 +1,9 @@
 /**
  * @vitest-environment jsdom
  *
- * Board 5-07-overview-home (phone, s5n0): `/overview` below 768 px is the
- * Overview's own Home under the shell's "Overview ▾" header: tiles for the
- * all-devices tools, then This MeshMonitor (Automations, Users for admins,
- * Audit log with audit:read). The tab bar stays Home · DMs · Activity · You.
+ * The phone Overview Home: `/overview` below 768 px, under the shell's
+ * "Overview ▾" header: the all-devices pages as a list, then the devices as
+ * the switcher lists them. The install-wide tools are in Global Settings.
  */
 import type { ReactNode } from 'react';
 import { describe, it, expect, vi } from 'vitest';
@@ -20,34 +19,35 @@ vi.mock('../../../contexts/WebSocketContext', async (orig) => ({
 }));
 
 const renderHome = (opts: RenderWorkspaceOptions = {}) => renderWorkspace(<WorkspaceApp />, { route: '/overview', phone: true, ...opts });
-const tileLinks = (name: string) =>
+const rows = (name: string) =>
   within(screen.getByRole('navigation', { name })).getAllByRole('link').map((a) => [a.querySelector('[data-row-title]')?.textContent, a.getAttribute('href')]);
 
 describe('5-07-overview-home', () => {
-  it('5-07-overview-home shows the board', async () => {
+  it('lists the all-devices pages, then the devices as the switcher does, with no note', async () => {
     const { container } = renderHome();
-    await screen.findByText('All devices · 4 of 5 connected');
     await screen.findByText('118 nodes');
+    await screen.findByText('Station G2');
     expectBoard('5-07-overview-home', container);
-  });
-
-  it('the tiles lead to the Overview tools', async () => {
-    renderHome();
-    await screen.findByText('118 nodes');
-    expect(tileLinks('All devices')).toEqual([
-      ['All-devices map', '/overview/map'],
+    expect(rows('Monitor')).toEqual([
+      ['Map', '/overview/map'],
       ['Dashboard', '/overview/dashboard'],
-      ['Unified Messages', '/overview/messages'],
-      ['Unified Telemetry', '/overview/telemetry'],
-      ['Unified Packets', '/overview/packets'],
+      ['Messages', '/overview/messages'],
+      ['Telemetry', '/overview/telemetry'],
+      ['Packets', '/overview/packets'],
       ['Map Analysis', '/overview/analysis'],
       ['Analysis & Reports', '/overview/reports'],
     ]);
-    expect(tileLinks('This MeshMonitor')).toEqual([
-      ['Automation Engine', '/overview/automations'],
-      ['Users', '/overview/users'],
-      ['Audit Log', '/overview/audit'],
-    ]);
+    const devices = within(screen.getByRole('navigation', { name: 'Devices' }));
+    expect(await devices.findByRole('link', { name: /^Heltec MeshCore, MeshCore · Connected, 2 unread/ })).toHaveTextContent('HM');
+    expect(devices.getByRole('link', { name: 'Add device' })).toBeInTheDocument();
+    expect(screen.queryByText(/first row of the device switcher/)).toBeNull();
+    expect(screen.queryByRole('navigation', { name: 'This MeshMonitor' })).toBeNull();
+  });
+
+  it('a device opens the device', async () => {
+    renderHome();
+    const g2 = await within(await screen.findByRole('navigation', { name: 'Devices' })).findByRole('link', { name: /^Station G2/ });
+    expect(g2).toHaveAttribute('href', `/source/${SOURCE_IDS.g2}`);
   });
 
   it('the header names the Overview and opens the switcher; Home is the current tab', async () => {
@@ -56,16 +56,11 @@ describe('5-07-overview-home', () => {
     expect(screen.getByRole('link', { name: /Home/ })).toHaveAttribute('aria-current', 'page');
   });
 
-  it('a non-admin sees no Users tile, and Audit log only with audit:read', async () => {
+  it('a non-admin sees only the devices they can read, and no Add device', async () => {
     renderHome({ permissions: { global: {}, bySource: { [SOURCE_IDS.g2]: { messages: { read: true, write: false } } } } });
-    await screen.findByText('All devices · 1 of 1 connected');
-    expect(screen.queryByRole('navigation', { name: 'This MeshMonitor' })).toBeNull();
-    expect(screen.queryByText('Users')).toBeNull();
-  });
-
-  it('a non-admin with audit:read gets the Audit log tile only', async () => {
-    renderHome({ permissions: { global: { audit: { read: true, write: false } }, bySource: { [SOURCE_IDS.g2]: { messages: { read: true, write: false } } } } });
-    await screen.findByText('All devices · 1 of 1 connected');
-    expect(tileLinks('This MeshMonitor')).toEqual([['Audit Log', '/overview/audit']]);
+    const devices = within(await screen.findByRole('navigation', { name: 'Devices' }));
+    await devices.findByRole('link', { name: /^Station G2/ });
+    expect(devices.queryByRole('link', { name: /^Rooftop RAK/ })).toBeNull();
+    expect(devices.queryByRole('link', { name: 'Add device' })).toBeNull();
   });
 });

@@ -63,15 +63,6 @@
   width: 100%;
 }
 
-/*
- * Under the all-devices bar (OverviewBar): fixed pages start at `--app-header-height`, as under
- * the phone's header, and the ones that scroll with the window get the same room from this padding.
- */
-.barred {
-  --app-header-height: calc(56px + env(safe-area-inset-top, 0px));
-  padding-top: var(--app-header-height);
-}
-
 /* 768–1023 px: the sidebar floats over the page, above this backdrop. */
 .backdrop {
   position: fixed;

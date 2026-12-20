@@ -12,8 +12,9 @@
  * At 768–1023 px (a tablet held upright) it is slim: the name sits under the
  * icon, and an item whose page has a list opens that list over the page.
  */
-import { createContext, lazy, Suspense, useContext, useState, type MouseEvent } from 'react';
-import { Link, matchPath, useLocation } from 'react-router-dom';
+import { createContext, lazy, Suspense, useContext, useState, type MouseEvent, type ReactNode } from 'react';
+import type { TFunction } from 'i18next';
+import { Link, matchPath, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import { UiIcon, type UiIconName } from '../../components/icons';
@@ -24,6 +25,7 @@ import { isMeshCoreMqttFedSourceType } from '../../utils/meshcoreSourceTypes';
 import { SignInDialog } from '../auth/SignInCard';
 import { useMeshCoreLists } from '../meshcore/useMeshCoreLists';
 import { deviceFill } from '../patterns/deviceFill';
+import RowMenu from '../patterns/RowMenu';
 import { useOverviewTools } from '../overview/overviewTools';
 import { isInstallToolPath } from '../server/serverEntries';
 import { isMac } from '../settings/kit/useFieldRegistry';
@@ -31,9 +33,11 @@ import { useDeviceTools } from '../tools/deviceTools';
 import DeviceSwitcherSheet from './DeviceSwitcherSheet';
 import AdvertRow from './AdvertRow';
 import { DeviceTools } from './DeviceSidebar';
-import { isMeshtasticFamily, overviewStatus, useDeviceTab } from './deviceTabs';
+import { deviceLine, isMeshtasticFamily, isReceiveOnly, overviewStatus, useDeviceTab } from './deviceTabs';
 import { lastChannel, lastRoom } from './lastChannel';
 import { useOpenDeviceUnread } from './shellUnread';
+import { useDeviceTarget } from './useDeviceTarget';
+import { useMqttSendingIds } from './useMqttSendingIds';
 import { abbrevOf, type WorkspaceSource } from './useWorkspaceSources';
 import frame from './DeviceSidebar.module.css';
 import styles from './MainMenu.module.css';
@@ -70,24 +74,37 @@ interface MainMenuProps {
   openId: string | null;
   onSearch: (() => void) | null;
   slim?: SlimMenu | null;
+  /** An all-devices page is open: the menu lists those pages and the devices. */
+  overview?: boolean;
 }
+
+/** "4 of 5 connected", over the enabled devices the viewer can read. */
+const connectedOf = (t: TFunction, sources: WorkspaceSource[]) => {
+  const enabled = sources.filter((s) => s.status !== 'disabled');
+  return t('workspace.menu.connected_of', { connected: enabled.filter((s) => s.status === 'connected').length, total: enabled.length });
+};
 
 const sum = (counts: Record<string, number> | undefined) => Object.values(counts ?? {}).reduce((a, n) => a + n, 0);
 
-export default function MainMenu({ sources, source, openId, onSearch, slim = null }: MainMenuProps) {
+export default function MainMenu({ sources, source, openId, onSearch, slim = null, overview = false }: MainMenuProps) {
   const { t } = useTranslation();
   const [switching, setSwitching] = useState(false);
   const [mac] = useState(isMac);
-  const name = source?.name ?? t('workspace.shell.devices');
-  // Unread on the devices you are not looking at; the open one's is on its own rows.
-  const elsewhere = sources.filter((s) => s.status !== 'disabled' && s.id !== source?.id).reduce((a, s) => a + s.unread, 0);
+  const all = !source && overview;
+  const name = source?.name ?? t(all ? 'workspace.overview.all_devices' : 'workspace.shell.devices');
+  // Unread on the devices you are not looking at; the open one's is on its own rows. The Overview lists every device's own.
+  const elsewhere = all ? 0 : sources.filter((s) => s.status !== 'disabled' && s.id !== source?.id).reduce((a, s) => a + s.unread, 0);
 
   return (
     <SlimContext.Provider value={slim}>
     <nav className={styles.menu} data-slim={slim ? '' : undefined} aria-label={t('workspace.menu.label')}>
       {/* Above the device: it spans them all. Without one, the pages below are the Overview's own. */}
-      {source && (
-        <Link to="/overview" className={`${slim ? styles.slimRow : frame.row} ${styles.overview}`}>
+      {(source || overview) && (
+        <Link
+          to="/overview"
+          className={`${slim ? styles.slimRow : frame.row} ${styles.overview} ${all ? styles.overviewOn : ''}`}
+          aria-current={all ? 'true' : undefined}
+        >
           <UiIcon name="globe" size={slim ? 20 : 18} />
           <span className={slim ? styles.slimLabel : frame.label}>{t('workspace.shell.overview')}</span>
         </Link>
@@ -102,14 +119,19 @@ export default function MainMenu({ sources, source, openId, onSearch, slim = nul
         {source ? (
           <span className={styles.square} style={deviceFill(source.colorToken)} aria-hidden="true">{source.abbrev}</span>
         ) : (
-          <span className={`${styles.square} ${styles.plain}`} aria-hidden="true"><UiIcon name="dashboard" size={18} /></span>
+          <span className={`${styles.square} ${styles.plain}`} aria-hidden="true"><UiIcon name={all ? 'globe' : 'dashboard'} size={18} /></span>
         )}
-        {!slim && <span className={styles.switcherName} title={name}>{name}</span>}
+        {!slim && (
+          <span className={styles.switcherText}>
+            <span className={styles.switcherName} title={name}>{name}</span>
+            {all && <span className={styles.switcherSub}>{connectedOf(t, sources)}</span>}
+          </span>
+        )}
         {elsewhere > 0 && <Badge count={elsewhere} />}
         <UiIcon name="chevronDown" size={slim ? 14 : 18} />
       </button>
       <DeviceSwitcherSheet open={switching} onClose={() => setSwitching(false)} sources={sources} openId={openId} overviewActive={null} side="left" />
-      {source ? <div className={styles.status}><DeviceTools source={source} dotOnly={!!slim} noSettings /></div> : !slim && <p className={styles.summary}>{overviewStatus(t, sources)}</p>}
+      {source ? <div className={styles.status}><DeviceTools source={source} dotOnly={!!slim} noSettings /></div> : !slim && !all && <p className={styles.summary}>{overviewStatus(t, sources)}</p>}
       {source && <AdvertRow source={source} variant={slim ? 'slim' : 'row'} />}
 
       <div className={styles.body}>
@@ -121,6 +143,7 @@ export default function MainMenu({ sources, source, openId, onSearch, slim = nul
           </button>
         )}
         {source ? <DeviceItems key={source.id} source={source} /> : <OverviewItems />}
+        {all && !slim && <OverviewDevices sources={sources} />}
       </div>
       <Account />
     </nav>
@@ -232,23 +255,108 @@ function MeshCoreItems({ source }: { source: WorkspaceSource }) {
   );
 }
 
+/** The all-devices pages used most, by name; the rest are under More (the slim menu lists them all). */
+const MONITOR = ['map', 'messages', 'telemetry', 'packets', 'dashboard'];
+
 function OverviewItems() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const slim = useContext(SlimContext);
   const { devices } = useOverviewTools();
+  const short: Record<string, string> = {
+    map: t('workspace.menu.view_map'),
+    messages: t('workspace.menu.messages'),
+    telemetry: t('workspace.menu.view_telemetry'),
+    packets: t('workspace.menu.view_packets'),
+  };
+  const items = devices.map((tool) => ({
+    ...tool,
+    label: short[tool.key] ?? tool.label,
+    alsoOn: tool.key === 'map' ? ['/', '/overview'] : [`${tool.to}/*`, ...(tool.key === 'reports' ? ['/reports/*'] : [])],
+  }));
+  const isOn = (i: Item) => [i.to ?? '', ...(i.alsoOn ?? [])].some((p) => p && matchPath(p, pathname));
+  const shown = slim ? items : MONITOR.flatMap((key) => items.filter((i) => i.key === key));
+  const more = slim ? [] : items.filter((i) => !MONITOR.includes(i.key));
+  const open = more.find(isOn);
   return (
     <Group
-      title={t('workspace.menu.all_devices')}
+      title={t('workspace.menu.monitor')}
       pathname={pathname}
-      items={devices.map((tool) => ({
-        ...tool,
-        alsoOn: tool.key === 'map' ? ['/', '/overview'] : [`${tool.to}/*`, ...(tool.key === 'reports' ? ['/reports/*'] : [])],
-      }))}
+      items={shown}
+      after={
+        more.length > 0 && (
+          <RowMenu
+            label={t('workspace.menu.more')}
+            triggerClassName={`${frame.row} ${styles.moreRow} ${open ? frame.on : ''}`}
+            trigger={
+              <>
+                <UiIcon name={open ? open.icon : 'more'} size={18} />
+                <span className={frame.label}>{open ? open.label : t('workspace.menu.more')}</span>
+              </>
+            }
+            items={more.map((i) => ({ key: i.key, label: i.label, icon: i.icon, onSelect: () => void navigate(i.to) }))}
+          />
+        )
+      }
     />
   );
 }
 
-function Group({ title, items, pathname }: { title: string; items: Item[]; pathname: string }) {
+/** The devices on the Overview, as the switcher lists them: square, name, type and state, unread. */
+function OverviewDevices({ sources }: { sources: WorkspaceSource[] }) {
+  const { t } = useTranslation();
+  const { authStatus } = useAuth();
+  const isAdmin = authStatus?.authenticated === true && authStatus.user?.isAdmin === true;
+  const sending = useMqttSendingIds(sources);
+  const title = t('workspace.shell.devices');
+  return (
+    <section className={styles.group}>
+      <h2 className={styles.groupTitle}>{title}</h2>
+      <ul className={frame.list} aria-label={title}>
+        {sources
+          .filter((s) => s.status !== 'disabled')
+          .map((s) => (
+            <li key={s.id}>
+              <OverviewDevice source={s} receiveOnly={isReceiveOnly(s, sending)} />
+            </li>
+          ))}
+        {isAdmin && (
+          <li>
+            <Link to="/server/devices?add=1" className={`${frame.row} ${styles.addDevice}`}>
+              <UiIcon name="plus" size={16} />
+              <span className={frame.label}>{t('workspace.shell.add_device')}</span>
+            </Link>
+          </li>
+        )}
+      </ul>
+    </section>
+  );
+}
+
+function OverviewDevice({ source: s, receiveOnly }: { source: WorkspaceSource; receiveOnly: boolean }) {
+  const { t } = useTranslation();
+  const to = useDeviceTarget(s);
+  const line = deviceLine(t, s, { short: true, receiveOnly });
+  const unread = s.unread > 0 ? t('workspace.shell.unread_suffix', { count: s.unread }) : '';
+  return (
+    <Link to={to} className={`${frame.row} ${styles.device}`} aria-label={`${s.name}, ${line}${unread}`}>
+      <span className={styles.square} style={deviceFill(s.colorToken)} aria-hidden="true">{s.abbrev}</span>
+      <span className={styles.deviceText}>
+        <span className={styles.deviceName}>
+          <span className={frame.label} title={s.name}>{s.name}</span>
+          {s.unread > 0 && <Badge count={s.unread} />}
+        </span>
+        <span className={styles.deviceLine}>
+          <span className={frame.dot} data-status={s.status} aria-hidden="true" />
+          <span className={frame.label}>{line}</span>
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+function Group({ title, items, pathname, after }: { title: string; items: Item[]; pathname: string; after?: ReactNode }) {
   const { t } = useTranslation();
   const slim = useContext(SlimContext);
   const shown = items.filter((i): i is Item & { to: string } => i.to !== null);
@@ -276,6 +384,7 @@ function Group({ title, items, pathname }: { title: string; items: Item[]; pathn
             </li>
           );
         })}
+        {after && <li>{after}</li>}
       </ul>
     </section>
   );
