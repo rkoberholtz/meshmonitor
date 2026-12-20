@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 Changes in this fork, on top of upstream 4.18.4-rc1.
 
 ### Added
+- Workspace: the built-in automations stay listed beside the open one, with On or Off for each and a Tokens button.
 - Workspace: the Security page lists every finding as its own row.
 - Workspace: the map's node list stands beside the map, and its layer groups fold and show what is on.
 - Workspace: the Devices page shows the navigation and a page header, like every other page.
