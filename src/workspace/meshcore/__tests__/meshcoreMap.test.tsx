@@ -22,7 +22,8 @@ vi.mock('../../../components/MeshCore/MeshCoreMap', () => ({
     useEffect(() => onDrawnChange(contacts.filter((c) => typeof c.latitude === 'number')), [contacts, onDrawnChange]);
     const controls = new Proxy(
       { sourceId: 'src-heltec', viewMode: '2d', nodeTypeFilter: {}, geoJsonLayers: [{ id: 'g1', name: 'County lines', visible: true, style: { color: 'red' } }], positionHistoryHours: 24, retentionDays: 7, measurePointCount: 3, canWriteLocalMarkers: true, showPaths: true, setShowPaths: seen.setShowPaths, hasLocalPosition: true } as Record<string, unknown>,
-      { get: (target, key: string) => (key in target ? target[key] : key.startsWith('set') || key.startsWith('on') || key.startsWith('toggle') ? () => {} : false) },
+      // React's development build reads symbols too, when it measures a slow render.
+      { get: (target, key: string | symbol) => (typeof key === 'symbol' ? undefined : key in target ? target[key] : /^(set|on|toggle)/.test(key) ? () => {} : false) },
     );
     return <div data-testid="mc-map">{p.renderControls(controls, null)}</div>;
   },
