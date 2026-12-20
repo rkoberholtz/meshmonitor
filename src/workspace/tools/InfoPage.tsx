@@ -174,13 +174,13 @@ function Info({ sourceId, source, group }: { sourceId: string; source: Dashboard
   const hardware = localNode?.user?.hwModel ? getHardwareModelName(localNode.user.hwModel) : unknown;
   const metrics = localNode?.deviceMetrics;
   const battery = metrics
-    ? [metrics.batteryLevel !== undefined ? (metrics.batteryLevel > 100 ? t('workspace.info.mains') : `${metrics.batteryLevel}%`) : null, metrics.voltage !== undefined ? `${metrics.voltage.toFixed(2)} V` : null]
+    ? [metrics.batteryLevel != null ? (metrics.batteryLevel > 100 ? t('workspace.info.mains') : `${metrics.batteryLevel}%`) : null, metrics.voltage != null ? `${metrics.voltage.toFixed(2)} V` : null]
         .filter(Boolean)
         .join(' · ') || t('info.na')
     : t('info.na');
   const uptimeSecs = stats?.hostUptimeSeconds ?? stats?.uptimeSeconds;
-  const uptime = uptimeSecs !== undefined ? formatUptime(uptimeSecs) : t('info.na');
-  const position = localNode?.position ? `${localNode.position.latitude.toFixed(4)}, ${localNode.position.longitude.toFixed(4)}` : t('info.na');
+  const uptime = uptimeSecs != null ? formatUptime(uptimeSecs) : t('info.na');
+  const position = localNode?.position?.latitude != null && localNode.position.longitude != null ? `${localNode.position.latitude.toFixed(4)}, ${localNode.position.longitude.toFixed(4)}` : t('info.na');
   const longest = d.longestActiveSegment;
   const recordLine = longest ? `${longest.distanceKm.toFixed(1)} km · ${longest.toNodeName}` : t('info.no_active_routes');
 
@@ -207,7 +207,7 @@ function Info({ sourceId, source, group }: { sourceId: string; source: Dashboard
       [label('info.total_nodes'), nodes.length],
       ...(live?.activeNodeCount !== undefined ? [[t('workspace.nodes.online'), live.activeNodeCount] as Row] : []),
       [label('info.total_messages'), d.messageCounts?.total ?? '—'],
-      ...(stats?.numPacketsTx !== undefined ? [[label('info.packets_tx'), stats.numPacketsTx.toLocaleString()] as Row] : []),
+      ...(stats?.numPacketsTx != null ? [[label('info.packets_tx'), stats.numPacketsTx.toLocaleString()] as Row] : []),
     ],
     records: [
       [t('info.longest_route'), recordLine],
@@ -295,7 +295,7 @@ function Info({ sourceId, source, group }: { sourceId: string; source: Dashboard
                   ...(deviceConfig?.basic?.nodeName ? [[label('info.node_name'), deviceConfig.basic.nodeName] as Row] : []),
                   ...(firmware ? [[label('info.firmware_version'), firmware] as Row] : []),
                   [label('info.connection_status_label'), connectionStatus],
-                  ...(uptimeSecs !== undefined ? [[label('info.uptime'), uptime] as Row] : []),
+                  ...(uptimeSecs != null ? [[label('info.uptime'), uptime] as Row] : []),
                   [label('info.uses_tls'), yesNo(deviceInfo?.meshtasticUseTls)],
                   ...(deviceInfo?.deviceMetadata?.rebootCount !== undefined ? [[label('info.reboot_count'), deviceInfo.deviceMetadata.rebootCount] as Row] : []),
                   ...(typeof deviceInfo?.deviceMetadata?.bleAddress === 'string' && deviceInfo.deviceMetadata.bleAddress ? [[label('info.ble_address'), deviceInfo.deviceMetadata.bleAddress] as Row] : []),
@@ -452,16 +452,16 @@ function Info({ sourceId, source, group }: { sourceId: string; source: Dashboard
                 ...(d.serverInfo ? [[label('info.timezone'), `${d.serverInfo.timezone}${d.serverInfo.timezoneProvided ? '' : ` ${t('info.timezone_default')}`}`] as Row] : []),
               ]} />
             ), 'app')}
-            {stats?.hostUptimeSeconds !== undefined && card(<h2 className={mc.sectionTitle}>{t('info.host_metrics')}</h2>, (
+            {stats?.hostUptimeSeconds != null && card(<h2 className={mc.sectionTitle}>{t('info.host_metrics')}</h2>, (
               <>
                 <p className={styles.prose}>{t('info.host_metrics_description')}</p>
                 <Rows rows={[
                   [label('info.host_uptime'), formatUptime(stats.hostUptimeSeconds)],
-                  ...(stats.hostFreememBytes !== undefined ? [[label('info.free_memory'), `${(stats.hostFreememBytes / 1024 / 1024).toFixed(0)} MB`] as Row] : []),
-                  ...(stats.hostDiskfree1Bytes !== undefined ? [[label('info.disk_free_root'), `${(stats.hostDiskfree1Bytes / 1024 / 1024 / 1024).toFixed(2)} GB`] as Row] : []),
-                  ...(stats.hostDiskfree2Bytes !== undefined ? [[label('info.disk_free_2'), `${(stats.hostDiskfree2Bytes / 1024 / 1024 / 1024).toFixed(2)} GB`] as Row] : []),
-                  ...(stats.hostDiskfree3Bytes !== undefined ? [[label('info.disk_free_3'), `${(stats.hostDiskfree3Bytes / 1024 / 1024 / 1024).toFixed(2)} GB`] as Row] : []),
-                  ...(stats.hostLoad1 !== undefined ? [[label('info.load_average'), `${(stats.hostLoad1 / 100).toFixed(2)} / ${(stats.hostLoad5 / 100).toFixed(2)} / ${(stats.hostLoad15 / 100).toFixed(2)}`] as Row] : []),
+                  ...(stats.hostFreememBytes != null ? [[label('info.free_memory'), `${(stats.hostFreememBytes / 1024 / 1024).toFixed(0)} MB`] as Row] : []),
+                  ...(stats.hostDiskfree1Bytes != null ? [[label('info.disk_free_root'), `${(stats.hostDiskfree1Bytes / 1024 / 1024 / 1024).toFixed(2)} GB`] as Row] : []),
+                  ...(stats.hostDiskfree2Bytes != null ? [[label('info.disk_free_2'), `${(stats.hostDiskfree2Bytes / 1024 / 1024 / 1024).toFixed(2)} GB`] as Row] : []),
+                  ...(stats.hostDiskfree3Bytes != null ? [[label('info.disk_free_3'), `${(stats.hostDiskfree3Bytes / 1024 / 1024 / 1024).toFixed(2)} GB`] as Row] : []),
+                  ...(stats.hostLoad1 != null ? [[label('info.load_average'), `${(stats.hostLoad1 / 100).toFixed(2)} / ${(stats.hostLoad5 / 100).toFixed(2)} / ${(stats.hostLoad15 / 100).toFixed(2)}`] as Row] : []),
                 ]} />
               </>
             ), 'host')}
@@ -512,7 +512,7 @@ function Info({ sourceId, source, group }: { sourceId: string; source: Dashboard
               [label('info.total_channels'), channels.length],
               [label('info.total_messages'), d.messageCounts?.total ?? '—'],
               [label('info.active_channels'), activeChannels.length],
-              ...(stats?.numPacketsTx !== undefined
+              ...(stats?.numPacketsTx != null
                 ? ([[label('info.packets_tx'), stats.numPacketsTx.toLocaleString()], [label('info.packets_rx'), stats.numPacketsRx?.toLocaleString() || t('info.na')]] as Row[])
                 : []),
             ]} />
@@ -523,8 +523,8 @@ function Info({ sourceId, source, group }: { sourceId: string; source: Dashboard
             {showTransport && d.messageCounts && d.messageCounts.total > 0 && (
               <TransportBreakdown counts={{ rf: d.messageCounts.byTransport.rf, udp: d.messageCounts.byTransport.udp ?? 0, mqtt: d.messageCounts.byTransport.mqtt }} testId="info-messages-transport" />
             )}
-            {stats?.numPacketsTx !== undefined && <DeviceCounterNote text={t('info.device_counters_note')} testId="info-packets-device-note" />}
-            {stats?.hostUptimeSeconds !== undefined && stats?.numPacketsTx === undefined && <p className={mc.note}>{t('info.packet_stats_unavailable')}</p>}
+            {stats?.numPacketsTx != null && <DeviceCounterNote text={t('info.device_counters_note')} testId="info-packets-device-note" />}
+            {stats?.hostUptimeSeconds != null && stats?.numPacketsTx == null && <p className={mc.note}>{t('info.packet_stats_unavailable')}</p>}
           </div>
         ), 'net')}
         {hw && card(<h2 className={mc.sectionTitle}>{t('info.hw_model_distribution')}</h2>, (
