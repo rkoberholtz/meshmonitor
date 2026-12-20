@@ -7,10 +7,11 @@
  * `setShow*` off MapContext itself and finds exactly one control for it.
  */
 import type { ReactNode } from 'react';
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expectBoard } from '../../test/boardChecks';
 import { renderWorkspace } from '../../test/renderWorkspace';
+import { openEveryLayerGroup } from '../../test/layerGroups';
 import { SOURCE_IDS } from '../../__fixtures__/athens';
 import { renderChat } from '../../chat/__tests__/renderChat';
 import { MapProvider, useMapContext } from '../../../contexts/MapContext';
@@ -27,6 +28,8 @@ vi.mock('../../../contexts/WebSocketContext', async (orig) => ({
 vi.mock('../../../App', async () => ({ default: (await import('../../__tests__/pageStub')).pageStub('app') }));
 
 const route = `/source/${SOURCE_IDS.g2}/map`;
+
+beforeEach(openEveryLayerGroup);
 
 describe('f2-layers', () => {
   it('f2-layers shows the board', async () => {

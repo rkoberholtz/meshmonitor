@@ -72,8 +72,8 @@ import { useChatRuntime } from '../chat/useChatRuntime';
 import { useNodeQuickAgeFilter } from '../../hooks/useNodeQuickAgeFilter';
 import { useDeviceLayerGroups } from './deviceLayerGroups';
 import LayersDrawer from './LayersDrawer';
-import MapNodeList from './MapNodeList';
-import MapToolbar, { MapControls } from './MapToolbar';
+import MapNodeList, { MapListButton } from './MapNodeList';
+import MapToolbar, { MapControls, MapFilters } from './MapToolbar';
 import NeighbourPeek, { type NeighbourLink } from './NeighbourPeek';
 import NodePeek from './NodePeek';
 import NodeFiltersSheet from '../nodes/NodeFiltersSheet';
@@ -133,7 +133,7 @@ function DeviceMap({ sourceId, source, focusNodeId, onFocusHandled }: DeviceMapP
   const mapView = useMapViewStore();
   const { channels } = useChannels();
   const { nodes, isLoading } = useNodes();
-  const { securityFilter, setSecurityFilter, showNodeFilterPopup, setShowNodeFilterPopup } = useUI();
+  const { securityFilter, setSecurityFilter, showNodeFilterPopup, setShowNodeFilterPopup, isNodeListCollapsed } = useUI();
   const [nodeFilters, setNodeFilters] = usePersistedNodeFilters('nodeFilters');
   const [quickAgeHours] = useNodeQuickAgeFilter();
   const csrfFetch = useCsrfFetch();
@@ -342,142 +342,153 @@ function DeviceMap({ sourceId, source, focusNodeId, onFocusHandled }: DeviceMapP
 
   return (
     <div className={styles.page}>
-      <div className={styles.mapArea} data-panel={panel ? 'open' : undefined}>
-        {effective3D ? (
-          <Map3DView
-            center={initial.center}
-            zoom={initial.zoom}
-            basemap={basemap3D}
-            terrainTileUrl={terrainTileUrl}
-            nodes={data.node3DFeatures}
-            sourceIds={sourceIds}
-            showNeighbors={map.showNeighborInfo}
-            showTraceroutes={map.showPaths || map.showRoute}
-            showCrossSourceLinks={map.showCrossSourceLinks}
-            showTracerouteConfirmedLinks={map.showCrossSourceLinks && map.showTracerouteConfirmedLinks}
-            lookbackHours={data.effectiveMapMaxAge}
-            visibleNodeNums={visibleNodeNums}
-            renderPopup={(key) => {
-              const node = data.visibleMapNodes.find((n) => markerKey(n) === key);
-              const p = node && data.nodePositions.get(node.nodeNum);
-              return node && p ? <DashboardNodePopup node={node} pos={{ lat: p[0], lng: p[1] }} /> : null;
-            }}
-            onUnsupported={() => setViewMode('2d')}
-          />
-        ) : (
-          <BaseMap
-            center={initial.center}
-            zoom={initial.zoom}
-            tilesetId={settings.mapTileset}
-            customTilesets={settings.customTilesets}
-            cartoApiKey={settings.cartoApiKey}
-            styleJson={settings.activeStyleJson ?? undefined}
-            resizeTrigger={`${layers.showPacketMonitor}`}
-          >
-            <MapInstanceBridge onMap={setLeaflet} />
-            {edit.bridge}
-            <MapCenterController
-              centerTarget={map.mapCenterTarget}
-              onCenterComplete={() => setMapCenterTarget(null)}
-              targetZoom={centerZoom}
-            />
-            <ZoomHandler onZoomChange={mapView.setZoom} />
-            <MapPositionHandler />
-            {map.showWaypoints && <DashboardWaypoints sourceId={sourceId} actions={edit.waypointActions} />}
-            {map.showLocalMarkers && <LocalMarkers sourceId={sourceId} actions={edit.markerActions} />}
-            {map.showAtakContacts && <DashboardAtakContacts sourceId={sourceId} />}
-            {measureActive && <MeasureDistanceController key={measureNonce} active points={data.measurePoints} startAt={measureStart} onExit={() => setMeasureActive(false)} />}
-            {map.showAircraftTrails && <AircraftTrailsLayer trails={trails.trails} formatTooltip={trails.formatTooltip} />}
-            <DeviceMapLayers
-              mapState={{ showPolarGrid: map.showPolarGrid, showPaths: map.showPaths, showRoute: map.showRoute }}
-              nodes={data.nodeMarkers}
-              onOmsClick={(_marker, key) => {
-                const node = data.visibleMapNodes.find((n) => markerKey(n) === key);
-                if (node) openNode(node, false);
-              }}
-              clusterZoomThreshold={data.clusterZoomThreshold}
-              estimatedRadii={data.estimatedRadii}
-              accuracyRegions={data.accuracyRegions}
-              ownNodePosition={ownNodePosition}
-              geoJsonLayers={layers.geoJsonLayers}
-              traceroutePaths={view.traceroutePathsElements}
-              selectedTraceroute={view.selectedNodeTraceroute}
-              neighborLinks={data.neighborLinks}
-            />
-            {map.showCrossSourceLinks && (
-              <CrossSourceLinksLayer enabled sourceIds={sourceIds} lookbackHours={data.effectiveMapMaxAge} />
-            )}
-            {map.showCrossSourceLinks && map.showTracerouteConfirmedLinks && (
-              <TracerouteConfirmedLinksLayer enabled sourceIds={sourceIds} lookbackHours={data.effectiveMapMaxAge} />
-            )}
-            {map.showPacketFlights && (
-              <PacketFlightsLayer sourceIds={sourceIds} nodes={data.flightNodes} maxPerSecond={map.packetFlightRate} onStatsChange={setFlightStats} />
-            )}
-            {map.showDucting && <DuctingLayer hoursAhead={map.ductingHoursAhead} />}
-            {trail.positionHistoryElements}
-          </BaseMap>
-        )}
-        {!effective3D && trail.showAssetPlayback && map.selectedNodeId && (
-          <AssetPlaybackBar
-            fixes={trail.filteredPositionHistory}
-            map={leaflet}
-            resetKey={map.selectedNodeId}
-            timeFormat={settings.timeFormat}
-            dateFormat={settings.dateFormat}
-            distanceUnit={settings.distanceUnit}
-            onTrailCursorChange={trail.setPlaybackTrailCursor}
-          />
-        )}
-        {isLoading && <MapLoadingOverlay />}
-        {edit.overlay}
-
-        {isPhone ? (
-          <PhoneMap
+      <div className={styles.main}>
+        {!isPhone && !isNodeListCollapsed && (
+          <MapNodeList
             sourceId={sourceId}
-            sheet={panel?.kind === 'layers' || panel?.kind === 'list' ? panel.kind : null}
-            onSheet={(kind) => setPanel({ kind })}
-            onCloseSheet={closePanel}
-            groups={layers.groups}
             nodes={data.visibleMapNodes}
             selectedId={map.selectedNodeId}
             hopsOf={data.hopsOf}
             onPick={(node) => openNode(node, true)}
-            controls={controls}
-            hint={!effective3D && edit.hint}
-            status={status}
           />
-        ) : (
-          <div className={styles.overlay}>
-            <MapToolbar layersOpen={panel?.kind === 'layers'} onLayers={() => (panel?.kind === 'layers' ? closePanel() : setPanel({ kind: 'layers' }))} />
-            {!effective3D && edit.hint}
-            <div className={styles.columns}>
-              <MapNodeList
-                sourceId={sourceId}
-                nodes={data.visibleMapNodes}
-                selectedId={map.selectedNodeId}
-                hopsOf={data.hopsOf}
-                onPick={(node) => openNode(node, true)}
+        )}
+        <div className={styles.mapArea} data-panel={panel ? 'open' : undefined} data-banner={(!isPhone && map.showRoute) || undefined}>
+          {effective3D ? (
+            <Map3DView
+              center={initial.center}
+              zoom={initial.zoom}
+              basemap={basemap3D}
+              terrainTileUrl={terrainTileUrl}
+              nodes={data.node3DFeatures}
+              sourceIds={sourceIds}
+              showNeighbors={map.showNeighborInfo}
+              showTraceroutes={map.showPaths || map.showRoute}
+              showCrossSourceLinks={map.showCrossSourceLinks}
+              showTracerouteConfirmedLinks={map.showCrossSourceLinks && map.showTracerouteConfirmedLinks}
+              lookbackHours={data.effectiveMapMaxAge}
+              visibleNodeNums={visibleNodeNums}
+              renderPopup={(key) => {
+                const node = data.visibleMapNodes.find((n) => markerKey(n) === key);
+                const p = node && data.nodePositions.get(node.nodeNum);
+                return node && p ? <DashboardNodePopup node={node} pos={{ lat: p[0], lng: p[1] }} /> : null;
+              }}
+              onUnsupported={() => setViewMode('2d')}
+            />
+          ) : (
+            <BaseMap
+              center={initial.center}
+              zoom={initial.zoom}
+              tilesetId={settings.mapTileset}
+              customTilesets={settings.customTilesets}
+              cartoApiKey={settings.cartoApiKey}
+              styleJson={settings.activeStyleJson ?? undefined}
+              resizeTrigger={`${layers.showPacketMonitor}`}
+            >
+              <MapInstanceBridge onMap={setLeaflet} />
+              {edit.bridge}
+              <MapCenterController
+                centerTarget={map.mapCenterTarget}
+                onCenterComplete={() => setMapCenterTarget(null)}
+                targetZoom={centerZoom}
               />
-              <span className={styles.spacer} />
-              <div className={styles.panel}>
-                {panel?.kind === 'layers' && <LayersDrawer groups={layers.groups} onClose={closePanel} />}
-                {panel?.kind === 'link' && <NeighbourPeek link={panel.link} onClose={closePanel} />}
+              <ZoomHandler onZoomChange={mapView.setZoom} />
+              <MapPositionHandler />
+              {map.showWaypoints && <DashboardWaypoints sourceId={sourceId} actions={edit.waypointActions} />}
+              {map.showLocalMarkers && <LocalMarkers sourceId={sourceId} actions={edit.markerActions} />}
+              {map.showAtakContacts && <DashboardAtakContacts sourceId={sourceId} />}
+              {measureActive && <MeasureDistanceController key={measureNonce} active points={data.measurePoints} startAt={measureStart} onExit={() => setMeasureActive(false)} />}
+              {map.showAircraftTrails && <AircraftTrailsLayer trails={trails.trails} formatTooltip={trails.formatTooltip} />}
+              <DeviceMapLayers
+                mapState={{ showPolarGrid: map.showPolarGrid, showPaths: map.showPaths, showRoute: map.showRoute }}
+                nodes={data.nodeMarkers}
+                onOmsClick={(_marker, key) => {
+                  const node = data.visibleMapNodes.find((n) => markerKey(n) === key);
+                  if (node) openNode(node, false);
+                }}
+                clusterZoomThreshold={data.clusterZoomThreshold}
+                estimatedRadii={data.estimatedRadii}
+                accuracyRegions={data.accuracyRegions}
+                ownNodePosition={ownNodePosition}
+                geoJsonLayers={layers.geoJsonLayers}
+                traceroutePaths={view.traceroutePathsElements}
+                selectedTraceroute={view.selectedNodeTraceroute}
+                neighborLinks={data.neighborLinks}
+              />
+              {map.showCrossSourceLinks && (
+                <CrossSourceLinksLayer enabled sourceIds={sourceIds} lookbackHours={data.effectiveMapMaxAge} />
+              )}
+              {map.showCrossSourceLinks && map.showTracerouteConfirmedLinks && (
+                <TracerouteConfirmedLinksLayer enabled sourceIds={sourceIds} lookbackHours={data.effectiveMapMaxAge} />
+              )}
+              {map.showPacketFlights && (
+                <PacketFlightsLayer sourceIds={sourceIds} nodes={data.flightNodes} maxPerSecond={map.packetFlightRate} onStatsChange={setFlightStats} />
+              )}
+              {map.showDucting && <DuctingLayer hoursAhead={map.ductingHoursAhead} />}
+              {trail.positionHistoryElements}
+            </BaseMap>
+          )}
+          {!effective3D && trail.showAssetPlayback && map.selectedNodeId && (
+            <AssetPlaybackBar
+              fixes={trail.filteredPositionHistory}
+              map={leaflet}
+              resetKey={map.selectedNodeId}
+              timeFormat={settings.timeFormat}
+              dateFormat={settings.dateFormat}
+              distanceUnit={settings.distanceUnit}
+              onTrailCursorChange={trail.setPlaybackTrailCursor}
+            />
+          )}
+          {isLoading && <MapLoadingOverlay />}
+          {edit.overlay}
+
+          {isPhone ? (
+            <PhoneMap
+              sourceId={sourceId}
+              sheet={panel?.kind === 'layers' || panel?.kind === 'list' ? panel.kind : null}
+              onSheet={(kind) => setPanel({ kind })}
+              onCloseSheet={closePanel}
+              groups={layers.groups}
+              nodes={data.visibleMapNodes}
+              selectedId={map.selectedNodeId}
+              hopsOf={data.hopsOf}
+              onPick={(node) => openNode(node, true)}
+              controls={controls}
+              hint={!effective3D && edit.hint}
+              status={status}
+            />
+          ) : (
+            <div className={styles.overlay}>
+              <MapToolbar layersOpen={panel?.kind === 'layers'} onLayers={() => (panel?.kind === 'layers' ? closePanel() : setPanel({ kind: 'layers' }))}>
+                {isNodeListCollapsed && (
+                  <>
+                    <MapListButton />
+                    <MapFilters />
+                  </>
+                )}
+              </MapToolbar>
+              {!effective3D && edit.hint}
+              <div className={styles.columns}>
+                <span className={styles.spacer} />
+                <div className={styles.panel}>
+                  {panel?.kind === 'layers' && <LayersDrawer groups={layers.groups} onClose={closePanel} />}
+                  {panel?.kind === 'link' && <NeighbourPeek link={panel.link} onClose={closePanel} />}
+                </div>
+              </div>
+              <div className={styles.foot}>
+                {status}
+                <span className={styles.spacer} />
+                {controls}
               </div>
             </div>
-            <div className={styles.foot}>
-              {status}
-              <span className={styles.spacer} />
-              {controls}
+          )}
+          {isPhone && panel?.kind === 'link' && <NeighbourPeek link={panel.link} onClose={closePanel} />}
+          {/* The node peek is a side panel here and a sheet on phone (NodePeek decides). */}
+          {peekNode && (
+            <div className={styles.peekSlot}>
+              <NodePeek node={peekNode} sourceId={sourceId} onClose={closePanel} />
             </div>
-          </div>
-        )}
-        {isPhone && panel?.kind === 'link' && <NeighbourPeek link={panel.link} onClose={closePanel} />}
-        {/* The node peek is a side panel here and a sheet on phone (NodePeek decides). */}
-        {peekNode && (
-          <div className={styles.peekSlot}>
-            <NodePeek node={peekNode} sourceId={sourceId} onClose={closePanel} />
-          </div>
-        )}
+          )}
+        </div>
       </div>
       {layers.showPacketMonitor && (
         <div className={styles.packets}>

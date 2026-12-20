@@ -4,9 +4,10 @@
  * D2: the Layers sheet on a phone has no Packet monitor toggle (the panel is
  * not part of the phone map); the desktop drawer keeps it.
  */
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { fireEvent, screen } from '@testing-library/react';
 import { renderWorkspace } from '../../test/renderWorkspace';
+import { openEveryLayerGroup } from '../../test/layerGroups';
 import { SOURCE_IDS } from '../../__fixtures__/athens';
 import { MapProvider } from '../../../contexts/MapContext';
 import { SettingsProvider } from '../../../contexts/SettingsContext';
@@ -57,6 +58,8 @@ async function mount(isPhone: boolean) {
   await screen.findByText('Ducting');
   for (const more of screen.queryAllByRole('button', { name: /more ·/ })) fireEvent.click(more);
 }
+
+beforeEach(openEveryLayerGroup);
 
 describe('Packet monitor layer toggle', () => {
   it('desktop Layers drawer has it', async () => {

@@ -136,6 +136,7 @@ export function useOverviewLayerGroups({ controls, packetFlightsStats, aircraftC
     {
       kind: 'custom',
       id: 'aircraft',
+      on: m.showAircraftTrails,
       label: t('map.aircraftDisplay', { defaultValue: 'Likely aircraft' }),
       node: (
         <MapAircraftDisplayControl
@@ -243,6 +244,7 @@ export function useOverviewLayerGroups({ controls, packetFlightsStats, aircraftC
     {
       kind: 'custom',
       id: 'ducting',
+      on: m.showDucting,
       label: t('map.ducting.toggle'),
       node: (
         <DuctingControl
@@ -257,6 +259,7 @@ export function useOverviewLayerGroups({ controls, packetFlightsStats, aircraftC
     {
       kind: 'custom',
       id: 'packet-flights',
+      on: m.showPacketFlights,
       label: t('map.packet_flights.toggle'),
       node: (
         <PacketFlightsControl
@@ -273,7 +276,7 @@ export function useOverviewLayerGroups({ controls, packetFlightsStats, aircraftC
 
   return [
     analysis,
-    { id: 'base', title: t('workspace.map.group_base'), items: base },
+    { id: 'base', title: t('workspace.map.group_base'), items: base, summary: tileset.name },
     { id: 'nodes', title: t('workspace.map.group_nodes'), items: nodes },
     { id: 'links', title: t('workspace.map.group_links'), items: links },
     { id: 'overlays', title: t('workspace.map.group_overlays'), items: overlays },

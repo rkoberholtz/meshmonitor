@@ -7,7 +7,8 @@
  * the Layers toggle hides and redraws it, with today's duration slider.
  */
 import type { ReactNode } from 'react';
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
+import { openEveryLayerGroup } from '../../test/layerGroups';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { athensFixture, SOURCE_IDS } from '../../__fixtures__/athens';
 import { renderChat } from '../../chat/__tests__/renderChat';
@@ -31,6 +32,8 @@ const fixtures = {
   'GET /api/sources/:id/waypoints': () => ({ success: true, data: [] }),
 };
 const trailPaths = () => document.querySelectorAll('.leaflet-overlay-pane path');
+
+beforeEach(openEveryLayerGroup);
 
 describe('Show Position History on the device map', () => {
   it('draws the selected mobile node\'s trail from its history, and the toggle hides and redraws it', async () => {

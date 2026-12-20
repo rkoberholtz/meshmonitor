@@ -7,12 +7,13 @@
  * history entry once handled.
  */
 import type { ReactNode } from 'react';
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import L from 'leaflet';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { ToastProvider } from '../../../components/ToastContainer';
 import { renderWorkspace } from '../../test/renderWorkspace';
+import { openEveryLayerGroup } from '../../test/layerGroups';
 import { SOURCE_IDS } from '../../__fixtures__/athens';
 import WorkspaceShell from '../../shell/WorkspaceShell';
 import WorkspaceSource from '../../source/WorkspaceSource';
@@ -67,6 +68,8 @@ async function centerOnMap(phone: boolean) {
     fireEvent.click(within(screen.getByRole('group', { name: 'Organise' })).getByRole('button', { name: /Center on Map/ }));
   }
 }
+
+beforeEach(openEveryLayerGroup);
 
 describe('Center on Map at the device map', () => {
   it('on a phone with the nodes already cached, centres with the peek offset (the node lands above centre)', async () => {

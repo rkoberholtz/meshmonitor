@@ -44,6 +44,21 @@ describe('Main', () => {
     expect(screen.getByRole('link', { name: /Open in Nodes/ })).toHaveAttribute('href', `${g2}/nodes`);
   });
 
+  it('the list holds the search and filters beside the map, and hiding it moves them onto the map', async () => {
+    renderChat(route);
+    const panel = await screen.findByRole('region', { name: /^On the map/ }, { timeout: 5000 });
+    fireEvent.change(within(panel).getByRole('searchbox'), { target: { value: 'Kifisia' } });
+    await waitFor(() => expect(within(screen.getByRole('list', { name: 'On the map' })).getAllByRole('button')).toHaveLength(1));
+    expect(within(panel).getByRole('button', { name: 'More filters' })).toBeInTheDocument();
+
+    fireEvent.click(within(panel).getByRole('button', { name: 'Hide the node list' }));
+    expect(screen.queryByRole('region', { name: /^On the map/ })).toBeNull();
+    expect(screen.getAllByRole('searchbox')).toHaveLength(1);
+    expect(screen.getByRole('searchbox')).toHaveValue('Kifisia');
+    fireEvent.click(screen.getByRole('button', { name: 'Show the node list' }));
+    expect(await screen.findByRole('region', { name: /^On the map/ })).toBeInTheDocument();
+  });
+
   it('the peek shows the node, Message and Open node page, and closes', async () => {
     renderChat(route);
     const peek = await openPeek();

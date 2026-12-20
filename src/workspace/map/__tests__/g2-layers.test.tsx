@@ -6,9 +6,10 @@
  * toggle changes the map at once.
  */
 import type { ReactNode } from 'react';
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expectBoard } from '../../test/boardChecks';
+import { openEveryLayerGroup } from '../../test/layerGroups';
 import { SOURCE_IDS } from '../../__fixtures__/athens';
 import { renderChat } from '../../chat/__tests__/renderChat';
 
@@ -26,6 +27,8 @@ async function openLayers() {
   return screen.findByRole('dialog', { name: 'Layers' });
 }
 
+beforeEach(openEveryLayerGroup);
+
 describe('g2-layers', () => {
   it('g2-layers shows the board', async () => {
     const sheet = await openLayers();
@@ -36,7 +39,7 @@ describe('g2-layers', () => {
   it('holds the desktop groups, and a toggle changes the map at once', async () => {
     const sheet = await openLayers();
     for (const group of ['Base map', 'Nodes', 'Links', 'Analysis', 'Overlays']) {
-      expect(within(sheet).getByRole('heading', { name: group })).toBeInTheDocument();
+      expect(within(sheet).getByRole('heading', { name: new RegExp(`^${group}`) })).toBeInTheDocument();
     }
     const neighbours = within(sheet).getByRole('switch', { name: 'Show Neighbor Info' });
     fireEvent.click(neighbours);
