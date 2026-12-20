@@ -1,6 +1,6 @@
 /**
  * The frame of a Server page (Task 6.4): You's page frame with the scope
- * line (PrefsFrame), "Server" as the phone's way back, and the page's gate
+ * line (PrefsFrame), "Global Settings" as the phone's way back, and the page's gate
  * (s13n2). A direct link to a page the user cannot open shows today's
  * no-permission state and reads nothing.
  */
@@ -32,7 +32,7 @@ export interface ServerFrameProps {
 export default function ServerFrame({ gate, back, ...props }: ServerFrameProps) {
   const { t } = useTranslation();
   const { ready, allows } = useServerAccess();
-  const way = back ?? { label: t('workspace.server.title'), to: '/server' };
+  const way = back ?? { label: t('nav.global_settings'), to: '/server' };
   if (!ready || !allows(gate)) {
     return (
       <YouPageFrame title={props.title} back={way}>

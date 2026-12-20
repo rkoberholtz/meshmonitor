@@ -10,7 +10,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expectBoard } from '../../test/boardChecks';
 import { grants, renderServer } from './serverHarness';
 
-const sidebar = () => screen.getByRole('complementary', { name: 'Server' });
+const sidebar = () => screen.getByRole('complementary', { name: 'Global Settings' });
 const entries = () => within(sidebar()).getAllByRole('link').map((a) => a.textContent);
 const urls = () => vi.mocked(fetch).mock.calls.map(([u]) => String(u));
 
@@ -22,13 +22,15 @@ describe('b-set-d7-server', () => {
     expectBoard('b-set-d7-server', container);
   });
 
-  it('an admin sees the twelve categories in s13n0\'s order, each a link to its page', async () => {
+  it('an admin sees the twelve categories under four headings, each a link to its page', async () => {
     renderServer('/server/notification-services');
     await screen.findByRole('button', { name: 'Test Connection' });
     expect(entries()).toEqual([
-      'Devices', 'General', 'Notification services', 'Security & privacy', 'Backup & maintenance', 'Channel database',
-      'Scripts', 'Map & tiles', 'Embed', 'Background jobs', 'Integrations', 'Analytics',
+      'General', 'Devices', 'Notification services', 'Map & tiles', 'Channel database', 'Background jobs',
+      'Security & privacy', 'Backup & maintenance', 'Scripts', 'Integrations', 'Embed', 'Analytics',
     ]);
+    expect(within(sidebar()).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Basics', 'Mesh & map', 'Security & backup', 'Extras']);
+    expect(within(within(sidebar()).getByRole('list', { name: 'Security & backup' })).getAllByRole('link')).toHaveLength(2);
     expect(within(sidebar()).getByRole('link', { name: 'Notification services' })).toHaveAttribute('aria-current', 'page');
     expect(within(sidebar()).getByRole('link', { name: 'Map & tiles' })).toHaveAttribute('href', '/server/map');
     expect(within(sidebar()).getByRole('link', { name: 'Background jobs' })).toHaveAttribute('href', '/server/background-jobs');
@@ -36,7 +38,7 @@ describe('b-set-d7-server', () => {
 
   it('a settings viewer sees Security & privacy (its hosted documents, view only) and Map & tiles; Backup is admins only (#6647)', async () => {
     renderServer('/server/backup', { permissions: grants({ read: true }) });
-    await waitFor(() => expect(entries()).toEqual(['Security & privacy', 'Map & tiles']));
+    await waitFor(() => expect(entries()).toEqual(['Map & tiles', 'Security & privacy']));
   });
 
   it('a settings viewer opens Map & tiles from the list, view only', async () => {
@@ -48,7 +50,13 @@ describe('b-set-d7-server', () => {
 
   it('settings:write adds General, Map & tiles, Background jobs and Integrations (today\'s writer rows)', async () => {
     renderServer('/server/backup', { permissions: grants({ write: true }) });
-    await waitFor(() => expect(entries()).toEqual(['General', 'Security & privacy', 'Map & tiles', 'Background jobs', 'Integrations']));
+    await waitFor(() => expect(entries()).toEqual(['General', 'Map & tiles', 'Background jobs', 'Security & privacy', 'Integrations']));
+  });
+
+  it('a group with nothing to open has no heading', async () => {
+    renderServer('/server/backup', { permissions: grants({ read: true }) });
+    await waitFor(() => expect(entries()).toHaveLength(2));
+    expect(within(sidebar()).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Mesh & map', 'Security & backup']);
   });
 
   it('a direct link to an admin page shows today\'s no-permission state and reads nothing', async () => {
@@ -62,7 +70,16 @@ describe('b-set-d7-server', () => {
     renderServer('/server');
     await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('/server/general'));
     renderServer('/server', { permissions: grants({ read: true }) });
-    await waitFor(() => expect(screen.getAllByTestId('where').at(-1)).toHaveTextContent('/server/security'));
+    await waitFor(() => expect(screen.getAllByTestId('where').at(-1)).toHaveTextContent('/server/map'));
+  });
+
+  it('Find a setting opens settings search, and a hit opens its page', async () => {
+    renderServer('/server/general');
+    fireEvent.click(await within(sidebar()).findByRole('button', { name: /Find a setting/ }));
+    const sheet = await screen.findByRole('dialog', { name: 'Search settings' });
+    fireEvent.change(within(sheet).getByRole('combobox'), { target: { value: 'landing' } });
+    fireEvent.click(await within(sheet).findByRole('option', { name: /Default Landing Page/ }));
+    await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('/server/general'));
   });
 
   it.each([
