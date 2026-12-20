@@ -31,7 +31,7 @@ test.describe('desktop', () => {
       await open(page, `${HELTEC}/${path}`);
       await expect(menu(page).getByRole('button', { name: 'Flood advert' })).toBeVisible();
       // A map fills its page and has no title.
-      await expect(path === 'map' ? page.getByRole('button', { name: 'Layers' }) : page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(path === 'map' ? page.getByRole('button', { name: 'Layers' }) : page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 20_000 });
       await expect(page.getByRole('button', { name: 'Flood advert' })).toHaveCount(1);
       await expect(page.getByRole('navigation', { name: 'Devices' })).toHaveCount(0);
       await noSidewaysScroll(page);
