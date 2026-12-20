@@ -13,6 +13,7 @@
 > | The Workspace keeps every built-in automation listed beside the open one | Moving between them meant going back each time | To send upstream |
 > | Text on coloured items, and coloured text, is readable in every theme in the Workspace | Both were too faint on many colours, worst in the light themes | To send upstream |
 > | Global Settings has one name, grouped pages, a Find a setting button and format examples | It was called Server in one place and Global Settings in others | To send upstream |
+> | Page tabs on phones, with the labelled menu turned on | The pages of a device were two or three taps away | To send upstream |
 > | Publish this fork's own image ([`fork-image.yml`](.github/workflows/fork-image.yml)) | Run the interface changes from a ready-made image. It turns off the in-app update check, which follows upstream's releases | Fork-only |
 
 # MeshMonitor

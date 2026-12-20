@@ -127,7 +127,7 @@
   align-items: center;
   justify-content: center;
   background: var(--color-error);
-  color: var(--on-error, var(--color-bg-sunken));
+  color: var(--on-error);
   font-size: 12px;
   font-weight: 700;
 }
