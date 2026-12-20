@@ -299,7 +299,7 @@ export const BOARDS: Board[] = [
   {
     id: 'c-home-e2-switcher',
     size: 'phone',
-    path: '/source/src-g2/channels',
+    path: '/source/src-g2',
     setup: async (page) => {
       await page.getByRole('button', { name: /switch device/ }).click();
       await page.getByRole('dialog', { name: 'Devices' }).getByText('Athens MQTT').waitFor();
@@ -559,6 +559,7 @@ export const BOARDS: Board[] = [
     path: '/source/src-g2/map',
     setup: async (page) => {
       await page.getByRole('button', { name: 'Layers' }).click();
+      await page.getByTestId('layers-drawer').getByRole('button', { name: /^Overlays/ }).click();
       await page.getByTestId('layers-drawer').getByText('Ducting').waitFor();
     },
   },
@@ -572,7 +573,8 @@ export const BOARDS: Board[] = [
       await page.getByRole('switch', { name: 'Show Neighbor Info' }).click();
       await page.getByTestId('layers-drawer').getByRole('button', { name: 'Close' }).click();
       await page.getByRole('button', { name: 'Hide the node list' }).click();
-      await page.locator('path.neighbor-line').first().click({ force: true });
+      // Markers and controls may lie over the link's middle: send the DOM click to its hit line, as 15-21 does.
+      await page.locator('path.neighbor-line + path').first().dispatchEvent('click');
       await page.getByRole('complementary', { name: 'Neighbour link' }).waitFor();
     },
   },
@@ -596,6 +598,7 @@ export const BOARDS: Board[] = [
     path: '/source/src-g2/map',
     setup: async (page) => {
       await page.getByRole('button', { name: 'Layers' }).click();
+      await page.getByRole('dialog', { name: 'Layers' }).getByRole('button', { name: /^Overlays/ }).click();
       await page.getByRole('dialog', { name: 'Layers' }).getByText('Ducting').waitFor();
     },
   },
@@ -929,6 +932,7 @@ export const BOARDS: Board[] = [
       await page.locator('.leaflet-localMarkers-pane .leaflet-marker-icon').dispatchEvent('click');
       await page.getByText('Candidate site').waitFor();
       await page.getByRole('button', { name: /^Layers/ }).click();
+      await page.getByTestId('layers-drawer').getByRole('button', { name: /^Overlays/ }).click();
       await page.getByTestId('layers-drawer').getByRole('switch', { name: 'GNSS DOP' }).click();
       await page.getByRole('button', { name: /^Layers/ }).click();
       await openTools(page, 'Site Planner');
@@ -1006,6 +1010,7 @@ export const BOARDS: Board[] = [
     setup: async (page) => {
       await openPhoneSheet(page, 'Layers');
       const layers = page.getByRole('dialog', { name: 'Layers' });
+      await layers.getByRole('button', { name: /^Overlays/ }).click();
       await layers.getByRole('switch', { name: 'GNSS DOP' }).click();
       await layers.getByRole('button', { name: 'Close' }).click();
       await openPhoneSheet(page, 'Tools');
@@ -2469,7 +2474,15 @@ async function discoverRepeaters(page: Page) {
 
 /** 8-12 / 8-29: Grouped, and the #athens frame decoded with a key from another source. */
 async function openMcDecode(page: Page) {
-  await page.getByRole('button', { name: 'Grouped' }).click();
+  // Grouped is in Filters, which a phone has in its menu.
+  const filters = page.getByRole('button', { name: 'Filters', exact: true });
+  if (page.viewportSize()!.width < 768) {
+    await page.getByRole('button', { name: /^More/ }).first().click();
+    await page.getByRole('menuitem', { name: 'Filters' }).click();
+  } else await filters.click();
+  await page.getByRole('checkbox', { name: 'Grouped' }).check();
+  if (page.viewportSize()!.width < 768) await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+  else await filters.click();
   await page.getByTestId('mc-packet-row').first().click();
   await page.getByText('#athens · key from source Athens MQTT').waitFor();
   await page.locator('[data-observer]', { hasText: 'Lycabettus Repeater' }).waitFor();
@@ -2567,7 +2580,6 @@ async function queueLoraAndDevice(page: Page) {
   await page.getByLabel('Hop Limit').fill('4');
   const nav = page.getByRole('navigation', { name: 'Settings' });
   await nav.getByRole('link', { name: 'Device', exact: true }).click();
-  await page.getByRole('main').getByRole('link', { name: /^Device/ }).first().click();
   await page.getByLabel(/Rebroadcast Mode/).selectOption('2');
   await nav.getByRole('link', { name: 'LoRa' }).click();
   await page.getByRole('region', { name: 'Unsaved radio changes' }).getByText(/3 changes in LoRa and Device/).waitFor();

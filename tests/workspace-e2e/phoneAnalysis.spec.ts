@@ -25,6 +25,7 @@ test('with the Time Slider and GNSS DOP on, the Link Profile drawer\'s last cont
   const bar = page.getByRole('toolbar', { name: 'Map tools' });
   await bar.getByRole('button', { name: /^Layers/ }).click();
   const layers = page.getByRole('dialog', { name: 'Layers' });
+  await layers.getByRole('button', { name: /^Overlays/ }).click();
   await layers.getByRole('switch', { name: 'GNSS DOP' }).click();
   await layers.getByRole('button', { name: 'Close' }).click();
   await bar.getByRole('button', { name: /^Tools/ }).click();

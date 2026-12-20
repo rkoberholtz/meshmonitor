@@ -28,7 +28,7 @@ for (const viewport of [{ width: 360, height: 740 }, { width: 844, height: 390 }
         { id: 'src-mqtt', name: 'Athens MQTT with an equally long and descriptive name', type: 'mqtt_broker', enabled: true },
       ],
     });
-    await page.goto('/source/src-g2/channels');
+    await page.goto('/source/src-g2');
     await page.waitForLoadState('networkidle');
     const phone = viewport.width < 768;
     await expect(page.getByRole('navigation', { name: 'Tabs' })).toHaveCount(phone ? 1 : 0);
