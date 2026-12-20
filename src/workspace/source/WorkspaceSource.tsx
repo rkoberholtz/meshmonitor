@@ -209,6 +209,7 @@ export default function WorkspaceSource() {
     });
     const channel = splat.match(MC_CHANNEL_PATH);
     const room = splat.match(MC_ROOM_PATH);
+    const dmTo = splat.match(MC_DM_PATH);
     const node = splat.match(NODE_PATH);
     const automations = splat.match(MC_AUTOMATIONS_PATH);
     const mcSecurity = splat.match(SECURITY_PATH);
@@ -219,6 +220,10 @@ export default function WorkspaceSource() {
         ? { kind: 'channel', idx: Number(channel[1]) }
         : room && visible.includes('rooms')
           ? { kind: 'room', key: room[1] }
+          : dmTo && visible.includes('dms')
+            ? { kind: 'dm', key: dmTo[1], draft: draftOf(location.state) }
+          : DMS_PATH.test(splat) && visible.includes('dms')
+            ? { kind: 'dms' }
           : MC_INFO_PATH.test(splat) && visible.includes('info')
             ? { kind: 'info' }
           : MC_PACKETS_PATH.test(splat) && visible.includes('packets')
@@ -261,7 +266,6 @@ export default function WorkspaceSource() {
       );
     }
     const view = resolveMeshCoreView(requested ?? MESHCORE_FALLBACK_VIEW, visible);
-    const dm = splat.match(MC_DM_PATH);
     // Keep the URL on the view the page shows: a forbidden or unknown view, or
     // the `#configuration` deep link, becomes `/source/:id/<view>`.
     const fix = requested !== view;
@@ -273,10 +277,7 @@ export default function WorkspaceSource() {
             meshcore: {
               view,
               onViewChange,
-              dmContact: view === 'dms' && dm ? dm[1] : null,
               dmRequest: location.key,
-              // Security's "Send a DM" hands its notice over in the location state (Task 8.5).
-              dmDraft: view === 'dms' && dm ? draftOf(location.state) : null,
               mapNode: splat.startsWith('map') ? query.get('node') : null,
             },
           })}

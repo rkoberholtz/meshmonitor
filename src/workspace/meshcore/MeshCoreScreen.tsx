@@ -2,7 +2,8 @@
  * The Workspace-native MeshCore screens (Task 7.1): a channel
  * (`/source/:id/channel/:idx`), a room (`room/:key`) and the phone Home (the
  * bare device URL below 768 px); Nodes (`nodes`) and a node's page
- * (`node/:key[/<tab>]`, Task 7.2); a remote target's settings
+ * (`node/:key[/<tab>]`, Task 7.2); a contact's direct messages (`dm/:key`) and
+ * the list to start one from (`dms`); a remote target's settings
  * (`settings[/…]?node=<key>`, Task 7.3, through SettingsFrame); Info (`info`),
  * the packet monitor (`packets`) and Automations (`automations[/<built-in>]`,
  * Task 7.5); the Dashboard (`telemetry`, Task 8.1). Every other MeshCore view stays re-hosted (WorkspaceSource).
@@ -15,7 +16,7 @@
  * the body is a permission note, and an error shows in a bar under the
  * status line with Dismiss.
  */
-import { lazy, useEffect } from 'react';
+import { lazy, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../contexts/AuthContext';
@@ -27,8 +28,11 @@ import type { DashboardSource } from '../../hooks/useDashboardData';
 import { useTxStatus } from '../../hooks/useTxStatus';
 import { appBasename } from '../../init';
 import { useMeshCore } from '../../components/MeshCore/hooks/useMeshCore';
+import { isChannelPseudoKey } from '../../components/MeshCore/meshcoreUnreadStore';
 import { useReadStateSync } from '../../components/MeshCore/hooks/useReadStateSync';
 import MeshCoreChannelThread from './MeshCoreChannelThread';
+import MeshCoreDm from './MeshCoreDm';
+import MeshCoreDmInbox from './MeshCoreDmInbox';
 import MeshCoreHome from './MeshCoreHome';
 import MeshCoreRoom from './MeshCoreRoom';
 import MeshCoreNodesTable from './MeshCoreNodesTable';
@@ -55,6 +59,9 @@ export type MeshCoreScreenKind =
   | { kind: 'home' }
   | { kind: 'channel'; idx: number }
   | { kind: 'room'; key: string }
+  /** A contact's direct messages (`draft`: text to pre-fill), and the list to start one from. */
+  | { kind: 'dm'; key: string; draft: string | null }
+  | { kind: 'dms' }
   | { kind: 'nodes' }
   | { kind: 'node'; key: string; tab: string }
   /** Device settings with a remote target (Task 7.3): `path` follows `/settings/`. */
@@ -116,6 +123,15 @@ function Runtime({ sourceId, deviceName, screen }: { sourceId: string; deviceNam
     if (hasLoadedOnce && contacts.length > 0) queryClient.setQueryData(mcKeys.contacts(sourceId), contacts);
   }, [contacts, hasLoadedOnce, queryClient, sourceId]);
 
+  // A direct message that arrives while a page is open may start a thread the lists beside it do not have yet.
+  const lastDm = meshCore.messages.filter((m) => !!m.toPublicKey && m.messageType !== 'room_post' && !isChannelPseudoKey(m.toPublicKey) && !isChannelPseudoKey(m.fromPublicKey)).at(-1)?.id;
+  const seenDm = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!hasLoadedOnce) return;
+    if (seenDm.current !== undefined && lastDm !== seenDm.current) void queryClient.invalidateQueries({ queryKey: mcKeys.dmPeers(sourceId) });
+    seenDm.current = lastDm ?? '';
+  }, [hasLoadedOnce, lastDm, queryClient, sourceId]);
+
   return (
     <RuntimeContext.Provider value={{ sourceId, deviceName, meshCore, receiveOnly }}>
       {screen.kind === 'settings' ? (
@@ -138,6 +154,10 @@ function Runtime({ sourceId, deviceName, screen }: { sourceId: string; deviceNam
         <StateView kind="loading" page />
       ) : screen.kind === 'channel' ? (
         <MeshCoreChannelThread key={screen.idx} idx={screen.idx} />
+      ) : screen.kind === 'dm' ? (
+        <MeshCoreDm publicKey={screen.key} draft={screen.draft} />
+      ) : screen.kind === 'dms' ? (
+        <MeshCoreDmInbox />
       ) : screen.kind === 'room' ? (
         <MeshCoreRoom key={screen.key} roomKey={screen.key} />
       ) : (

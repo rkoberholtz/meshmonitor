@@ -323,8 +323,9 @@ describe('listFor', () => {
   it.each([
     ['/source/a/channel/2', 'channels'],
     ['/source/a/room/ab12', 'rooms'],
-    // These pages still bring their own list.
-    ['/source/a/dms', null],
+    ['/source/a/dm/ab12', 'dms'],
+    ['/source/a/dms', 'dms'],
+    // The re-hosted page still brings its own list.
     ['/source/a/channels', null],
   ])('MeshCore: %s -> %s', (path, list) => expect(listFor(path, 'meshcore')).toBe(list));
 });

@@ -129,6 +129,20 @@
   font-weight: 700;
 }
 
+/* A long contact list draws only the rows in view. */
+.lazy {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 64px;
+}
+
+.unreadDot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-error);
+}
+
 /* Heard in the last 2 hours (isHeardRecently), as the sidebar's DM rows. */
 .presence {
   position: absolute;

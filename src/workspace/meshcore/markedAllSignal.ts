@@ -1,14 +1,14 @@
 /**
  * "This device's Mark all as Read just ran", from the MeshCore sidebar to the
  * open thread (its sibling under the shell), as Classic's scrollToNewestSignal.
- * A window event carrying the source id and the list marked (channels or
- * rooms); a thread of that kind on that source scrolls to its newest.
+ * A window event carrying the source id and the list marked (channels,
+ * rooms or direct messages); a thread of that kind on that source scrolls to its newest.
  */
 import { useEffect, useRef } from 'react';
 
 const EVENT = 'meshmonitor:meshcore-marked-all';
 
-export type MarkedAllKind = 'channel' | 'room';
+export type MarkedAllKind = 'channel' | 'room' | 'dm';
 
 export function announceMarkedAll(sourceId: string, kind: MarkedAllKind): void {
   window.dispatchEvent(new CustomEvent(EVENT, { detail: { sourceId, kind } }));

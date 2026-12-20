@@ -142,8 +142,8 @@ export type ListKind = 'channels' | 'rooms' | 'dms';
 /** The list a device page has beside the labelled main menu (ListPane), or null. */
 export function listFor(pathname: string, type: string): ListKind | null {
   const page = /^\/source\/[^/]+\/([^/]+)/.exec(pathname)?.[1];
-  // The re-hosted channels, rooms and dms pages bring a list of their own.
-  if (type === 'meshcore') return page === 'channel' ? 'channels' : page === 'room' ? 'rooms' : null;
+  // The re-hosted channels and rooms pages bring a list of their own.
+  if (type === 'meshcore') return page === 'channel' ? 'channels' : page === 'room' ? 'rooms' : page === 'dm' || page === 'dms' ? 'dms' : null;
   if (!isMeshtasticFamily(type)) return null;
   if (page === 'channels' || page === 'channel') return 'channels';
   return page === 'dms' || page === 'dm' ? 'dms' : null;

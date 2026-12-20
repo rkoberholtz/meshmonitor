@@ -11,7 +11,7 @@
  * - Rooms: green dot logged in, amber ring saved password, grey ring not
  *   logged in; the ⋯ holds Sort rooms by and Mark all as Read.
  * - Direct messages: the threads with history, newest first; each opens
- *   today's DM view on that contact (Ruling 7.1 DM), then "Message a node".
+ *   its conversation, with "Message a node" (first in the pane).
  *
  * Sorting and marking read stay in MeshMonitor (localStorage and the read
  * state); nothing here sends on the mesh. Rows follow today's view gates.
@@ -44,7 +44,7 @@ import { advertHasPosition } from '../../utils/meshcoreAdvertPosition';
 import { announceMarkedAll } from './markedAllSignal';
 import RowMenu, { type RowMenuItem } from '../patterns/RowMenu';
 import Sheet from '../patterns/Sheet';
-import { useDeviceTab } from '../shell/deviceTabs';
+import { useDeviceTab, type ListKind } from '../shell/deviceTabs';
 import type { WorkspaceSource } from '../shell/useWorkspaceSources';
 import { channelKind, channelName, roomLabel } from './meshcoreLabels';
 import { useRoomSessions } from './roomSessions';
@@ -83,7 +83,7 @@ interface MeshCoreSidebarProps {
   /** `home`: the phone Home's tiles and 52 px rows (8-16). */
   variant?: 'sidebar' | 'home';
   /** One list by itself, in the pane beside the labelled main menu (ListPane). */
-  only?: 'channels' | 'rooms';
+  only?: ListKind;
 }
 
 export default function MeshCoreSidebar({ source, onNavigate, variant = 'sidebar', only }: MeshCoreSidebarProps) {
@@ -177,7 +177,10 @@ export default function MeshCoreSidebar({ source, onNavigate, variant = 'sidebar
   const unreadDmEntries = dms
     .filter((p) => p.lastMessageAt > (dmLastRead[p.publicKey] ?? 0))
     .map((p) => ({ kind: 'meshcore_dm' as const, key: p.publicKey, ts: p.lastMessageAt }));
-  const markAllDms = () => markManyRead(sourceId, unreadDmEntries);
+  const markAllDms = () => {
+    markManyRead(sourceId, unreadDmEntries);
+    announceMarkedAll(sourceId, 'dm');
+  };
 
   const channelSortItem = (mode: ChannelSortMode, key: string, fallback: string): RowMenuItem => ({
     key: mode,
@@ -298,6 +301,15 @@ export default function MeshCoreSidebar({ source, onNavigate, variant = 'sidebar
     </div>
   );
 
+  const messageANode = (
+    <li>
+      <NavLink to={tab('dms')!} end className={({ isActive }) => row(isActive)} onClick={onNavigate}>
+        <span className={listStyles.hash} aria-hidden="true"><UiIcon name="plus" size={14} /></span>
+        <span className={listStyles.name}>{t('workspace.shell.message_a_node')}</span>
+      </NavLink>
+    </li>
+  );
+
   return (
     <div className={styles.lists} data-variant={only ? 'pane' : variant}>
       {!only && <PublicInstanceNotice />}
@@ -329,7 +341,7 @@ export default function MeshCoreSidebar({ source, onNavigate, variant = 'sidebar
         </ul>
       )}
 
-      {tab('channels') && only !== 'rooms' && (
+      {tab('channels') && (!only || only === 'channels') && (
         <section className={styles.section}>
           {heading(t('channels.title'), lists.unreadChannels.size > 0, { label: t('workspace.meshcore.channels_menu'), items: channelMenu })}
           <ul className={listStyles.list}>
@@ -362,7 +374,7 @@ export default function MeshCoreSidebar({ source, onNavigate, variant = 'sidebar
         </section>
       )}
 
-      {visible.includes('rooms') && only !== 'channels' && (
+      {visible.includes('rooms') && (!only || only === 'rooms') && (
         <section className={styles.section}>
           {heading(t('meshcore.nav.rooms', 'Rooms'), unreadRoomKeys.size > 0, {
             label: t('meshcore.rooms.order.sort_by', 'Sort rooms by'),
@@ -398,15 +410,16 @@ export default function MeshCoreSidebar({ source, onNavigate, variant = 'sidebar
         </section>
       )}
 
-      {tab('dms') && !only && (
+      {tab('dms') && (!only || only === 'dms') && (
         <section className={styles.section}>
-          {heading(t('workspace.shell.direct_messages'), lists.unreadDms.size > 0, {
+          {heading(t(only ? 'workspace.menu.messages' : 'workspace.shell.direct_messages'), lists.unreadDms.size > 0, {
             label: t('workspace.meshcore.dms_menu'),
             items: [
               { key: 'read', label: t('channels.mark_all_read_button', 'Mark all as Read'), icon: 'checkAll', disabled: unreadDmEntries.length === 0, onSelect: markAllDms },
             ],
           })}
           <ul className={listStyles.list}>
+            {only && messageANode}
             {dms.map((p) => {
               const unread = lists.unreadDms.has(p.publicKey);
               return (
@@ -423,12 +436,7 @@ export default function MeshCoreSidebar({ source, onNavigate, variant = 'sidebar
                 </li>
               );
             })}
-            <li>
-              <NavLink to={tab('dms')!} end className={({ isActive }) => row(isActive)} onClick={onNavigate}>
-                <span className={listStyles.hash} aria-hidden="true"><UiIcon name="plus" size={14} /></span>
-                <span className={listStyles.name}>{t('workspace.shell.message_a_node')}</span>
-              </NavLink>
-            </li>
+            {!only && messageANode}
           </ul>
         </section>
       )}

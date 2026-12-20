@@ -148,7 +148,7 @@ describe('WorkspaceApp routes (spec §5.5)', () => {
     [`${g2}/dms`, 'dm-inbox'],
     [`/source/${SOURCE_IDS.mqtt}/dms`, 'dm-inbox'],
     [g2, 'app'],
-    [`${heltec}/dms`, 'meshcore'],
+    [`${heltec}/channels`, 'meshcore'],
     // A MeshCore channel and room are the Workspace's own screens (Task 7.1); every other view stays re-hosted.
     [`${heltec}/room/r1`, 'meshcore-screen'],
     [`${heltec}/channel/1`, 'meshcore-screen'],
@@ -405,7 +405,6 @@ describe('redirects', () => {
 describe('MeshCore and Reticulum views come from the URL', () => {
   it.each([
     [`${heltec}/channels`, 'channels'],
-    [`${heltec}/dm/abcd`, 'dms'],
     [`${heltec}/`, 'nodes'],
   ])('%s → %s', async (route, view) => {
     renderAt(route);
@@ -414,16 +413,15 @@ describe('MeshCore and Reticulum views come from the URL', () => {
     expect(realUrl()).toBe(route);
   });
 
-  it('a MeshCore DM URL opens today\'s DM view on that contact (Task 7.1)', async () => {
-    renderAt(`${heltec}/dm/abcd`);
-    await expectPage('meshcore');
-    expect(screen.getByTestId('dm-contact')).toHaveTextContent('abcd');
-    // A second visit to the same URL (the sidebar row again) is a new request, so the page re-selects it.
-    const first = screen.getByTestId('dm-request').textContent;
-    goTo(`${heltec}/dm/abcd`);
-    await waitFor(() => expect(screen.getByTestId('dm-request').textContent).not.toBe(first));
-    expect(screen.getByTestId('dm-contact')).toHaveTextContent('abcd');
-    expect(mounts.meshcore).toBe(1);
+  it.each([
+    [`${heltec}/dm/abcd`, 'dm'],
+    [`${heltec}/dms`, 'dms'],
+  ])('%s is the Workspace\'s own page; the Classic one is not mounted', async (route, view) => {
+    renderAt(route);
+    await expectPage('meshcore-screen');
+    expect(screen.getByTestId('view')).toHaveTextContent(view);
+    expect(realUrl()).toBe(route);
+    expect(mounts.meshcore).toBeUndefined();
   });
 
   it.each([
