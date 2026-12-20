@@ -165,7 +165,7 @@ describe('the labelled main menu', () => {
       </ToastProvider>,
       { route: '/you/layout', fixtures: store.fixtures },
     );
-    const select = await screen.findByRole('combobox', { name: 'Navigation on wide screens' });
+    const select = await screen.findByRole('combobox', { name: 'Navigation' });
     await waitFor(() => expect(select).toBeEnabled());
     fireEvent.change(select, { target: { value: 'menu' } });
     expect(await menu()).toBeInTheDocument();

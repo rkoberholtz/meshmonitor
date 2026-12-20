@@ -24,6 +24,7 @@ import StateView from './patterns/StateView';
 import ToastHost from './patterns/ToastHost';
 import { useIsPhone } from './shell/useIsPhone';
 import WorkspaceSource from './source/WorkspaceSource';
+import MorePage from './shell/MorePage';
 import YouHome from './you/YouHome';
 import SignInPage from './auth/SignInPage';
 import LayoutPage from './you/LayoutPage';
@@ -121,6 +122,8 @@ function WorkspaceRoutes() {
           <Route path="server/*" element={<ServerRoutes />} />
           <Route path="you" element={<YouHome />} />
           {/* Other You categories are Phase 6's. */}
+          {/* The phone's More tab (the labelled menu's page tabs). */}
+          <Route path="you/more" element={<MorePage />} />
           <Route path="you/layout" element={<LayoutPage />} />
           <Route path="you/notifications" element={<YouNotifications />} />
           {/* Sign-in & security, API Token and Change password (Task 6.1), with no Classic dialog mounted (Ruling AD). */}
