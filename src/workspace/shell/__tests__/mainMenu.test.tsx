@@ -5,8 +5,6 @@
  * rail, names every page, and opens a list beside it only where the page has
  * one. At 768–1023 px it is slim, and the list opens over the page.
  */
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { beforeEach, describe, it, expect } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { renderWorkspace, type RenderWorkspaceOptions } from '../../test/renderWorkspace';
@@ -80,49 +78,50 @@ describe('the labelled main menu', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('shows a card per device on the Overview, and the pages along the top', async () => {
+  it('keeps the device page’s menu on the Overview: Overview open, All devices in the switcher, the pages by name', async () => {
     renderMenu('/overview');
-    // The bar first: until the preferences load, the rail has the same name.
-    await screen.findByRole('navigation', { name: 'All devices' });
-    const cards = screen.getByRole('navigation', { name: 'Devices' });
-    expect(await within(cards).findByRole('link', { name: /^All devices.*4 of 5 connected/ })).toHaveAttribute('aria-current', 'true');
-    const g2 = within(cards).getByRole('link', { name: /^Station G2/ });
-    expect(g2).toHaveAttribute('href', G2);
-    await waitFor(() => expect(g2).toHaveTextContent(/Connected.*12/));
-    expect(await within(cards).findByRole('link', { name: /^Heltec MeshCore.*, 2 unread/ })).toBeInTheDocument();
-    expect(within(cards).getByRole('link', { name: 'Add device' })).toBeInTheDocument();
-
-    const bar = screen.getByRole('navigation', { name: 'All devices' });
-    expect(within(bar).getAllByRole('link').map((a) => a.textContent)).toEqual(['Map', 'Messages', 'Telemetry', 'Packets']);
-    expect(within(bar).getByRole('link', { name: 'Map' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull();
+    const nav = await menu();
+    expect(within(nav).getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'true');
+    const button = within(nav).getByRole('button', { name: /^All devices, switch device/ });
+    await waitFor(() => expect(button).toHaveTextContent('4 of 5 connected'));
+    // Each device row has its own unread; the switcher does not add them up here.
+    await within(nav).findByRole('link', { name: /^Heltec MeshCore.*2 unread/ });
+    expect(button).toHaveAccessibleName('All devices, switch device');
+    const pages = within(nav).getByRole('list', { name: 'Monitor' });
+    expect(within(pages).getAllByRole('link').map((a) => a.textContent)).toEqual(['Map', 'Messages', 'Telemetry', 'Packets', 'Dashboard']);
+    expect(within(pages).getByRole('link', { name: 'Map' })).toHaveAttribute('aria-current', 'page');
+    expect(within(pages).getByRole('button', { name: 'More' })).toBeInTheDocument();
+    expect(within(nav).getAllByRole('link', { current: 'page' })).toHaveLength(1);
+    // No bar along the top any more.
+    expect(screen.queryByRole('navigation', { name: 'All devices' })).toBeNull();
   });
 
-  it('leaves room under the bar for pages that scroll with the window', () => {
-    // Telemetry and Reports are in normal flow: without this the bar covers their titles.
-    const css = readFileSync(resolve('src/workspace/shell/WorkspaceShell.module.css'), 'utf8');
-    expect(/\.barred \{([^}]*)\}/.exec(css)?.[1]).toContain('padding-top: var(--app-header-height)');
+  it('lists the devices as the switcher does, and opens the same page on one', async () => {
+    renderMenu('/overview/map');
+    const list = within(await menu()).getByRole('list', { name: 'Devices' });
+    const g2 = await within(list).findByRole('link', { name: /^Station G2, Meshtastic · Connected/ });
+    await waitFor(() => expect(g2).toHaveAttribute('href', `${G2}/map`));
+    expect(g2).toHaveTextContent('SG');
+    expect(await within(list).findByRole('link', { name: /^Heltec MeshCore, MeshCore · Connected, 2 unread/ })).toBeInTheDocument();
+    expect(within(list).getByRole('link', { name: 'Add device' })).toHaveAttribute('href', '/server/devices?add=1');
   });
 
-  it('names the current page on More, and opens others from it, without the install-wide tools', async () => {
+  it('names the open page on More, and opens the others from it, without the install-wide tools', async () => {
     renderMenu('/reports/solar');
-    const bar = await screen.findByRole('navigation', { name: 'All devices' });
-    expect(within(bar).queryByRole('link', { current: 'page' })).toBeNull();
-    fireEvent.click(within(bar).getByRole('button', { name: 'Analysis & Reports' }));
+    const pages = within(await menu()).getByRole('list', { name: 'Monitor' });
+    expect(within(pages).queryByRole('link', { current: 'page' })).toBeNull();
+    fireEvent.click(within(pages).getByRole('button', { name: 'Analysis & Reports' }));
     expect(screen.queryByRole('menuitem', { name: 'Users' })).toBeNull();
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Dashboard' }));
-    expect(await within(bar).findByRole('button', { name: 'Dashboard' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Map Analysis' }));
+    expect(await within(pages).findByRole('button', { name: 'Map Analysis' })).toBeInTheDocument();
   });
 
   it('keeps device management from viewers who are not admins', async () => {
     renderMenu('/overview', { permissions: { isAdmin: false, bySource: { [SOURCE_IDS.g2]: { nodes: { read: true, write: false } } } } } as RenderWorkspaceOptions);
-    // The bar first: until the preferences load, the rail has the same name.
-    await screen.findByRole('navigation', { name: 'All devices' });
-    const cards = screen.getByRole('navigation', { name: 'Devices' });
-    await within(cards).findByRole('link', { name: /^Station G2/ });
-    expect(within(cards).queryByRole('link', { name: 'Add device' })).toBeNull();
-    expect(within(cards).queryByRole('link', { name: 'Manage devices' })).toBeNull();
-    expect(within(cards).queryByRole('link', { name: /^Rooftop RAK/ })).toBeNull();
+    const list = within(await menu()).getByRole('list', { name: 'Devices' });
+    await within(list).findByRole('link', { name: /^Station G2/ });
+    expect(within(list).queryByRole('link', { name: 'Add device' })).toBeNull();
+    expect(within(list).queryByRole('link', { name: /^Rooftop RAK/ })).toBeNull();
   });
 
   it('keeps the settings list beside the menu', async () => {
@@ -211,8 +210,11 @@ describe('the labelled main menu', () => {
   it('slim: lists the all-devices pages on the Overview', async () => {
     renderMenu('/overview/packets', { width: 820 });
     const nav = await menu();
-    expect(within(nav).getByRole('link', { name: 'Unified Packets' })).toHaveAttribute('aria-current', 'page');
-    expect(within(nav).getByRole('button', { name: /^Devices, switch device/ })).toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: 'Packets' })).toHaveAttribute('aria-current', 'page');
+    expect(within(nav).getByRole('link', { name: 'Map Analysis' })).toBeInTheDocument();
+    expect(within(nav).getByRole('button', { name: /^All devices, switch device/ })).toBeInTheDocument();
+    // The slim menu has no room for the device rows: the switcher has them.
+    expect(within(nav).queryByRole('list', { name: 'Devices' })).toBeNull();
   });
 
   it('is what a viewer who never chose gets', async () => {

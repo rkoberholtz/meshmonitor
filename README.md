@@ -17,7 +17,7 @@ Most of it is in the **Workspace** layout (You › Layout). [See every differenc
 **Finding your way around.** This is on by default here; You › Layout › Navigation brings back upstream's device icons (the Home tab on a phone):
 
 - **Labelled main menu:** every page has its name in one menu, in place of the icon rail and the mixed sidebar. On a tablet held upright it is slim, with the names under the icons. Reticulum devices use the new frame but keep their own page list inside it.
-- **Device cards:** the all-devices pages list each device with its state, active nodes and unread count, with the pages along the top.
+- **Overview:** the all-devices pages keep a device page's menu, so opening the Overview changes only its middle. Map, Messages, Telemetry, Packets and Dashboard are listed by name, the rest under More. The devices are listed as the device switcher lists them, with their state and unread count, and open on the page you were looking at. On a phone, the Overview is the same two lists in place of tiles.
 - **One menu for both radio types:** MeshCore and Meshtastic devices list their pages in the same order, under the same names. MeshCore adds Rooms. Channels and Rooms open on the last one you used, and Messages keeps its list beside the conversation.
 - **MeshCore adverts in one place:** Advert and Flood advert sit under the device's name on every page, in one style, and on the phone's home screen. Flood advert still asks first.
 - **Page tabs on phones:** Map, Channels, Messages, Dashboard and More. Tap a channel's name to switch channel. Long names go on to a second line instead of being cut off.
@@ -90,6 +90,12 @@ Sample data. The light theme pictures use the device icons.
 | Before | After |
 | --- | --- |
 | <img src="docs/images/fork/devcfg-before.webp" alt="A MeshCore radio's settings before: one long list, with TX power as a page holding one setting"> | <img src="docs/images/fork/devcfg-after.webp" alt="A MeshCore radio's settings after: pages under Radio, Messages, Security and privacy, Display and alerts and Maintenance, with the radio settings and transmit power on one page"> |
+
+**Overview: the device page's menu, with the devices as the switcher lists them**
+
+| Before | After |
+| --- | --- |
+| <img src="docs/images/fork/overview-before.webp" alt="The Overview before: a wider column of device cards and the pages as tabs along the top"> | <img src="docs/images/fork/overview-after.webp" alt="The Overview after: the device page's menu with Overview open, the pages under Monitor, and the devices with their coloured squares, state and unread"> |
 
 **MeshCore: the same menu, with the Advert buttons in it**
 

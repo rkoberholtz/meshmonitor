@@ -76,6 +76,32 @@ export function statusLabel(t: TFunction, status: WorkspaceSource['status']): st
 export const isReceiveOnly = (s: WorkspaceSource, sending: ReadonlySet<string>) =>
   (s.type === 'mqtt_broker' && !sending.has(s.id)) || isMeshCoreMqttFedSourceType(s.type) || s.radio?.receiveOnly === true;
 
+const TYPE_KEYS: Record<string, string> = {
+  meshtastic_tcp: 'meshtastic',
+  meshtastic_mqtt: 'meshtastic',
+  meshcore: 'meshcore',
+  meshcore_mqtt: 'meshcore_mqtt',
+  meshcore_mqtt_broker: 'meshcore_mqtt',
+  reticulum: 'reticulum',
+  mqtt_broker: 'mqtt_broker',
+  mqtt_bridge: 'mqtt_bridge',
+};
+
+/**
+ * A device's second line in the switcher and on the Overview: its type and
+ * state. A Reticulum device says what it carries rather than "Connected"
+ * (board c-home-e2-switcher); `short` keeps "Connected" and folds Receive-only
+ * into the line, for the narrow menu.
+ */
+export function deviceLine(t: TFunction, s: WorkspaceSource, opts: { short?: boolean; receiveOnly?: boolean } = {}): string {
+  const type = TYPE_KEYS[s.type] ? t(`workspace.switcher.type.${TYPE_KEYS[s.type]}`) : s.type;
+  const connected = s.status === 'connected';
+  const state = opts.short
+    ? connected && opts.receiveOnly ? t('workspace.switcher.receive_only') : statusLabel(t, s.status)
+    : s.type === 'reticulum' && connected ? t('workspace.switcher.lxmf') : statusLabel(t, s.status);
+  return `${type} · ${state}`;
+}
+
 /** The Overview's status line: "All devices · 4 of 5 connected", over the enabled devices the viewer can read. */
 export function overviewStatus(t: TFunction, sources: WorkspaceSource[]): string {
   const enabled = sources.filter((s) => s.status !== 'disabled');
