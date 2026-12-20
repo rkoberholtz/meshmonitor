@@ -1,6 +1,6 @@
 /**
  * The labelled main menu (`workspace.navigation` = `menu`), in the device
- * rail's place: the open device and a switcher, message search,
+ * rail's place: the Overview, the open device and a switcher, message search,
  * every page of that device by name in groups, then the account. Channels and
  * Messages open their list in a pane beside it (ListPane).
  *
@@ -74,13 +74,20 @@ export default function MainMenu({ sources, source, openId, onSearch, slim = nul
   const { t } = useTranslation();
   const [switching, setSwitching] = useState(false);
   const [mac] = useState(isMac);
-  const name = source?.name ?? t('workspace.shell.overview');
+  const name = source?.name ?? t('workspace.shell.devices');
   // Unread on the devices you are not looking at; the open one's is on its own rows.
   const elsewhere = sources.filter((s) => s.status !== 'disabled' && s.id !== source?.id).reduce((a, s) => a + s.unread, 0);
 
   return (
     <SlimContext.Provider value={slim}>
     <nav className={styles.menu} data-slim={slim ? '' : undefined} aria-label={t('workspace.menu.label')}>
+      {/* Above the device: it spans them all. Without one, the pages below are the Overview's own. */}
+      {source && (
+        <Link to="/overview" className={`${slim ? styles.slimRow : frame.row} ${styles.overview}`}>
+          <UiIcon name="globe" size={slim ? 20 : 18} />
+          <span className={slim ? styles.slimLabel : frame.label}>{t('workspace.shell.overview')}</span>
+        </Link>
+      )}
       <button
         type="button"
         className={styles.switcher}
@@ -97,7 +104,7 @@ export default function MainMenu({ sources, source, openId, onSearch, slim = nul
         {elsewhere > 0 && <Badge count={elsewhere} />}
         <UiIcon name="chevronDown" size={slim ? 14 : 18} />
       </button>
-      <DeviceSwitcherSheet open={switching} onClose={() => setSwitching(false)} sources={sources} openId={openId} overviewActive={!source} side="left" />
+      <DeviceSwitcherSheet open={switching} onClose={() => setSwitching(false)} sources={sources} openId={openId} overviewActive={null} side="left" />
       {source ? <div className={styles.status}><DeviceTools source={source} dotOnly={!!slim} /></div> : !slim && <p className={styles.summary}>{overviewStatus(t, sources)}</p>}
 
       <div className={styles.body}>

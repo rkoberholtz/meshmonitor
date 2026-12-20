@@ -14,6 +14,7 @@ import { SOURCE_IDS } from '../../__fixtures__/athens';
 import { prefsFixture } from '../../__fixtures__/prefsFixture';
 import { ToastProvider } from '../../../components/ToastContainer';
 import LayoutPage from '../../you/LayoutPage';
+import { DEFAULT_NAV_STYLE, setDefaultNavStyleForTests } from '../navStyleDefault';
 import WorkspaceShell from '../WorkspaceShell';
 import { listFor } from '../deviceTabs';
 
@@ -159,10 +160,16 @@ describe('the labelled main menu', () => {
     expect(within(list).getAllByRole('link').map((a) => a.textContent)).toEqual(['Automation Engine']);
   });
 
-  it('opens the device list at its own side', async () => {
+  it('opens the device list at its own side, devices only, with the Overview above it in the menu', async () => {
     renderMenu(`${G2}/nodes`);
-    fireEvent.click(within(await menu()).getByRole('button', { name: /switch device/ }));
-    expect(await screen.findByRole('dialog', { name: 'Devices' })).toHaveAttribute('data-side', 'left');
+    const overview = within(await menu()).getByRole('link', { name: 'Overview' });
+    const button = within(await menu()).getByRole('button', { name: /switch device/ });
+    expect(overview).toHaveAttribute('href', '/overview');
+    expect(overview.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(button);
+    const list = await screen.findByRole('dialog', { name: 'Devices' });
+    expect(list).toHaveAttribute('data-side', 'left');
+    expect(within(list).queryByRole('link', { name: /^Overview/ })).toBeNull();
   });
 
   it('is slim at 768–1023 px, and an item with a list opens it over the page', async () => {
@@ -200,7 +207,14 @@ describe('the labelled main menu', () => {
     renderMenu('/overview/packets', { width: 820 });
     const nav = await menu();
     expect(within(nav).getByRole('link', { name: 'Unified Packets' })).toHaveAttribute('aria-current', 'page');
-    expect(within(nav).getByRole('button', { name: /^Overview, switch device/ })).toBeInTheDocument();
+    expect(within(nav).getByRole('button', { name: /^Devices, switch device/ })).toBeInTheDocument();
+  });
+
+  it('is what a viewer who never chose gets', async () => {
+    setDefaultNavStyleForTests(DEFAULT_NAV_STYLE);
+    renderMenu(`${G2}/nodes`, { prefs: {} });
+    expect(await menu()).toBeInTheDocument();
+    expect(rail()).toBeNull();
   });
 
   it('gives way to the rail for whoever chose the device icons', async () => {

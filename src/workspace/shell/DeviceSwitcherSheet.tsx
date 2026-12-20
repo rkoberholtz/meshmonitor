@@ -22,7 +22,8 @@ interface DeviceSwitcherSheetProps {
   onClose(): void;
   sources: WorkspaceSource[];
   openId: string | null;
-  overviewActive: boolean;
+  /** Null leaves Overview out: the labelled menu and the phone's More page list it themselves. */
+  overviewActive: boolean | null;
   side?: SheetProps['side'];
 }
 
@@ -53,7 +54,7 @@ export default function DeviceSwitcherSheet({ open, onClose, sources, openId, ov
 
   return (
     <Sheet open={open} onClose={onClose} side={side} title={t('workspace.shell.devices')}>
-      <TwoLineRow
+      {overviewActive !== null && <TwoLineRow
         to="/overview"
         onClick={onClose}
         active={overviewActive}
@@ -61,8 +62,8 @@ export default function DeviceSwitcherSheet({ open, onClose, sources, openId, ov
         title={t('workspace.shell.overview')}
         subtitle={t('workspace.switcher.overview_subtitle')}
         trailing={<UiIcon name="chevronRight" size={18} />}
-      />
-      <h3 className={styles.label}>{t('workspace.shell.devices')}</h3>
+      />}
+      {overviewActive !== null && <h3 className={styles.label}>{t('workspace.shell.devices')}</h3>}
       <div className={styles.devices}>
         {sources
           .filter((s) => s.status !== 'disabled')
