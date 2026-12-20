@@ -118,7 +118,9 @@ jobs:
         # 20.x was test-only, and the ecosystem has moved past it: node-gyp 13
         # and its bundled undici require >=22, so a native rebuild of
         # better-sqlite3 now fails outright on Node 20.
-        node-version: [22.x, 24.x, 25.x]
+        # Fork: pushes to `develop` test only Node 24, the version the fork's
+        # image ships. Pull requests still run all three.
+        node-version: ${{ fromJSON((github.event_name == 'push' && github.ref == 'refs/heads/develop') && '["24.x"]' || '["22.x", "24.x", "25.x"]') }}
 
     steps:
       - name: Checkout code
@@ -173,7 +175,7 @@ jobs:
     if: always()
     strategy:
       matrix:
-        node-version: [22.x, 24.x, 25.x]
+        node-version: ${{ fromJSON((github.event_name == 'push' && github.ref == 'refs/heads/develop') && '["24.x"]' || '["22.x", "24.x", "25.x"]') }}
     steps:
       - name: Check shard results
         run: |
