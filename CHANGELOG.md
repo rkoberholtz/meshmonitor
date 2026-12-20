@@ -15,11 +15,12 @@ Changes in this fork, on top of upstream 4.18.4-rc1.
 - Workspace: the built-in automations stay listed beside the open one, with On or Off for each and a Tokens button.
 - Workspace: the Security page lists every finding as its own row.
 - Workspace: the map's node list stands beside the map, and its layer groups fold and show what is on.
-- Workspace: the Devices page shows the navigation and a page header, like every other page.
+- Workspace: with the labelled menu, the all-devices pages list every device as a card, with the pages along the top.
 - Workspace: an optional labelled main menu in place of the icon rail. Turn it on under You › Layout.
 - This fork's own container image, `ghcr.io/rkoberholtz/meshmonitor`, for amd64 and arm64. The in-app update check is off by default in it, because that check follows upstream's releases.
 
 ### Fixed
+- Workspace: text on a hovered row stays readable in every theme.
 - Workspace: coloured text, and text on coloured badges, buttons and device squares, is readable in all 15 themes.
 - Muted and faint text is readable in all 15 themes.
 - Text on coloured buttons and badges is readable in all 15 themes.

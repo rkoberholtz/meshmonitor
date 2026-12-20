@@ -1,23 +1,101 @@
-> **Fork of [Yeraze/meshmonitor](https://github.com/Yeraze/meshmonitor)** (tracking `main`, last synced `c771b3ac4`, 2026-12-19).
-> This fork improves the web interface. It is not the official MeshMonitor; report problems with these changes here, not upstream.
->
-> | Change | Why | Status |
-> | --- | --- | --- |
-> | Pinch-zoom, a named Send button, and theme colours for links, the configuration status box and Retry buttons | Accessibility and legibility | To send upstream |
-> | Readable text on filled buttons and badges in every theme | Black or white text was too faint on some fills, worst in the light themes | To send upstream |
-> | Darker or lighter muted and faint text, per theme | Small secondary text was hard to read in most themes | To send upstream |
-> | An optional labelled main menu in the Workspace (You › Layout) | Icons alone are hard to learn; every page is named and one click away | To send upstream |
-> | The Workspace Devices page has the navigation and page header of every other page | It was a dead end with its own layout | To send upstream |
-> | The Workspace map has its node list beside it, and folded layer groups that show what is on | Finding a node meant leaving the map, and the layer list was long | To send upstream |
-> | The Workspace Security page lists every finding as its own row | Findings were hidden behind counts | To send upstream |
-> | The Workspace keeps every built-in automation listed beside the open one | Moving between them meant going back each time | To send upstream |
-> | Text on coloured items, and coloured text, is readable in every theme in the Workspace | Both were too faint on many colours, worst in the light themes | To send upstream |
-> | Global Settings has one name, grouped pages, a Find a setting button and format examples | It was called Server in one place and Global Settings in others | To send upstream |
-> | Page tabs on phones, with the labelled menu turned on | The pages of a device were two or three taps away | To send upstream |
-> | The Workspace device settings list shows what each group holds, which modules are on and waiting edits | The groups hid their pages, and Reload and Import or export were hard to find | To send upstream |
-> | Publish this fork's own image ([`fork-image.yml`](.github/workflows/fork-image.yml)) | Run the interface changes from a ready-made image. It turns off the in-app update check, which follows upstream's releases | Fork-only |
-
 # MeshMonitor
+
+<!-- fork-features:start -->
+[![Fork image](https://github.com/rkoberholtz/meshmonitor/actions/workflows/fork-image.yml/badge.svg?branch=develop)](https://github.com/rkoberholtz/meshmonitor/actions/workflows/fork-image.yml)
+
+> [!NOTE]
+> **This is a fork of [Yeraze/meshmonitor](https://github.com/Yeraze/meshmonitor)** (tracking `main`, last synced `c771b3ac4`, 2026-12-19).
+> It improves the web interface. It is not the official MeshMonitor, so report problems with these changes here, not upstream.
+> Everything after this section is upstream's README.
+
+**Image:** `ghcr.io/rkoberholtz/meshmonitor:edge` (amd64 and arm64), built from the `develop` branch by [`fork-image.yml`](.github/workflows/fork-image.yml). `develop` follows upstream's unreleased `main`, so back up your data before you switch. The in-app update check is off in this image, because it follows upstream's releases.
+
+### What this fork changes
+
+Most of it is in the **Workspace** layout (You › Layout). [See every difference from upstream](https://github.com/rkoberholtz/meshmonitor/compare/main...develop).
+
+**Finding your way around**, with **Labelled menu** (**Page tabs** on a phone) chosen under You › Layout › Navigation. It is off by default:
+
+- **Labelled main menu:** every page has its name in one menu, in place of the icon rail and the mixed sidebar.
+- **Device cards:** the all-devices pages list each device with its state, active nodes and unread count, with the pages along the top.
+- **Page tabs on phones:** Map, Channels, Messages, Dashboard and More. Tap a channel's name to switch channel.
+
+**Redesigned Workspace pages**
+
+- **Map:** the node list stands beside the map instead of over it, and the layer groups fold and show what is on.
+- **Security:** one row for every node that needs a look, with its problem and actions, and a filter by issue.
+- **Device setup:** the settings list shows what each group holds, which modules are on, and how many edits are waiting. Reload and Import or export are at the top.
+- **Automation:** all the built-in automations stay listed beside the open one, with On or Off for each. A Tokens button lists what a message can contain.
+- **Global Settings:** one name instead of two, four groups, a Find a setting button, and live examples of the time and date formats.
+
+**Readable in every theme**
+
+- **Contrast:** muted text, coloured text, text on buttons and badges, and text on hovered rows were adjusted toward the 4.5:1 accessibility minimum, and tests hold the theme colours to it in all 15 built-in themes. The muted text and button colours apply in Classic too.
+- **Accessibility fixes:** pages can be pinch-zoomed, the Send button has a name for screen readers, and several links and buttons follow the theme.
+
+### Before and after
+
+Sample data. The dark "after" pictures have the labelled menu turned on.
+
+**Labelled main menu**
+
+| Before | After |
+| --- | --- |
+| <img src="docs/images/fork/menu-before.webp" alt="A channel with the main navigation, before"> | <img src="docs/images/fork/menu-after.webp" alt="A channel with the main navigation, after"> |
+
+**Map**
+
+| Before | After |
+| --- | --- |
+| <img src="docs/images/fork/map-before.webp" alt="The device map and its node list, before"> | <img src="docs/images/fork/map-after.webp" alt="The device map and its node list, after"> |
+
+**Security**
+
+| Before | After |
+| --- | --- |
+| <img src="docs/images/fork/security-before.webp" alt="The Security page, before"> | <img src="docs/images/fork/security-after.webp" alt="The Security page, after"> |
+
+**Phone tabs**
+
+| Before | After |
+| --- | --- |
+| <img src="docs/images/fork/phone-before.webp" width="300" alt="A channel on a phone, before"> | <img src="docs/images/fork/phone-after.webp" width="300" alt="A channel on a phone, after"> |
+
+<details>
+<summary><b>More comparisons:</b> device cards, Device setup, Automation, Global Settings and the light theme</summary>
+
+**Device cards on the all-devices pages**
+
+| Before | After |
+| --- | --- |
+| <img src="docs/images/fork/devices-before.webp" alt="The all-devices map, before"> | <img src="docs/images/fork/devices-after.webp" alt="The all-devices map, after"> |
+
+**Device setup**
+
+| Before | After |
+| --- | --- |
+| <img src="docs/images/fork/setup-before.webp" alt="LoRa settings, before"> | <img src="docs/images/fork/setup-after.webp" alt="LoRa settings, after"> |
+
+**Automation**
+
+| Before | After |
+| --- | --- |
+| <img src="docs/images/fork/automation-before.webp" alt="Auto Acknowledge, before"> | <img src="docs/images/fork/automation-after.webp" alt="Auto Acknowledge, after"> |
+
+**Global Settings**
+
+| Before | After |
+| --- | --- |
+| <img src="docs/images/fork/settings-before.webp" alt="Global Settings, General, before"> | <img src="docs/images/fork/settings-after.webp" alt="Global Settings, General, after"> |
+
+**Light theme contrast**
+
+| Before | After |
+| --- | --- |
+| <img src="docs/images/fork/light-before.webp" alt="The packet monitor in the light theme, before"> | <img src="docs/images/fork/light-after.webp" alt="The packet monitor in the light theme, after"> |
+
+</details>
+<!-- fork-features:end -->
 
 [![CI](https://github.com/Yeraze/meshmonitor/actions/workflows/ci.yml/badge.svg)](https://github.com/Yeraze/meshmonitor/actions/workflows/ci.yml)
 [![Docker Image](https://ghcr-badge.egpl.dev/yeraze/meshmonitor/latest_tag?color=%235b4566&ignore=latest,main,dev&label=version&trim=)](https://github.com/Yeraze/meshmonitor/pkgs/container/meshmonitor)
