@@ -102,6 +102,8 @@ interface Row {
   edits?: number;
   /** A group in the sidebar: the heading of the rows after it, and the link to its own page. */
   heading?: boolean;
+  /** Read out instead of the label, where a page under the group has the group's own name. */
+  name?: string;
   /** A module's On or Off, or how many of the group's are on. */
   state?: string;
   /** A remote category's last Send to node. */
@@ -200,17 +202,19 @@ export default function SettingsList({ sourceId, sourceName, sourceType, variant
       : g === 'modules'
         ? children.filter((c) => moduleStates.get(c.id) || edits.has(c.id) || c.id === open.categoryId)
         : children;
+    const label = t(`workspace.settings.group.${g}`);
     const on = children.filter((c) => moduleStates.get(c.id)).length;
     radio.push({
       key: g,
       to: `${base}/${g}`,
-      label: t(`workspace.settings.group.${g}`),
+      label,
       icon: ICONS[g],
       tone: 'device',
       active: open.group === g,
       chevron: true,
       readOnly: children.every((c) => readOnlyFor(c, hasPermission, sourceId)),
       heading: inSidebar,
+      name: listed.some((c) => t(c.labelKey) === label) ? t('workspace.settings.group_all', { name: label }) : undefined,
       state: g === 'modules' && inSidebar && moduleStates.size > 0 ? t('workspace.settings.modules_on', { count: on }) : undefined,
       // The edits of a child not listed under the group count here.
       edits: children.filter((c) => !listed.includes(c)).reduce((n, c) => n + (edits.get(c.id) ?? 0), 0) || undefined,
@@ -365,6 +369,7 @@ function Section({ title, rows, sidebar, count, note, onNavigate }: { title: str
               className={styles.row}
               data-child={r.child || undefined}
               data-heading={r.heading || undefined}
+              aria-label={r.name}
               aria-current={r.active ? 'page' : undefined}
               onClick={() => {
                 // The open category has no new hash for the shell's bridge to see; SectionNav still wants one to scroll back.
