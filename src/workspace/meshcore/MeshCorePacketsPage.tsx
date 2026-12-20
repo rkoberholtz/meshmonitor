@@ -15,6 +15,11 @@
  * - Capture is server-side logging (settings:write on any source, as today;
  *   Max count and Max age admins only, #6647); Clear needs packetmonitor:write and asks first with today's words.
  *
+ * - The controls are the Meshtastic monitor's (DevicePackets): search and type
+ *   chips above the table, a column picker, and a Filters panel that holds the
+ *   rest with Grouped and Charts; the phone keeps Pause in the bar and the
+ *   others under ⋯.
+ *
  * Nothing on this page sends on the mesh.
  */
 import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react';
@@ -47,7 +52,11 @@ import { hopByteForKey, type RepeaterOption } from '../../utils/meshcorePath';
 import type { MeshCoreContact } from '../../utils/meshcoreHelpers';
 import ConfirmSheet from '../patterns/ConfirmSheet';
 import Sheet from '../patterns/Sheet';
+import RowMenu, { type RowMenuItem } from '../patterns/RowMenu';
 import StateView from '../patterns/StateView';
+import ColumnPicker from '../nodes/ColumnPicker';
+import { useSavedColumns } from '../tools/useSavedColumns';
+import tools from '../tools/Tools.module.css';
 import { useIsPhone } from '../shell/useIsPhone';
 import ToolHead from './ToolHead';
 import styles from './McTools.module.css';
@@ -57,6 +66,32 @@ const PacketStatsChart = lazy(() => import('../../components/PacketStatsChart'))
 type Row = MeshCorePacketRow & { observerCount?: number; receptionCount?: number };
 
 const NO_CONTACTS: MeshCoreContact[] = [];
+
+type ColumnId = 'time' | 'payload' | 'from' | 'route' | 'hops' | 'snr' | 'rssi' | 'size' | 'path';
+const COLUMNS: Array<{ id: ColumnId; label: string }> = [
+  { id: 'time', label: 'meshcore.packets.time' },
+  { id: 'payload', label: 'meshcore.packets.payloadType' },
+  { id: 'from', label: 'meshcore.packets.from' },
+  { id: 'route', label: 'meshcore.packets.routeType' },
+  { id: 'hops', label: 'meshcore.packets.hops' },
+  { id: 'snr', label: 'meshcore.packets.snr' },
+  { id: 'rssi', label: 'meshcore.packets.rssi' },
+  { id: 'size', label: 'meshcore.packets.size' },
+  { id: 'path', label: 'meshcore.packets.path' },
+];
+const ALL_COLUMNS = COLUMNS.map((c) => c.id);
+
+/** Type chips: shortcuts into the payload filter, which keeps every type. */
+const CHIPS: Array<{ label: string; payload: number | '' }> = [
+  { label: 'workspace.packets.chip_all', payload: '' },
+  { label: 'workspace.packets.chip_channel_text', payload: 5 },
+  { label: 'workspace.packets.chip_direct_text', payload: 2 },
+  { label: 'workspace.packets.chip_adverts', payload: 4 },
+  { label: 'workspace.packets.chip_acks', payload: 3 },
+  { label: 'workspace.packets.chip_paths', payload: 8 },
+  { label: 'workspace.packets.chip_traces', payload: 9 },
+];
+
 const fmtHex = (n: number) => `0x${n.toString(16).padStart(2, '0')}`;
 const keyOf = (p: Row, i = 0) => String(p.id ?? `${p.timestamp}-${p.rawHex ?? i}`);
 
@@ -110,6 +145,8 @@ export default function MeshCorePacketsPage({ sourceId, contacts = NO_CONTACTS, 
   const [pathHashInput, setPathHashInput] = useState('');
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [sheet, setSheet] = useState<'charts' | 'capture' | 'filters' | 'clear' | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [columns, setColumns] = useSavedColumns('workspace.meshcorePacketColumns', COLUMNS, ALL_COLUMNS);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -217,40 +254,51 @@ export default function MeshCorePacketsPage({ sourceId, contacts = NO_CONTACTS, 
   const selected = packets.find((p, i) => keyOf(p, i) === selectedKey) ?? null;
   const title = t('meshcore.packets.title', 'Packet Monitor');
   const pauseLabel = paused ? t('common.resume', 'Resume') : t('common.pause', 'Pause');
-  const live = `${paused ? t('workspace.packets.paused') : t('workspace.packets.live')} · ${t('workspace.meshcore.packet_count', { count: m.total })} · ${t('workspace.meshcore.capture_server_side')}`;
+  const live = paused ? t('workspace.packets.paused') : t('workspace.packets.live');
+  const count = t('packet_monitor.count', { shown: packets.length.toLocaleString(), total: m.total.toLocaleString() });
+  // The filters that the type chips don't show: their number stays on the closed Filters button.
+  const inPanel = [
+    payloadFilter !== '' && !CHIPS.some((c) => c.payload === payloadFilter),
+    routeFilter !== '', timeWindow !== 'all', senderFilter !== '', srcHashInput !== '', pathHashInput !== '',
+  ].filter(Boolean).length;
+  const filtersLabel = inPanel ? `${t('common.filters')} (${inPanel})` : t('common.filters');
 
-  const captureButton = canWriteSettings && (
-    <button type="button" className={`${styles.button} ${enabled ? styles.danger : ''}`} disabled={saving} onClick={() => void toggleCapture()}>
-      <UiIcon name={enabled ? 'close' : 'statusOn'} size={16} />
-      {enabled ? t('workspace.meshcore.stop_capturing') : t('workspace.meshcore.start_capturing')}
-    </button>
-  );
+  const captureLabel = enabled ? t('workspace.meshcore.stop_capturing') : t('workspace.meshcore.start_capturing');
+  const captureIcon = enabled ? 'statusOff' as const : 'statusOn' as const;
   const pauseButton = (
-    <button type="button" className={isPhone ? styles.iconButton : styles.button} aria-pressed={paused} aria-label={isPhone ? pauseLabel : undefined} onClick={() => setPaused((x) => !x)}>
+    <button type="button" className={isPhone ? styles.iconButton : styles.button} aria-pressed={paused} aria-label={isPhone ? pauseLabel : undefined} title={isPhone ? pauseLabel : undefined} onClick={() => setPaused((x) => !x)}>
       <UiIcon name={paused ? 'play' : 'pause'} size={isPhone ? 22 : 16} />
       {!isPhone && pauseLabel}
     </button>
   );
-  const icon = (name: Parameters<typeof UiIcon>[0]['name'], label: string, onClick: () => void, extra = '') => (
-    <button type="button" className={`${styles.iconButton} ${extra}`} title={label} onClick={onClick}>
-      <UiIcon name={name} size={18} />
-      <span className={styles.srOnly}>{label}</span>
-    </button>
-  );
-  const tools = (
+  // What the desktop shows as icons and the phone lists under ⋯, in one order.
+  const more: RowMenuItem[] = [
+    { key: 'refresh', label: t('common.refresh', 'Refresh'), icon: 'refresh', onSelect: () => void m.refresh() },
+    ...(canExport ? [{ key: 'export', label: t('common.export', 'Export'), icon: 'download' as const, onSelect: () => void exportLog() }] : []),
+    ...(!embedded ? [{ key: 'popout', label: t('packet_monitor.popout', 'Pop out'), icon: 'maximize' as const, onSelect: () => openPacketMonitorPopout(sourceId) }] : []),
+    ...(canWriteSettings ? [{ key: 'settings', label: t('workspace.meshcore.capture_settings'), icon: 'settings' as const, onSelect: () => setSheet('capture') }] : []),
+    ...(canClear ? [{ key: 'clear', label: t('common.clear', 'Clear'), icon: 'delete' as const, danger: true, onSelect: () => setSheet('clear') }] : []),
+  ];
+  const phoneActions = (
     <>
-      {icon('refresh', t('common.refresh', 'Refresh'), () => void m.refresh())}
-      {canExport && icon('download', t('common.export', 'Export'), () => void exportLog())}
-      {!embedded && !isPhone && icon('maximize', t('packet_monitor.popout', 'Pop out'), () => openPacketMonitorPopout(sourceId))}
-      {canWriteSettings && icon('settings', t('workspace.meshcore.capture_settings'), () => setSheet('capture'))}
-      {canClear && icon('delete', t('common.clear', 'Clear'), () => setSheet('clear'), styles.danger)}
+      {pauseButton}
+      <RowMenu
+        label={t('workspace.packets.more_actions')}
+        items={[
+          { key: 'filters', label: filtersLabel, icon: 'filter', onSelect: () => setSheet('filters') },
+          ...(canWriteSettings ? [{ key: 'capture', label: captureLabel, icon: captureIcon, disabled: saving, onSelect: () => void toggleCapture() }] : []),
+          ...more,
+        ]}
+      />
     </>
   );
-
-  const groupSwitch = (
-    <div className={styles.segmented} role="group" aria-label={t('meshcore.packets.groupHelp', 'Collapse receptions of the same frame into one row')}>
-      <button type="button" className={styles.segment} aria-pressed={grouped} onClick={() => setGrouped(true)}>{t('meshcore.packets.grouped', 'Grouped')}</button>
-      <button type="button" className={styles.segment} aria-pressed={!grouped} onClick={() => setGrouped(false)}>{t('meshcore.packets.flat', 'All')}</button>
+  const chips = (
+    <div className={tools.chips} data-phone={isPhone ? '' : undefined} role="group" aria-label={t('meshcore.packets.payloadType', 'Payload')}>
+      {CHIPS.map((c) => (
+        <button key={c.label} type="button" className={styles.chip} aria-pressed={payloadFilter === c.payload} onClick={() => setPayloadFilter(c.payload)}>
+          {t(c.label)}
+        </button>
+      ))}
     </div>
   );
   const select = (label: string, value: number | '', onChange: (v: number | '') => void, options: Array<{ value: number; label: string }>) => (
@@ -259,16 +307,18 @@ export default function MeshCorePacketsPage({ sourceId, contacts = NO_CONTACTS, 
       {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
     </select>
   );
+  const searchInput = (
+    <PacketSearchInput
+      className={styles.input}
+      value={search}
+      onCommit={setSearch}
+      maxLength={100}
+      placeholder={t('meshcore.packets.searchPlaceholder', 'Search name, type, hex, key…')}
+      title={t('meshcore.packets.searchTitle', 'Matches advert name, payload type, raw hex and sender key. Channel text is encrypted and is not searched.')}
+    />
+  );
   const filterControls = (
     <>
-      <PacketSearchInput
-        className={styles.input}
-        value={search}
-        onCommit={setSearch}
-        maxLength={100}
-        placeholder={t('meshcore.packets.searchPlaceholder', 'Search name, type, hex, key…')}
-        title={t('meshcore.packets.searchTitle', 'Matches advert name, payload type, raw hex and sender key. Channel text is encrypted and is not searched.')}
-      />
       <TimeWindowSelect className={styles.select} value={timeWindow} onChange={setTimeWindow} />
       {select(t('meshcore.packets.payloadType', 'Payload'), payloadFilter, setPayloadFilter, MESHCORE_PAYLOAD_TYPES)}
       {select(t('meshcore.packets.routeType', 'Route'), routeFilter, setRouteFilter, MESHCORE_ROUTE_TYPES)}
@@ -291,15 +341,16 @@ export default function MeshCorePacketsPage({ sourceId, contacts = NO_CONTACTS, 
         <input className={`${styles.input} ${styles.hashInput}`} value={pathHashInput} maxLength={6} onChange={(e) => setPathHashInput(e.target.value.trim())} placeholder="a7" />
       </label>
       <button type="button" className={styles.button} disabled={!hasFilters} onClick={clearFilters}>{t('meshcore.packets.clearFilters', 'Clear filters')}</button>
+      <label className={styles.filterCheck} title={t('meshcore.packets.groupHelp', 'Collapse receptions of the same frame into one row')}>
+        <input type="checkbox" checked={grouped} onChange={(e) => setGrouped(e.target.checked)} />
+        {t('meshcore.packets.grouped', 'Grouped')}
+      </label>
+      <button type="button" className={styles.button} onClick={() => setSheet('charts')}>
+        <UiIcon name="reports" size={16} />
+        {t('workspace.packets.charts')}
+      </button>
     </>
   );
-  const chartsButton = (
-    <button type="button" className={styles.chip} aria-pressed={sheet === 'charts'} onClick={() => setSheet('charts')}>
-      <UiIcon name="reports" size={16} />
-      {t('workspace.packets.charts')}
-    </button>
-  );
-
   const banner = !enabled && !notConnected && (
     <p className={styles.banner} role="status">
       <UiIcon name="info" size={16} />
@@ -325,6 +376,20 @@ export default function MeshCorePacketsPage({ sourceId, contacts = NO_CONTACTS, 
   };
   const obs = (p: Row) => observerLabel(Number(p.observerCount ?? 0), t('meshcore.packets.observersLocal', 'Local'));
   const n = (v: number | null | undefined, digits?: number) => (typeof v === 'number' ? (digits === undefined ? String(v) : v.toFixed(digits)) : '—');
+
+  const cell = (id: ColumnId, p: Row): ReactNode => {
+    switch (id) {
+      case 'time': return formatTime(p.timestamp);
+      case 'payload': return <span className={styles.badge} data-family={family(p)}>{payloadLabel(p)}</span>;
+      case 'from': return fromCell(p);
+      case 'route': return routeLabel(p);
+      case 'hops': return n(p.hopCount);
+      case 'snr': return n(p.snr, 2);
+      case 'rssi': return n(p.rssi);
+      case 'size': return n(p.payloadSize);
+      case 'path': return p.pathHops || (p.pathLenRaw === 255 ? 'direct' : '—');
+    }
+  };
 
   // Today's paging (useMeshCorePackets): one page per press, on the phone and desktop alike.
   const older = m.hasMore && (
@@ -356,16 +421,8 @@ export default function MeshCorePacketsPage({ sourceId, contacts = NO_CONTACTS, 
       <table className={styles.table}>
         <thead>
           <tr>
-            <th>{t('meshcore.packets.time', 'Time')}</th>
-            <th>{t('meshcore.packets.payloadType', 'Payload')}</th>
-            <th>{t('meshcore.packets.from', 'From')}</th>
-            <th>{t('meshcore.packets.routeType', 'Route')}</th>
-            <th>{t('meshcore.packets.hops', 'Hops')}</th>
-            <th>{t('meshcore.packets.snr', 'SNR')}</th>
-            <th>{t('meshcore.packets.rssi', 'RSSI')}</th>
+            {columns.map((id) => <th key={id}>{t(COLUMNS.find((c) => c.id === id)!.label)}</th>)}
             {grouped && <th title={t('meshcore.packets.observersHelp', 'Distinct observers that heard this frame. "Local" means your own radio heard it.')}>{t('workspace.meshcore.obs')}</th>}
-            <th>{t('meshcore.packets.size', 'Size')}</th>
-            <th>{t('meshcore.packets.path', 'Path')}</th>
           </tr>
         </thead>
         <tbody>
@@ -375,16 +432,8 @@ export default function MeshCorePacketsPage({ sourceId, contacts = NO_CONTACTS, 
               <tr key={k} className={styles.clickRow} data-testid="mc-packet-row" data-selected={k === selectedKey || undefined} tabIndex={0}
                 title={t('meshcore.packets.clickToDecode', 'Click to decode this packet')}
                 onClick={() => setSelectedKey(k)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedKey(k); } }}>
-                <td className={styles.mono}>{formatTime(p.timestamp)}</td>
-                <td><span className={styles.badge} data-family={family(p)}>{payloadLabel(p)}</span></td>
-                <td>{fromCell(p)}</td>
-                <td>{routeLabel(p)}</td>
-                <td>{n(p.hopCount)}</td>
-                <td>{n(p.snr, 2)}</td>
-                <td>{n(p.rssi)}</td>
+                {columns.map((id) => <td key={id} className={id === 'time' || id === 'path' ? styles.mono : undefined}>{cell(id, p)}</td>)}
                 {grouped && <td>{obs(p)}</td>}
-                <td>{n(p.payloadSize)}</td>
-                <td className={styles.mono}>{p.pathHops || (p.pathLenRaw === 255 ? 'direct' : '—')}</td>
               </tr>
             );
           })}
@@ -476,8 +525,8 @@ export default function MeshCorePacketsPage({ sourceId, contacts = NO_CONTACTS, 
           <p className={styles.note}>{t('workspace.packets.capture_one')}</p>
         </div>
       </Sheet>
-      <Sheet open={sheet === 'filters'} onClose={() => setSheet(null)} title={t('common.filters', 'Filters')}>
-        <div className={`${styles.sheet} ${styles.filters}`} data-phone="">{filterControls}</div>
+      <Sheet open={sheet === 'filters' && !selected} onClose={() => setSheet(null)} title={t('common.filters', 'Filters')}>
+        <div className={`${styles.sheet} ${styles.filters}`} data-phone="">{searchInput}{filterControls}</div>
       </Sheet>
       <ConfirmSheet
         open={sheet === 'clear'}
@@ -504,17 +553,14 @@ export default function MeshCorePacketsPage({ sourceId, contacts = NO_CONTACTS, 
   if (isPhone) {
     const content = (
       <>
-        <div className={styles.filters}>
-          {groupSwitch}
-          {chartsButton}
-          <button type="button" className={styles.chip} onClick={() => setSheet('filters')}>
-            <UiIcon name="filter" size={16} />
-            {t('common.filters', 'Filters')}
-          </button>
-        </div>
-        <div className={styles.actions}>{captureButton}{tools}</div>
-        <p className={styles.note}>{live}</p>
+        {embedded && <div className={styles.actions}>{phoneActions}</div>}
+        {chips}
+        <p className={tools.live}>
+          <span className={tools.liveDot} data-paused={paused || undefined} aria-hidden="true" />
+          {live} · {t('workspace.packets.newest_first')}
+        </p>
         {body}
+        <p className={styles.note}>{t('workspace.packets.capture_one')}</p>
         {sheets}
       </>
     );
@@ -525,7 +571,7 @@ export default function MeshCorePacketsPage({ sourceId, contacts = NO_CONTACTS, 
       </section>
     ) : (
       <div className={styles.page} data-phone="">
-        <ToolHead title={title} back={{ label: t('workspace.home.tools'), to: base }} phoneActions={pauseButton} />
+        <ToolHead title={title} back={{ label: t('workspace.home.tools'), to: base }} phoneActions={phoneActions} />
         {content}
       </div>
     );
@@ -533,13 +579,43 @@ export default function MeshCorePacketsPage({ sourceId, contacts = NO_CONTACTS, 
 
   const desktop = (
     <>
-      <ToolHead title={title} subtitle={<><span className={styles.dot} data-live={!paused || undefined} aria-hidden="true" />{live}</>} back={{ label: '', to: base }}
-        actions={<>{captureButton}{pauseButton}{tools}</>} />
-      <div className={styles.filters}>
-        {groupSwitch}
-        {filterControls}
-        {chartsButton}
+      <ToolHead
+        title={title}
+        back={{ label: '', to: base }}
+        subtitle={
+          <>
+            <span className={tools.liveDot} data-paused={paused || undefined} aria-hidden="true" />
+            {live} · <span>{count}</span>
+          </>
+        }
+        actions={
+          <>
+            {canWriteSettings && (
+              <button type="button" className={`${styles.button} ${enabled ? styles.danger : ''}`} disabled={saving} onClick={() => void toggleCapture()}>
+                <UiIcon name={captureIcon} size={16} />
+                {captureLabel}
+              </button>
+            )}
+            {pauseButton}
+            <ColumnPicker columns={columns} onChange={setColumns} options={COLUMNS} />
+            <button type="button" className={styles.button} aria-pressed={filtersOpen} onClick={() => setFiltersOpen((x) => !x)}>
+              <UiIcon name="filter" size={16} />
+              {filtersLabel}
+            </button>
+            {more.map((a) => (
+              <button key={a.key} type="button" className={`${styles.iconButton} ${a.danger ? styles.danger : ''}`} aria-label={a.label} title={a.label} onClick={a.onSelect}>
+                <UiIcon name={a.icon} size={18} />
+              </button>
+            ))}
+          </>
+        }
+      />
+      <div className={tools.toolbar}>
+        <div className={tools.search}>{searchInput}</div>
+        {chips}
       </div>
+      {filtersOpen && <div className={styles.filters}>{filterControls}</div>}
+      <p className={styles.note}>{t('workspace.packets.capture_one')}</p>
       <div className={styles.body} data-panel={selected ? '' : undefined}>
         <div>{body}</div>
         {selected && (

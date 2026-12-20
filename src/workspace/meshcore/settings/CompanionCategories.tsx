@@ -19,7 +19,6 @@ import { UiIcon } from '../../../components/icons';
 import { useToast } from '../../../components/ToastContainer';
 import type { DiscoveredNode, SavedRegion, SenderNamePolicy } from '../../../components/MeshCore/hooks/useMeshCore';
 import { SENDER_NAME_ALLOWLIST_MAX, normalizeSenderName, validateMeshcoreSenderName } from '../../../utils/meshcoreSenderName';
-import ConfirmSheet from '../../patterns/ConfirmSheet';
 import SendsLine from '../../patterns/SendsLine';
 import type { CategoryProps } from '../../settings/categories';
 import SettingGroup from '../../settings/kit/SettingGroup';
@@ -317,14 +316,12 @@ export function ContactsCategory({ sourceId }: CategoryProps) {
   const { t } = useTranslation();
   const d = useMcDevice();
   const { showToast } = useToast();
-  const [flood, setFlood] = useState(false);
   const [mode, setMode] = useState<DiscoverMode | null>(null);
   const sweep = useSweep(sourceId);
   // The running node sweep's mode (this page's), so its button reads Discovering….
   const discovering = sweep === 'nodes' ? mode : null;
   const [found, setFound] = useState<DiscoveredNode[] | null>(null);
   const receiveOnly = d.receiveOnly ? t('meshcore.receive_only.control_tooltip') : null;
-  const advertOff = !d.canWriteConnection || !d.connected || d.loading || d.receiveOnly;
   // One radio sweep at a time (today's otherSweepRunning): a region discovery holds this too.
   const discoverOff = !d.canWriteNodes || !d.connected || d.loading || sweep !== null || d.receiveOnly;
   const discover = async (m: DiscoverMode) => {
@@ -352,8 +349,8 @@ export function ContactsCategory({ sourceId }: CategoryProps) {
     <McPage>
       {!d.canReadConfig && d.isCompanion && <ContactList sourceId={sourceId} />}
       <p className={styles.lead}>{t('meshcore.device_actions.group_hint', 'These act on the radio when you press them. Nothing here is a saved setting.')}</p>
-      <section className={styles.section} aria-labelledby="mc-contacts-adverts">
-        <h2 className={styles.heading} id="mc-contacts-adverts">{t('meshcore.device_actions.contacts_and_adverts', 'Contacts and adverts')}</h2>
+      <section className={styles.section} aria-labelledby="mc-contacts-list">
+        <h2 className={styles.heading} id="mc-contacts-list">{t('meshcore.contacts', 'Contacts')}</h2>
         <div className={styles.card}>
           {row(
             t('workspace.meshcore.settings.refresh_title'),
@@ -363,23 +360,6 @@ export function ContactsCategory({ sourceId }: CategoryProps) {
               {t('meshcore.refresh')}
             </button>,
             !d.canWriteNodes ? t('meshcore.device_actions.needs_nodes_write', 'This needs the Nodes write permission on this source.') : null,
-          )}
-          {row(
-            t('meshcore.advert.zero_hop_button'),
-            t('meshcore.settings.actions_hint'),
-            t('workspace.meshcore.sends_nearby'),
-            <button type="button" className={styles.button} disabled={advertOff} onClick={() => void d.actions.sendAdvert('zero_hop')}>
-              {t('workspace.meshcore.settings.send_advert')}
-            </button>,
-            !d.canWriteConnection ? t('meshcore.device_actions.needs_connection_write', 'This needs the Connection write permission on this source.') : receiveOnly,
-          )}
-          {row(
-            t('meshcore.advert.flood_button'),
-            t('meshcore.advert.flood_title', 'Announce this node across the whole mesh. Every repeater within 8 hops forwards it.'),
-            t('workspace.meshcore.sends_flood'),
-            <button type="button" className={styles.button} disabled={advertOff} onClick={() => setFlood(true)}>
-              {t('meshcore.advert.flood_button')}
-            </button>,
           )}
         </div>
       </section>
@@ -417,23 +397,6 @@ export function ContactsCategory({ sourceId }: CategoryProps) {
           </div>
         </section>
       )}
-      <ConfirmSheet
-        open={flood}
-        title={t('meshcore.advert.flood_confirm_title', 'Send a flood advert?')}
-        body={
-          <>
-            <p className={styles.para}>{t('meshcore.advert.flood_confirm')}</p>
-            <SendsLine>{t('workspace.meshcore.sends_flood')}</SendsLine>
-          </>
-        }
-        confirmLabel={t('meshcore.advert.flood_confirm_button', 'Send flood advert')}
-        submitOnEnter={false}
-        onConfirm={() => {
-          setFlood(false);
-          void d.actions.sendAdvert('flood');
-        }}
-        onCancel={() => setFlood(false)}
-      />
     </McPage>
   );
 }

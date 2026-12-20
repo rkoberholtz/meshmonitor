@@ -12,7 +12,7 @@
   flex-direction: column;
   gap: 12px;
   box-sizing: border-box;
-  padding: 20px 16px 16px 24px;
+  padding: 16px 16px 16px 24px;
   overflow-y: auto;
   background: var(--color-bg);
   color: var(--color-text);
@@ -36,7 +36,8 @@
 
 .title {
   margin: 0;
-  font-size: 26px;
+  font-size: 24px;
+  line-height: 30px;
   font-weight: 700;
 }
 

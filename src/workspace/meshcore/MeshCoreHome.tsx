@@ -1,8 +1,8 @@
 /**
  * A MeshCore device's phone Home (board 8-16, note s8n6): its own header (the
  * device square and name open the switcher, the status line its Connection
- * card, the gear today's Settings, and ⋯ Advert nearby, Flood advert and
- * Disconnect; no bell: Activity, the shared feed, is the tab bar's), then the device's tools,
+ * card with Disconnect, the gear today's Settings; no bell: Activity, the shared
+ * feed, is the tab bar's), Advert and Flood advert (AdvertRow), then the device's tools,
  * Channels, Rooms and Direct messages (MeshCoreSidebar).
  */
 import { Link } from 'react-router-dom';
@@ -11,8 +11,8 @@ import { useAuth } from '../../contexts/AuthContext';
 import { UiIcon } from '../../components/icons';
 import { visibleMeshCoreViews } from '../../components/MeshCore/meshCoreViewAccess';
 import OfflineBanner from '../devices/OfflineBanner';
+import AdvertRow from '../shell/AdvertRow';
 import { useShellDevices } from '../shell/shellDevices';
-import AdvertMenu from './AdvertMenu';
 import PhoneDeviceHeader from './PhoneDeviceHeader';
 import MeshCoreSidebar from './MeshCoreSidebar';
 import MeshCoreErrorBar from './MeshCoreErrorBar';
@@ -41,8 +41,8 @@ export default function MeshCoreHome() {
             <UiIcon name="settings" size={22} />
           </Link>
         )}
-        <AdvertMenu />
       </PhoneDeviceHeader>
+      <AdvertRow source={source} variant="phone" />
       <OfflineBanner sourceId={sourceId} />
       <MeshCoreErrorBar />
       <div className={styles.lists}>

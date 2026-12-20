@@ -19,8 +19,15 @@ vi.mock('../../../contexts/WebSocketContext', async (orig) => (await import('./m
 
 const decodes = (log: { writes: Array<{ path: string }> }) => log.writes.filter((w) => w.path.endsWith('/packets/decode'));
 
-async function openGroupFrame() {
-  fireEvent.click(await screen.findByRole('button', { name: 'Grouped' }));
+async function openGroupFrame(phone = false) {
+  await screen.findAllByTestId('mc-packet-row');
+  if (phone) {
+    fireEvent.click(screen.getByRole('button', { name: 'More packet actions' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Filters' }));
+  } else {
+    fireEvent.click(screen.getByRole('button', { name: 'Filters' }));
+  }
+  fireEvent.click(await screen.findByRole('checkbox', { name: 'Grouped' }));
   const rows = await screen.findAllByTestId('mc-packet-row');
   fireEvent.click(rows[0]);
   return screen.findByText('#athens · key from source Athens MQTT');
@@ -31,12 +38,14 @@ describe('8-12-packet-detail', () => {
     const { container } = renderMeshCore(`${HELTEC}/packets`);
     await openGroupFrame();
     await screen.findByText('Lycabettus Repeater', { selector: '[data-observer]' });
-    expectBoard('8-12-packet-detail', container);
+    // Capture settings is an icon button now, as on the Meshtastic monitor.
+    expectBoard('8-12-packet-detail', container, { staged: ['Capture'] });
+    expect(screen.getByRole('button', { name: 'Capture settings' })).toBeInTheDocument();
   });
 
   it('8-29-packet-detail shows the board', async () => {
     renderMeshCore(`${HELTEC}/packets`, { phone: true });
-    await openGroupFrame();
+    await openGroupFrame(true);
     const sheet = screen.getByRole('dialog', { name: /Packet Decode/ });
     await within(sheet).findByText('Lycabettus Repeater', { selector: '[data-observer]' });
     expectBoard('8-29-packet-detail', sheet);
@@ -108,5 +117,42 @@ describe('8-12-packet-detail', () => {
     expect(await screen.findByText('Older Node')).toBeInTheDocument();
     await act(async () => new Promise((r) => setTimeout(r, 50)));
     expect(pages()).toBe(1);
+  });
+
+  const queries = () => vi.mocked(fetch).mock.calls.map(([u]) => String(u)).filter((u) => u.includes('/meshcore/packets?'));
+
+  it('the type chips set the payload filter, and All clears it', async () => {
+    renderMeshCore(`${HELTEC}/packets`);
+    await screen.findAllByTestId('mc-packet-row');
+    const chips = screen.getByRole('group', { name: 'Payload' });
+    fireEvent.click(within(chips).getByRole('button', { name: 'Adverts' }));
+    await waitFor(() => expect(queries().at(-1)).toMatch(/payload_?[tT]ype=4/));
+    expect(within(chips).getByRole('button', { name: 'Adverts' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(within(chips).getByRole('button', { name: 'All' }));
+    expect(within(chips).getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('the closed Filters button counts the filters it hides', async () => {
+    renderMeshCore(`${HELTEC}/packets`);
+    await screen.findAllByTestId('mc-packet-row');
+    expect(screen.queryByLabelText('Src hash')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Filters' }));
+    fireEvent.change(screen.getByLabelText('Src hash'), { target: { value: '2f' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Filters (1)' }));
+    expect(screen.queryByLabelText('Src hash')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Filters (1)' })).toBeInTheDocument();
+  });
+
+  it('a column can be hidden, and stays hidden on the next visit', async () => {
+    const { unmount } = renderMeshCore(`${HELTEC}/packets`);
+    await screen.findAllByTestId('mc-packet-row');
+    expect(screen.getByRole('columnheader', { name: 'RSSI' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Columns' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'RSSI' }));
+    expect(screen.queryByRole('columnheader', { name: 'RSSI' })).toBeNull();
+    unmount();
+    renderMeshCore(`${HELTEC}/packets`);
+    await screen.findAllByTestId('mc-packet-row');
+    expect(screen.queryByRole('columnheader', { name: 'RSSI' })).toBeNull();
   });
 });

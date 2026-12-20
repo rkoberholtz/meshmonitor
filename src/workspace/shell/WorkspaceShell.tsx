@@ -318,7 +318,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
       }
     : null;
   const onDevicePage = mode === 'device' || mode === 'settings';
-  const list = mode === 'device' && source && isMeshtasticFamily(source.type) ? listFor(location.pathname) : null;
+  const list = mode === 'device' && source ? listFor(location.pathname, source.type) : null;
   const showSidebar = !isPhone && !firstRun && (menu && !slim ? mode !== 'overview' && mode !== 'device' : (!narrow || drawerOpen) && !(slim && (list || mode === 'overview')));
   // The rail grows by the left inset (a landscape cutout, #6804), so the frame does too.
   const devicesPage = menu && !slim && mode === 'overview';

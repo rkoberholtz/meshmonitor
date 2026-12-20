@@ -301,7 +301,7 @@ export default function ChannelsCategory({ sourceId, readOnly }: CategoryProps) 
         </button>
       </div>
 
-      <div className={styles.split} data-phone={isPhone || undefined}>
+      <div className={styles.splitWrap}><div className={styles.split} data-share={(!!shareRow && !isPhone) || undefined}>
         <div className={styles.main}>
           {reordering ? (
             <div className={styles.card}>
@@ -373,7 +373,7 @@ export default function ChannelsCategory({ sourceId, readOnly }: CategoryProps) 
             <SharePanel row={shareRow} title={title(shareRow)} sourceId={sourceId} onClose={() => setShareIdx(null)} />
           </aside>
         )}
-      </div>
+      </div></div>
       {isPhone && (
         <Sheet open={!!shareRow} onClose={() => setShareIdx(null)} title={shareRow ? t('workspace.meshcore.settings.share_title', { name: title(shareRow) }) : ''}>
           {shareRow && <SharePanel row={shareRow} title={title(shareRow)} sourceId={sourceId} onClose={() => setShareIdx(null)} inSheet />}

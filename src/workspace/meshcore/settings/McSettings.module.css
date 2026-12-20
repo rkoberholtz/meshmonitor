@@ -346,15 +346,22 @@
   justify-content: space-between;
 }
 
+/* The list has the whole width; the share panel sits beside it only where both fit, else under it. */
+.splitWrap {
+  container-type: inline-size;
+}
+
 .split {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   align-items: start;
 }
 
-.split[data-phone] {
-  grid-template-columns: minmax(0, 1fr);
+@container (min-width: 820px) {
+  .split[data-share] {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
 }
 
 .main {

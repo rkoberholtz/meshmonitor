@@ -21,6 +21,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { NavLink, matchPath, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import AdvertRow from './AdvertRow';
 import { useAuth } from '../../contexts/AuthContext';
 import { UiIcon, type UiIconName } from '../../components/icons';
 import { deviceConfigurationNav, mapNav } from '../../components/nav/sourceNavEntries';
@@ -102,7 +103,7 @@ export default function DeviceSidebar({ mode, source, onNavigate, onSearch }: De
 
   if (source.type === 'meshcore') {
     return (
-      <Frame title={source.name} header={header}>
+      <Frame title={source.name} header={<>{header}<AdvertRow source={source} /></>}>
         <Suspense fallback={null}>
           <MeshCoreSidebar key={source.id} source={source} onNavigate={onNavigate} />
         </Suspense>
@@ -239,7 +240,7 @@ function DeviceHeader({ source }: { source: WorkspaceSource }) {
 }
 
 /** The header's contents, under `title` if given: the labelled menu names the device in its switcher instead. */
-export function DeviceTools({ source, title, dotOnly }: { source: WorkspaceSource; title?: ReactNode; /** Only the state's dot, where there is no room for its words. */ dotOnly?: boolean }) {
+export function DeviceTools({ source, title, dotOnly, noSettings }: { source: WorkspaceSource; title?: ReactNode; /** The labelled menu lists the settings by name. */ noSettings?: boolean; /** Only the state's dot, where there is no room for its words. */ dotOnly?: boolean }) {
   const { t } = useTranslation();
   const { authStatus, hasPermission } = useAuth();
   const protocol = activityProtocolOf(source.type);
@@ -247,6 +248,7 @@ export function DeviceTools({ source, title, dotOnly }: { source: WorkspaceSourc
   // A MeshCore device's gear: today's Settings tab (board 8-01).
   const gear =
     (source.type === 'meshcore' &&
+      !noSettings &&
       visibleMeshCoreViews({
         canRead: (resource) => hasPermission(resource, 'read', { sourceId: source.id }),
         isAuthenticated: authStatus?.authenticated ?? false,

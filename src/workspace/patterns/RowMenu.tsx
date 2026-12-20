@@ -23,6 +23,8 @@ export interface RowMenuItem {
   disabled?: boolean;
   /** Help text, shown as the item's tooltip. */
   hint?: string;
+  /** A second line under the label. */
+  detail?: string;
   /** On/off items (menuitemcheckbox). */
   checked?: boolean;
   onSelect(): void;
@@ -153,7 +155,14 @@ export default function RowMenu({ label, items, heading, trigger: triggerContent
                 }}
               >
                 <UiIcon name={item.checked === undefined ? item.icon : item.checked ? 'check' : item.icon} size={16} />
-                {item.label}
+                {item.detail ? (
+                  <span className={styles.itemText}>
+                    <span>{item.label}</span>
+                    <span className={styles.detail}>{item.detail}</span>
+                  </span>
+                ) : (
+                  item.label
+                )}
               </button>
             ))}
           </span>,

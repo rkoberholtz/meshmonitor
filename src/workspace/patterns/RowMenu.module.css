@@ -75,6 +75,20 @@
   cursor: default;
 }
 
+.itemText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 280px;
+  padding: 8px 0;
+  white-space: normal;
+}
+
+.detail {
+  color: var(--color-text-subtle);
+  font-size: 13px;
+}
+
 .menuItem[data-danger] {
   color: var(--ws-error-text);
 }

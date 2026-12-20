@@ -96,6 +96,30 @@
   padding-left: 4px;
 }
 
+/* In the pane beside the main menu the list's heading is the pane's own (DeviceSidebar's .head and .title). */
+.lists[data-variant='pane'] .section {
+  margin: 0;
+}
+
+.lists[data-variant='pane'] .heading {
+  position: sticky;
+  top: -8px;
+  z-index: 1;
+  box-sizing: border-box;
+  height: 56px;
+  margin: -8px -8px 8px;
+  padding: 0 10px 0 18px;
+  border-bottom: 1px solid var(--color-surface);
+  background: var(--color-bg-raised);
+}
+
+.lists[data-variant='pane'] .headingText {
+  color: var(--color-text);
+  font-size: 16px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
 .headingText {
   margin: 0;
   color: var(--color-text-subtle);

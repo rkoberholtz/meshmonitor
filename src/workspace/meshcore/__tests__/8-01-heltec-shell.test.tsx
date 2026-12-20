@@ -2,8 +2,7 @@
  * @vitest-environment jsdom
  *
  * Board 8-01 (desktop): Heltec MeshCore's shell and #athens. The sidebar
- * (tools, Channels, Rooms, Direct messages), the device bar with the two
- * adverts and their Sends lines, the channel header (Scope, Mute, Clear),
+ * (the two adverts, tools, Channels, Rooms, Direct messages), the channel header (Scope, Mute, Clear),
  * the messages (route details, heard-by, required repeater, resends left,
  * Sent as, ignored, New), the composer and its scoped Sends line. The Scope
  * menu and a message's actions are opened one at a time (D9c).
@@ -44,7 +43,8 @@ describe('8-01-heltec-shell', () => {
     const own = screen.getByText(OWN).closest('[data-message-id]') as HTMLElement;
     fireEvent.click(within(own).getByRole('button', { name: 'More actions' }));
     const more = own.textContent ?? '';
-    expectBoard('8-01-heltec-shell', joined(page, scopeText, more));
+    // The device bar is gone: the sidebar has the state and the adverts (AdvertRow), the Connection card Disconnect.
+    expectBoard('8-01-heltec-shell', joined(page, scopeText, more), { staged: ['Connected to Heltec MeshCore', 'Advert (nearby, zero-hop)', 'Disconnect'] });
   });
 
   it('lists the device tools, channels (virtual tagged), rooms by login state and direct messages', async () => {
@@ -95,10 +95,11 @@ describe('8-01-heltec-shell', () => {
   it('Advert nearby sends one advert per press; Flood asks first with today\'s words', async () => {
     const { log } = renderMeshCore(route);
     await screen.findByText(GLY);
-    expect(screen.getByText('Nearby: Sends 1 advert to nodes in direct range; repeaters do not forward it')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Advert (nearby, zero-hop)' })).toHaveAttribute('title', 'Sends 1 advert to nodes in direct range; repeaters do not forward it');
     fireEvent.click(screen.getByRole('button', { name: 'Advert (nearby, zero-hop)' }));
     await waitFor(() => expect(log.writes.filter((w) => w.path.endsWith('/meshcore/advert'))).toHaveLength(1));
     expect(log.writes[0].body).toEqual({ mode: 'zero_hop' });
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Flood advert' })).toBeEnabled());
     fireEvent.click(screen.getByRole('button', { name: 'Flood advert' }));
     const sheet = await screen.findByRole('dialog', { name: 'Send a flood advert?' });
     expect(sheet).toHaveTextContent('A flood advert is repeated by every repeater within 8 hops.');

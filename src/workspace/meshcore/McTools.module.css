@@ -42,7 +42,8 @@
 
 .title {
   margin: 0;
-  font-size: 26px;
+  font-size: 24px;
+  line-height: 30px;
   font-weight: 700;
 }
 
@@ -610,6 +611,18 @@
   min-height: 44px;
 }
 
+.filterCheck {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.sheet[data-phone] .filterCheck {
+  min-height: 44px;
+}
+
 .hashInput {
   width: 72px;
 }
@@ -707,6 +720,11 @@
 
 .listRow:last-child {
   border-bottom: 0;
+}
+
+.rowButton .rowTitle,
+.rowButton .rowSub {
+  display: block;
 }
 
 .rowTitle {

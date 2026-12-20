@@ -1928,8 +1928,7 @@ export const BOARDS: Board[] = [
     fixtures: MESHCORE(),
     setup: async (page) => {
       await page.getByText('Kifisia BBS').waitFor();
-      await page.getByRole('button', { name: 'Device actions' }).click();
-      await page.getByRole('menu', { name: 'Device actions' }).waitFor();
+      await page.getByRole('button', { name: 'Flood advert' }).waitFor();
     },
   },
   { id: '8-17-room-login', size: 'phone', path: `/source/src-heltec/room/${MC.kifisia}`, fixtures: MESHCORE({ login: 'hang' }), setup: waitMcLogin },
