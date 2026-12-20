@@ -130,7 +130,7 @@ describe('WorkspaceApp routes (spec §5.5)', () => {
     [`${heltec}/node/n1`, 'meshcore-screen'],
     [`${heltec}/node/n1/neighbours`, 'meshcore-screen'],
     [`${heltec}/nodes`, 'meshcore-screen'],
-    [`${heltec}/map`, 'meshcore'],
+    [`${heltec}/map`, 'meshcore-screen'],
     // Activity is the Workspace's own feed on a Meshtastic-family or MeshCore device (Task 2.8, Ruling AD).
     [`${g2}/activity`, 'activity'],
     [`/source/${SOURCE_IDS.mqtt}/activity`, 'activity'],
@@ -148,7 +148,7 @@ describe('WorkspaceApp routes (spec §5.5)', () => {
     [`${g2}/dms`, 'dm-inbox'],
     [`/source/${SOURCE_IDS.mqtt}/dms`, 'dm-inbox'],
     [g2, 'app'],
-    [`${heltec}/dms`, 'meshcore'],
+    [`${heltec}/channels`, 'meshcore'],
     // A MeshCore channel and room are the Workspace's own screens (Task 7.1); every other view stays re-hosted.
     [`${heltec}/room/r1`, 'meshcore-screen'],
     [`${heltec}/channel/1`, 'meshcore-screen'],
@@ -201,13 +201,13 @@ describe('WorkspaceApp routes (spec §5.5)', () => {
     expect(screen.queryByTestId('page-meshcore')).toBeNull();
   });
 
-  it('a MeshCore channel the viewer may not open falls back to today\'s page, and the URL follows', async () => {
+  it('a MeshCore channel the viewer may not open falls back to the map, and the URL follows', async () => {
     renderAt(`${heltec}/channel/1`, {
       permissions: { bySource: { [SOURCE_IDS.heltec]: { connection: { read: true, write: false }, nodes: { read: true, write: false } } } },
     });
-    await expectPage('meshcore');
+    await expectPage('meshcore-screen');
+    expect(screen.getByTestId('view')).toHaveTextContent('map');
     await waitFor(() => expect(realUrl()).toBe(`${heltec}/map`));
-    expect(screen.queryByTestId('page-meshcore-screen')).toBeNull();
   });
 
   // The landing jump itself is OverviewMap's (overview/__tests__/OverviewMap.test.tsx).
@@ -405,8 +405,6 @@ describe('redirects', () => {
 describe('MeshCore and Reticulum views come from the URL', () => {
   it.each([
     [`${heltec}/channels`, 'channels'],
-    [`${heltec}/dm/abcd`, 'dms'],
-    [`${heltec}/`, 'nodes'],
   ])('%s → %s', async (route, view) => {
     renderAt(route);
     await expectPage('meshcore');
@@ -414,16 +412,15 @@ describe('MeshCore and Reticulum views come from the URL', () => {
     expect(realUrl()).toBe(route);
   });
 
-  it('a MeshCore DM URL opens today\'s DM view on that contact (Task 7.1)', async () => {
-    renderAt(`${heltec}/dm/abcd`);
-    await expectPage('meshcore');
-    expect(screen.getByTestId('dm-contact')).toHaveTextContent('abcd');
-    // A second visit to the same URL (the sidebar row again) is a new request, so the page re-selects it.
-    const first = screen.getByTestId('dm-request').textContent;
-    goTo(`${heltec}/dm/abcd`);
-    await waitFor(() => expect(screen.getByTestId('dm-request').textContent).not.toBe(first));
-    expect(screen.getByTestId('dm-contact')).toHaveTextContent('abcd');
-    expect(mounts.meshcore).toBe(1);
+  it.each([
+    [`${heltec}/dm/abcd`, 'dm'],
+    [`${heltec}/dms`, 'dms'],
+  ])('%s is the Workspace\'s own page; the Classic one is not mounted', async (route, view) => {
+    renderAt(route);
+    await expectPage('meshcore-screen');
+    expect(screen.getByTestId('view')).toHaveTextContent(view);
+    expect(realUrl()).toBe(route);
+    expect(mounts.meshcore).toBeUndefined();
   });
 
   it.each([
@@ -444,7 +441,7 @@ describe('MeshCore and Reticulum views come from the URL', () => {
       permissions: { bySource: { [SOURCE_IDS.heltec]: { connection: { read: true, write: false }, nodes: { read: true, write: false } } } },
     });
     await waitFor(() => expect(realUrl()).toBe(`${heltec}/map`));
-    expect(screen.getByTestId('view')).toHaveTextContent('nodes');
+    expect(screen.getByTestId('view')).toHaveTextContent('map');
   });
 
   it('a segment MeshCore has no view for goes to the fallback view', async () => {
@@ -465,11 +462,12 @@ describe('MeshCore and Reticulum views come from the URL', () => {
     expect(realUrl()).toBe(`${heltec}/settings/console`);
   });
 
-  it('Show on Map opens today\'s Nodes map on that node (Task 7.2)', async () => {
-    renderAt(`${heltec}/map?node=abcd`);
-    await expectPage('meshcore');
-    expect(screen.getByTestId('view')).toHaveTextContent('nodes');
-    expect(screen.getByTestId('map-node')).toHaveTextContent('abcd');
+  it.each([`${heltec}/map?node=abcd`, `${heltec}/map`, `${heltec}/`])('%s is the Workspace\'s own map; the Classic one is not mounted', async (route) => {
+    renderAt(route);
+    await expectPage('meshcore-screen');
+    expect(screen.getByTestId('view')).toHaveTextContent('map');
+    expect(realUrl()).toBe(route);
+    expect(mounts.meshcore).toBeUndefined();
   });
 
   it('an unknown MeshCore node tab shows the node page and moves to its Overview (Task 7.2)', async () => {
@@ -479,11 +477,10 @@ describe('MeshCore and Reticulum views come from the URL', () => {
   });
 
   it('a view change from the page navigates', async () => {
-    renderAt(`${heltec}/map`);
+    renderAt(`${heltec}/channels`);
     await expectPage('meshcore');
-    fireEvent.click(screen.getByText('go-channels'));
-    await waitFor(() => expect(realUrl()).toBe(`${heltec}/channels`));
-    expect(screen.getByTestId('view')).toHaveTextContent('channels');
+    fireEvent.click(screen.getByText('go-nodes'));
+    await waitFor(() => expect(realUrl()).toBe(`${heltec}/map`));
   });
 
   it('Reticulum takes its view from the URL', async () => {
@@ -525,7 +522,7 @@ describe('unknown sources (Review Focus 4)', () => {
 describe('sockets (Ruling N)', () => {
   it.each([
     [`${g2}/channels`, 'app'],
-    [`${heltec}/map`, 'meshcore'],
+    [`${heltec}/channels`, 'meshcore'],
     ['/overview/reports', 'reports-route'],
     ['/', 'overview-map'],
   ])('%s has exactly one WebSocketProvider', async (route, page) => {
@@ -558,7 +555,7 @@ describe('re-hosted pages stay mounted while the URL is fixed up', () => {
     [`${g2}/settings/lora`, `${g2}/settings/modules/mqtt`, `${g2}/settings/modules/mqtt`, 'settings-frame'],
     [`${g2}/settings/identity`, `${g2}/configuration`, `${g2}/settings`, 'settings-frame'],
     [`${g2}/settings/identity`, `${g2}/configuration#config-lora`, `${g2}/settings/lora`, 'settings-frame'],
-    [`${heltec}/map`, `${heltec}/admin`, `${heltec}/map`, 'meshcore'],
+    [`${heltec}/map`, `${heltec}/admin`, `${heltec}/map`, 'meshcore-screen'],
     // The rail's Overview square (`/overview`) and the sidebar's All-devices map row (`/overview/map`).
     ['/overview', '/overview/map', '/overview/map', 'overview-map'],
     ['/overview/map', '/overview', '/overview', 'overview-map'],

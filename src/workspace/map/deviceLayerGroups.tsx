@@ -95,34 +95,13 @@ export function useGeoJsonLayers() {
   return { geoJsonLayers, setLayerVisible };
 }
 
-export function useDeviceLayerGroups(p: DeviceLayerParams) {
+/** The Base map group's rows (tiles, 2D or 3D, map style) and its heading (the tiles' name); shared with the MeshCore map. */
+export function useBaseMapItems(p: Pick<DeviceLayerParams, 'canUse3D' | 'viewMode' | 'setViewMode'>): { items: LayerItem[]; summary: string } {
   const { t } = useTranslation();
-  const m = useMapContext();
   const s = useSettings();
-  const { hasPermission } = useAuth();
-  const { unmappedCount } = useTelemetryNodes();
-  const [showLegend, setShowLegend] = useStoredFlag('meshmonitor-showLegend');
-  const [showPacketMonitor, setShowPacketMonitor] = useStoredFlag('showPacketMonitor');
   const [tilesOpen, setTilesOpen] = useState(false);
-  const off3D = p.effective3D ? t('workspace.map.not_in_3d') : undefined;
-
-  const canViewPacketMonitor = hasPermission('packetmonitor', 'read');
-  const { data: packetStats } = useQuery({
-    queryKey: ['packets', 'stats', 'enabled'],
-    queryFn: () => getPacketStats(),
-    enabled: canViewPacketMonitor,
-    staleTime: 60_000,
-  });
-  const packetMonitorAvailable = !p.isPhone && canViewPacketMonitor && packetStats?.enabled === true;
-
-  const { geoJsonLayers, setLayerVisible } = useGeoJsonLayers();
-
-  const toggle = (id: string, label: string, checked: boolean, onChange: (v: boolean) => void, extra: Partial<LayerToggle> = {}): LayerToggle => ({
-    kind: 'toggle', id, label, checked, onChange, ...extra,
-  });
-
   const tileset = getTilesetById(s.mapTileset, s.customTilesets);
-  const base: LayerItem[] = [
+  const items: LayerItem[] = [
     {
       kind: 'custom',
       id: 'tiles',
@@ -175,6 +154,34 @@ export function useDeviceLayerGroups(p: DeviceLayerParams) {
         }]
       : []),
   ];
+  return { items, summary: tileset.name };
+}
+
+export function useDeviceLayerGroups(p: DeviceLayerParams) {
+  const { t } = useTranslation();
+  const m = useMapContext();
+  const { hasPermission } = useAuth();
+  const { unmappedCount } = useTelemetryNodes();
+  const [showLegend, setShowLegend] = useStoredFlag('meshmonitor-showLegend');
+  const [showPacketMonitor, setShowPacketMonitor] = useStoredFlag('showPacketMonitor');
+  const off3D = p.effective3D ? t('workspace.map.not_in_3d') : undefined;
+
+  const canViewPacketMonitor = hasPermission('packetmonitor', 'read');
+  const { data: packetStats } = useQuery({
+    queryKey: ['packets', 'stats', 'enabled'],
+    queryFn: () => getPacketStats(),
+    enabled: canViewPacketMonitor,
+    staleTime: 60_000,
+  });
+  const packetMonitorAvailable = !p.isPhone && canViewPacketMonitor && packetStats?.enabled === true;
+
+  const { geoJsonLayers, setLayerVisible } = useGeoJsonLayers();
+
+  const toggle = (id: string, label: string, checked: boolean, onChange: (v: boolean) => void, extra: Partial<LayerToggle> = {}): LayerToggle => ({
+    kind: 'toggle', id, label, checked, onChange, ...extra,
+  });
+
+  const { items: base, summary: baseSummary } = useBaseMapItems(p);
   const baseMore: LayerItem[] = [
     toggle('legend', t('workspace.map.legend'), showLegend, setShowLegend, {
       disabled: p.effective3D,
@@ -323,7 +330,7 @@ export function useDeviceLayerGroups(p: DeviceLayerParams) {
   ];
 
   const groups: LayerGroupSpec[] = [
-    { id: 'base', title: t('workspace.map.group_base'), items: base, more: baseMore, summary: tileset.name },
+    { id: 'base', title: t('workspace.map.group_base'), items: base, more: baseMore, summary: baseSummary },
     { id: 'nodes', title: t('workspace.map.group_nodes'), items: nodes, more: nodesMore },
     { id: 'links', title: t('workspace.map.group_links'), items: links },
     { id: 'analysis', title: t('workspace.map.group_analysis'), items: analysis },

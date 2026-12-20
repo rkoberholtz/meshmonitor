@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 Changes in this fork, on top of upstream 4.18.4-rc1.
 
 ### Added
+- Workspace: the MeshCore map has the Meshtastic map's layout: the nodes on the map listed beside it, every map option in the Layers drawer, and search that filters the list and the map together.
+- Workspace: MeshCore direct messages have the channel page's layout, with the conversations listed beside them. Message a node lists the contacts that can receive one; repeaters and room servers are in Nodes.
 - Workspace: the MeshCore Packet Monitor has the same controls as the Meshtastic one: search and type buttons above the table, a Columns picker, and the other filters, Grouped and Charts in Filters. The Filters button shows how many are in use.
 - Workspace: a MeshCore device has the same main menu as a Meshtastic one, with Rooms. Channels and Rooms open on the last one used, with the list beside the page.
 - Workspace: a MeshCore device's Advert and Flood advert buttons are under its name in the menu on every page, and on the phone's home screen. The separate copies on the channel, map, messages and Contacts pages are gone. Disconnect is in the panel that opens from the connection status.

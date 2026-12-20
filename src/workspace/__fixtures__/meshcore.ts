@@ -124,6 +124,17 @@ export const athensRoomPosts: MeshCoreMessage[] = [
 ];
 export const ATHENS_ROOM_LAST_READ = clock(10, 0);
 
+const dm = (id: string, from: string, to: string, text: string, at: number, extra: Partial<MeshCoreMessage> = {}): MeshCoreMessage => ({
+  id, fromPublicKey: from, toPublicKey: to, text, timestamp: at, receivedAt: at, ...extra,
+});
+
+/** Direct messages with Glyfada Beach: one before and one after the last-read mark (09:00), and ours, delivered. */
+export const glyfadaDms: MeshCoreMessage[] = [
+  dm('dm-1', MC.glyfada.slice(0, 12), MC.self, 'Are you up at the summit this weekend?', clock(8, 40)),
+  dm('dm-2', MC.self, MC.glyfada, 'Yes, Saturday from ten.', clock(8, 45), { deliveryStatus: 'delivered', roundTripMs: 2100 } as Partial<MeshCoreMessage>),
+  dm('dm-3', MC.glyfada.slice(0, 12), MC.self, 'Great, I will bring the spare antenna.', clock(10, 9)),
+];
+
 export interface MeshCoreLog {
   writes: Array<{ method: string; path: string; body: unknown }>;
 }
@@ -213,6 +224,10 @@ export function meshcoreFixtures(log: MeshCoreLog = { writes: [] }, opts: MeshCo
     'GET /api/sources/:id/meshcore/messages/room/:pk': only((u) =>
       ({ success: true, data: u.pathname.includes(MC.athensRoom) && !Number(u.searchParams.get('offset')) ? athensRoomPosts : [], hasMore: false }),
     ),
+    'GET /api/sources/:id/meshcore/messages/dm/:pk': only((u) =>
+      ({ success: true, data: u.pathname.includes(MC.glyfada) && !Number(u.searchParams.get('offset')) ? glyfadaDms : [], hasMore: false }),
+    ),
+    'DELETE /api/sources/:id/meshcore/messages/conversation/:pk': only(write()),
     'GET /api/sources/:id/meshcore/messages/dm-peers': only(() =>
       ok([
         { publicKey: MC.glyfada, lastMessageAt: clock(10, 9) },

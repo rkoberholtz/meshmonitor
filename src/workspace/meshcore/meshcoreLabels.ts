@@ -4,6 +4,7 @@ import { formatMeshCoreChannelName } from '../../utils/meshcoreHelpers';
 import { meshcoreChannelKind } from '../../utils/meshcoreChannelKind';
 import { isUsableSenderKey, resolveAuthorContact } from '../../utils/meshcoreKeyMatch';
 import type { MeshCoreContact } from '../../utils/meshcoreHelpers';
+import { deviceFill } from '../patterns/deviceFill';
 
 export interface McChannelRow {
   id: number;
@@ -39,6 +40,10 @@ export function channelKind(c: { id: number; name: string; psk?: string | null }
 export function shortMark(name: string): string {
   return name.replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase() || '?';
 }
+
+const DEVICE_COLOURS = 8;
+/** The avatar colour a node keeps wherever it is listed, taken from its key. */
+export const keyFill = (key: string) => deviceFill(`var(--device-${((parseInt(key.slice(0, 8), 16) || 0) % DEVICE_COLOURS) + 1})`);
 
 /** Today's room name (MeshCoreRoomsView's `roomLabel`): advertised, stored, else a key prefix. */
 export function roomLabel(room: { publicKey: string; advName?: string; name?: string }): string {

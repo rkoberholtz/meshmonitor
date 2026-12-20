@@ -36,7 +36,7 @@ import { MapInstanceBridge } from '../map/MapInstanceBridge';
 import { Map3DView } from '../map/Map3DView';
 import type { Node3DFeature } from '../map/Base3DMap';
 import { AssetPlaybackBar } from '../map/AssetPlaybackBar';
-import { MeshCoreMapControls } from './MeshCoreMapControls';
+import { MeshCoreMapControls, type MeshCoreMapControlsProps } from './MeshCoreMapControls';
 import { EstimatedPositionRadiiLayer, type EstimatedPositionRadius } from '../map/layers/EstimatedPositionRadiiLayer';
 import { useMeshCoreEstimatedPositions } from './hooks/useMeshCoreEstimatedPositions';
 import { useLocalMarkerAuthoring } from '../../hooks/useLocalMarkerAuthoring';
@@ -162,6 +162,14 @@ interface MeshCoreMapProps {
    * links and the 3D view. 0 or less (no age limit) and omitted both use 24.
    */
   nodeAgeHours?: number;
+  /**
+   * The Workspace map page draws its own controls from the same state (list,
+   * Layers drawer, map buttons) in place of the sidebar. The map then keeps
+   * its view while the contacts change: it moves only to a pending popup.
+   */
+  renderControls?: (controls: MeshCoreMapControlsProps, map: L.Map | null) => React.ReactNode;
+  /** The contacts a marker is drawn for, after this map's own filters. */
+  onDrawnChange?: (contacts: MeshCoreContact[]) => void;
 }
 
 export const MeshCoreMap: React.FC<MeshCoreMapProps> = ({
@@ -175,7 +183,10 @@ export const MeshCoreMap: React.FC<MeshCoreMapProps> = ({
   onPendingPopupHandled,
   markerOpacityByKey,
   nodeAgeHours,
+  renderControls,
+  onDrawnChange,
 }) => {
+  const keepsView = renderControls !== undefined;
   const {
     mapTileset,
     setMapTileset,
@@ -456,6 +467,10 @@ export const MeshCoreMap: React.FC<MeshCoreMapProps> = ({
     [positioned, nodeTypeFilter, hidePositionlessAdverts, showRepeatersOnly],
   );
 
+  useEffect(() => {
+    onDrawnChange?.(visibleContacts);
+  }, [onDrawnChange, visibleContacts]);
+
   // Uncertainty circles for the estimated contacts this map draws, behind
   // both toggles so a circle never shows without its marker.
   const estimatedRadii: EstimatedPositionRadius[] = useMemo(
@@ -515,7 +530,10 @@ export const MeshCoreMap: React.FC<MeshCoreMapProps> = ({
   useLayoutEffect(() => {
     onPendingPopupHandledRef.current = onPendingPopupHandled;
   }, [onPendingPopupHandled]);
+  // The markers on the map now: one that is already there gets no new `add` event.
+  const drawnMarkersRef = useRef(new Map<string, LeafletMarker>());
   const openPendingPopup = useCallback((publicKey: string, e: LeafletEvent) => {
+    drawnMarkersRef.current.set(publicKey, e.target as LeafletMarker);
     if (pendingPopupRef.current !== publicKey) return;
     // Drop the request before opening, so a later remount or re-render of
     // this marker cannot open the popup a second time.
@@ -603,7 +621,10 @@ export const MeshCoreMap: React.FC<MeshCoreMapProps> = ({
             roleCategory: category,
             labelName: name,
           }),
-        eventHandlers: { add: (e: LeafletEvent) => openPendingPopup(c.publicKey, e) },
+        eventHandlers: {
+          add: (e: LeafletEvent) => openPendingPopup(c.publicKey, e),
+          remove: () => drawnMarkersRef.current.delete(c.publicKey),
+        },
         children: (
           <>
             <Tooltip>
@@ -844,6 +865,29 @@ export const MeshCoreMap: React.FC<MeshCoreMapProps> = ({
     return { center: DEFAULT_CENTER, zoom: DEFAULT_ZOOM };
   }, [positioned, selectedPublicKey, clusterZoomThreshold]);
 
+  // Workspace (`keepsView`): start on the nodes once, then move only to a requested node.
+  const startedRef = useRef(false);
+  const hasPositions = positioned.length > 0;
+  useEffect(() => {
+    if (!keepsView || !playbackMap || !hasPositions || startedRef.current) return;
+    startedRef.current = true;
+    playbackMap.setView(center, zoom, { animate: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- #6365 one-time start view once a position is known
+  }, [keepsView, playbackMap, hasPositions]);
+  useEffect(() => {
+    if (!keepsView || !playbackMap || !pendingPopupPublicKey) return;
+    const c = visibleContacts.find((x) => x.publicKey === pendingPopupPublicKey);
+    if (!c) return;
+    startedRef.current = true;
+    playbackMap.setView(
+      [c.latitude!, c.longitude!],
+      Math.max(playbackMap.getZoom(), resolveClusteredMapCenterTargetZoom(SELECTED_CONTACT_ZOOM, clusterZoomThreshold)),
+      { animate: false },
+    );
+    const marker = drawnMarkersRef.current.get(pendingPopupPublicKey);
+    if (marker) openPendingPopup(pendingPopupPublicKey, { target: marker } as LeafletEvent);
+  }, [keepsView, playbackMap, pendingPopupPublicKey, visibleContacts, clusterZoomThreshold, openPendingPopup]);
+
   // 3D surface inputs (#4704): the same visible contacts the 2D markers use.
   const node3DFeatures: Node3DFeature[] = useMemo(
     () => visibleContacts.map(c => ({
@@ -865,6 +909,69 @@ export const MeshCoreMap: React.FC<MeshCoreMapProps> = ({
     () => new Map(visibleContacts.map(c => [c.publicKey, c] as const)),
     [visibleContacts],
   );
+
+  const controls: MeshCoreMapControlsProps = {
+    sourceId,
+    effective3D,
+    canUse3D,
+    viewMode,
+    setViewMode,
+    measureActive,
+    setMeasureActive,
+    measurePointCount: measurePoints.length,
+    showPaths,
+    setShowPaths,
+    showNeighbors,
+    setShowNeighbors,
+    showCrossSourceLinks,
+    setShowCrossSourceLinks,
+    showRepeatersOnly,
+    setShowRepeatersOnly,
+    showLocalMarkers,
+    setShowLocalMarkers,
+    canWriteLocalMarkers,
+    placingLocalMarker: markerAuthoring.placing,
+    onAddLocalMarker: () => {
+      markerAuthoring.setPlacing(true);
+      if (!showLocalMarkers) setShowLocalMarkers(true);
+    },
+    showPacketFlights,
+    setShowPacketFlights,
+    packetFlightRate,
+    setPacketFlightRate,
+    packetFlightsStats,
+    showDucting,
+    setShowDucting,
+    ductingHoursAhead,
+    setDuctingHoursAhead,
+    showPositionHistory,
+    setShowPositionHistory,
+    positionHistoryHours,
+    setPositionHistoryHours,
+    retentionDays,
+    setRetentionDays,
+    saveRetentionDays,
+    canEditRetention,
+    hidePositionlessAdverts,
+    setHidePositionlessAdverts,
+    showPolarGrid,
+    setShowPolarGrid,
+    hasLocalPosition: localPos !== null,
+    showTileSelector,
+    setShowTileSelector,
+    showLegend,
+    setShowLegend,
+    mapTileset,
+    setMapTileset,
+    nodeTypeFilter,
+    setNodeTypeEnabled,
+    geoJsonLayers,
+    toggleGeoJsonLayer,
+    showEstimatedPositions,
+    setShowEstimatedPositions,
+    showAccuracyRegions,
+    setShowAccuracyRegions,
+  };
 
   return (
     <div className="meshcore-map-pane" style={{ position: 'relative' }}>
@@ -899,7 +1006,7 @@ export const MeshCoreMap: React.FC<MeshCoreMapProps> = ({
           pre-migration `<MapContainer key={...}>`, moved to key the BaseMap
           element itself. */
       <BaseMap
-        key={`${center[0]}-${center[1]}-${zoom}`}
+        key={keepsView ? 'workspace' : `${center[0]}-${center[1]}-${zoom}`}
         center={center}
         zoom={zoom}
         {...baseMapSettings}
@@ -1009,6 +1116,7 @@ export const MeshCoreMap: React.FC<MeshCoreMapProps> = ({
 
       <LocalMarkerAuthoringUi authoring={markerAuthoring} />
 
+      {renderControls ? renderControls(controls, playbackMap) : (
       <MeshCoreMapControls
         extraFeatureControls={(
           <>
@@ -1031,63 +1139,9 @@ export const MeshCoreMap: React.FC<MeshCoreMapProps> = ({
             </label>
           </>
         )}
-        sourceId={sourceId}
-        effective3D={effective3D}
-        canUse3D={canUse3D}
-        viewMode={viewMode}
-        setViewMode={setViewMode}
-        measureActive={measureActive}
-        setMeasureActive={setMeasureActive}
-        measurePointCount={measurePoints.length}
-        showPaths={showPaths}
-        setShowPaths={setShowPaths}
-        showNeighbors={showNeighbors}
-        setShowNeighbors={setShowNeighbors}
-        showCrossSourceLinks={showCrossSourceLinks}
-        setShowCrossSourceLinks={setShowCrossSourceLinks}
-        showRepeatersOnly={showRepeatersOnly}
-        setShowRepeatersOnly={setShowRepeatersOnly}
-        showLocalMarkers={showLocalMarkers}
-        setShowLocalMarkers={setShowLocalMarkers}
-        canWriteLocalMarkers={canWriteLocalMarkers}
-        placingLocalMarker={markerAuthoring.placing}
-        onAddLocalMarker={() => {
-          markerAuthoring.setPlacing(true);
-          if (!showLocalMarkers) setShowLocalMarkers(true);
-        }}
-        showPacketFlights={showPacketFlights}
-        setShowPacketFlights={setShowPacketFlights}
-        packetFlightRate={packetFlightRate}
-        setPacketFlightRate={setPacketFlightRate}
-        packetFlightsStats={packetFlightsStats}
-        showDucting={showDucting}
-        setShowDucting={setShowDucting}
-        ductingHoursAhead={ductingHoursAhead}
-        setDuctingHoursAhead={setDuctingHoursAhead}
-        showPositionHistory={showPositionHistory}
-        setShowPositionHistory={setShowPositionHistory}
-        positionHistoryHours={positionHistoryHours}
-        setPositionHistoryHours={setPositionHistoryHours}
-        retentionDays={retentionDays}
-        setRetentionDays={setRetentionDays}
-        saveRetentionDays={saveRetentionDays}
-        canEditRetention={canEditRetention}
-        hidePositionlessAdverts={hidePositionlessAdverts}
-        setHidePositionlessAdverts={setHidePositionlessAdverts}
-        showPolarGrid={showPolarGrid}
-        setShowPolarGrid={setShowPolarGrid}
-        hasLocalPosition={localPos !== null}
-        showTileSelector={showTileSelector}
-        setShowTileSelector={setShowTileSelector}
-        showLegend={showLegend}
-        setShowLegend={setShowLegend}
-        mapTileset={mapTileset}
-        setMapTileset={setMapTileset}
-        nodeTypeFilter={nodeTypeFilter}
-        setNodeTypeEnabled={setNodeTypeEnabled}
-        geoJsonLayers={geoJsonLayers}
-        toggleGeoJsonLayer={toggleGeoJsonLayer}
+        {...controls}
       />
+      )}
     </div>
   );
 };

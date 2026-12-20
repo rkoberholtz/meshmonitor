@@ -23,9 +23,8 @@
  *   by the one the page shows. A MeshCore channel (`channel/<idx>`), room
  *   (`room/<key>`) and the phone's bare device URL are the Workspace's own
  *   MeshCoreScreen (Task 7.1), with today's page not mounted, and so are Nodes
- *   (`nodes`) and a node's page (`node/<key>[/<tab>]`, Task 7.2). Today's
- *   Nodes view (list and map) is `map` (`?node=<key>` centres it on a node);
- *   `dm/<key>` opens today's DM view on that contact. Device settings
+ *   (`nodes`), a node's page (`node/<key>[/<tab>]`, Task 7.2), the map (`map`,
+ *   `?node=<key>` centres it on a node) and direct messages (`dm/<key>`, `dms`). Device settings
  *   (`settings[/…]`) are the settings frame: this radio's pages (Task 7.4) and a
  *   repeater's or room server's Settings and Console with `?node=<key>` (the
  *   node page's Log in and Console links, Task 7.3); today's Device
@@ -144,7 +143,7 @@ const MeshCoreScreen = lazy(() => import('../meshcore/MeshCoreScreen.tsx'));
 const MC_CHANNEL_PATH = /^channel\/(\d+)\/?$/;
 const MC_ROOM_PATH = /^room\/([^/]+)\/?$/;
 const MC_DM_PATH = /^dm\/([^/]+)\/?$/;
-/** MeshCore Nodes (Task 7.2); today's Nodes view (list and map) is `map`. */
+/** MeshCore Nodes (Task 7.2); its map is `map`. */
 const MC_NODES_PATH = /^nodes\/?$/;
 /** The MeshCore node page's tabs besides Overview (Task 7.2). */
 const MC_NODE_TABS: readonly string[] = ['telemetry', 'links', 'position', 'admin', 'neighbours'];
@@ -164,7 +163,7 @@ const draftOf = (state: unknown): string | null => {
   const draft = (state as { draft?: unknown } | null)?.draft;
   return typeof draft === 'string' ? draft : null;
 };
-/** The URL of a MeshCore view: the re-hosted Nodes view (list and map) lives at `map`. */
+/** The URL of a MeshCore view: its Nodes view is the map. */
 const mcViewPath = (view: MeshCoreView) => (view === 'nodes' ? 'map' : view);
 
 export default function WorkspaceSource() {
@@ -209,6 +208,7 @@ export default function WorkspaceSource() {
     });
     const channel = splat.match(MC_CHANNEL_PATH);
     const room = splat.match(MC_ROOM_PATH);
+    const dmTo = splat.match(MC_DM_PATH);
     const node = splat.match(NODE_PATH);
     const automations = splat.match(MC_AUTOMATIONS_PATH);
     const mcSecurity = splat.match(SECURITY_PATH);
@@ -219,6 +219,10 @@ export default function WorkspaceSource() {
         ? { kind: 'channel', idx: Number(channel[1]) }
         : room && visible.includes('rooms')
           ? { kind: 'room', key: room[1] }
+          : dmTo && visible.includes('dms')
+            ? { kind: 'dm', key: dmTo[1], draft: draftOf(location.state) }
+          : DMS_PATH.test(splat) && visible.includes('dms')
+            ? { kind: 'dms' }
           : MC_INFO_PATH.test(splat) && visible.includes('info')
             ? { kind: 'info' }
           : MC_PACKETS_PATH.test(splat) && visible.includes('packets')
@@ -235,7 +239,9 @@ export default function WorkspaceSource() {
               ? { kind: 'node', key: node[1], tab: nodeTabKnown && node[2] ? node[2] : 'overview' }
               : isPhone && splat === '' && !location.hash
                 ? { kind: 'home' }
-                : null;
+                : (MAP_PATH.test(splat) || (splat === '' && !location.hash)) && visible.includes('nodes')
+                  ? { kind: 'map', focus: new URLSearchParams(location.search).get('node'), request: location.key }
+                  : null;
     if (screen) {
       return (
         <Redirect to={node && !nodeTabKnown ? `${base}/node/${encodeURIComponent(node[1])}` : null}>
@@ -245,7 +251,6 @@ export default function WorkspaceSource() {
         </Redirect>
       );
     }
-    const query = new URLSearchParams(location.search);
     // Device settings, this radio's and a remote target's (Tasks 7.3, 7.4): the settings frame.
     // Today's Device Configuration URLs (`configuration[#<section>]`, `#configuration`) open the page that holds them.
     const settingsTo = meshcoreSettingsRedirect(base, splat, location.hash);
@@ -261,10 +266,19 @@ export default function WorkspaceSource() {
       );
     }
     const view = resolveMeshCoreView(requested ?? MESHCORE_FALLBACK_VIEW, visible);
-    const dm = splat.match(MC_DM_PATH);
     // Keep the URL on the view the page shows: a forbidden or unknown view, or
     // the `#configuration` deep link, becomes `/source/:id/<view>`.
     const fix = requested !== view;
+    // The map is the fallback view: show the Workspace's own straight away, at the screens' place above, so the fix-up does not remount it.
+    if (view === 'nodes') {
+      return (
+        <Redirect to={fix ? `${base}/map` : null}>
+          <Rehost>
+            <MeshCoreScreen key={sourceId} sourceId={sourceId} source={source} screen={{ kind: 'map', focus: null, request: location.key }} />
+          </Rehost>
+        </Redirect>
+      );
+    }
     const onViewChange = (next: MeshCoreView) => next !== view && goToView(mcViewPath(next));
     return (
       <Redirect to={fix ? `${base}/${mcViewPath(view)}` : null}>
@@ -273,11 +287,6 @@ export default function WorkspaceSource() {
             meshcore: {
               view,
               onViewChange,
-              dmContact: view === 'dms' && dm ? dm[1] : null,
-              dmRequest: location.key,
-              // Security's "Send a DM" hands its notice over in the location state (Task 8.5).
-              dmDraft: view === 'dms' && dm ? draftOf(location.state) : null,
-              mapNode: splat.startsWith('map') ? query.get('node') : null,
             },
           })}
         </Rehost>

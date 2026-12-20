@@ -18,7 +18,7 @@ Most of it is in the **Workspace** layout (You › Layout). [See every differenc
 
 - **Labelled main menu:** every page has its name in one menu, in place of the icon rail and the mixed sidebar. On a tablet held upright it is slim, with the names under the icons. Reticulum devices use the new frame but keep their own page list inside it.
 - **Device cards:** the all-devices pages list each device with its state, active nodes and unread count, with the pages along the top.
-- **One menu for both radio types:** MeshCore and Meshtastic devices list their pages in the same order, under the same names. MeshCore adds Rooms. Channels and Rooms open on the last one you used.
+- **One menu for both radio types:** MeshCore and Meshtastic devices list their pages in the same order, under the same names. MeshCore adds Rooms. Channels and Rooms open on the last one you used, and Messages keeps its list beside the conversation.
 - **MeshCore adverts in one place:** Advert and Flood advert sit under the device's name on every page, in one style, and on the phone's home screen. Flood advert still asks first.
 - **One place for the whole install:** Automation Engine, Users and Audit Log are in Global Settings.
 - **Page tabs on phones:** Map, Channels, Messages, Dashboard and More. Tap a channel's name to switch channel.
@@ -26,6 +26,8 @@ Most of it is in the **Workspace** layout (You › Layout). [See every differenc
 **Redesigned Workspace pages**
 
 - **Map:** the node list stands beside the map instead of over it, and the layer groups fold and show what is on.
+- **MeshCore map:** the same layout as the Meshtastic map: the nodes on the map listed beside it, one Layers button with every map option in folding groups, and the zoom and map buttons at the bottom right.
+- **MeshCore messages:** a contact's messages use the channel page's layout, with the list of conversations beside them. Paths, telemetry and remote admin are on the contact's node page, one tap away.
 - **Security:** one row for every node that needs a look, with its problem and actions, and a filter by issue.
 - **Device setup:** the settings list shows what each group holds, which modules are on, and how many edits are waiting. Reload and Import or export are at the top.
 - **Automation:** all the built-in automations stay listed beside the open one, with On or Off for each. A Tokens button lists what a message can contain.
@@ -61,6 +63,12 @@ Sample data. The light theme pictures use the device icons.
 | --- | --- |
 | <img src="docs/images/fork/map-before.webp" alt="The device map and its node list, before"> | <img src="docs/images/fork/map-after.webp" alt="The device map and its node list, after"> |
 
+**MeshCore map**
+
+| Before | After |
+| --- | --- |
+| <img src="docs/images/fork/mcmap-before.webp" alt="The MeshCore map, before"> | <img src="docs/images/fork/mcmap-after.webp" alt="The MeshCore map, after"> |
+
 **Security**
 
 | Before | After |
@@ -93,6 +101,12 @@ Sample data. The light theme pictures use the device icons.
 | Before | After |
 | --- | --- |
 | <img src="docs/images/fork/automation-before.webp" alt="Auto Acknowledge, before"> | <img src="docs/images/fork/automation-after.webp" alt="Auto Acknowledge, after"> |
+
+**MeshCore direct messages**
+
+| Before | After |
+| --- | --- |
+| <img src="docs/images/fork/mcdm-before.webp" alt="MeshCore direct messages, before"> | <img src="docs/images/fork/mcdm-after.webp" alt="MeshCore direct messages, after"> |
 
 **MeshCore Packet Monitor**
 

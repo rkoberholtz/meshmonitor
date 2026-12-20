@@ -53,12 +53,13 @@ describe('Task 8.5 routes', () => {
     expect(nonGets()).toEqual([]);
   });
 
-  it("a MeshCore DM button opens today's DM view on the contact with the notice", async () => {
+  it("a MeshCore DM button opens the contact's messages with the notice in the composer", async () => {
     renderMeshCore(`${HELTEC}/security`, { fixtures: meshcoreSecurity });
     fireEvent.click(await screen.findByRole('button', { name: 'Send a DM to Glyfada Beach' }));
-    expect(await screen.findByTestId('dm-contact')).toHaveTextContent(MC.glyfada);
-    expect(screen.getByTestId('dm-draft')).toHaveTextContent(securityNotificationText('excessivePackets', { packetsPerHour: 90 }));
-    expect(nonGets()).toEqual([]);
+    expect(await screen.findByDisplayValue(securityNotificationText('excessivePackets', { packetsPerHour: 90 }), {}, { timeout: 8000 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Glyfada Beach');
+    // Only the read mark: nothing is sent.
+    expect(nonGets().filter((x) => !x.includes('/api/read-state'))).toEqual([]);
   });
 
   it("today's #info and #packetmonitor anchors open the Workspace pages", async () => {

@@ -29,16 +29,15 @@ import {
   MESHCORE_NODE_EXPORT_COLUMNS,
   MESHCORE_ROLE_FILTER_OPTIONS,
   type MeshCoreNodeRow,
+  meshcoreMarkerOpacities,
 } from '../../utils/meshcoreNodeRows';
 import type { SortField } from '../../types/ui';
 import { MeshCoreMap } from './MeshCoreMap';
-import { meshcoreRoleIconName, meshcoreRoleLabelKey, meshcoreRoleLabel, isMeshCoreInfrastructureAdvType } from './meshcoreRole';
+import { meshcoreRoleIconName, meshcoreRoleLabelKey, meshcoreRoleLabel } from './meshcoreRole';
 import { useToast } from '../ToastContainer';
 import { useSettings } from '../../contexts/SettingsContext';
 import { useSource } from '../../contexts/SourceContext';
 import { useNodeDisplaySettings } from '../../hooks/useNodeDisplaySettings';
-import { calculateNodeOpacity } from '../../utils/nodeDimming';
-import { meshcoreLastHeardMs } from '../../utils/meshcoreAge';
 import { formatTimeOrDate } from '../../utils/datetime';
 import { UiIcon } from '../icons';
 import type { SecurityFilter } from '../../types/ui';
@@ -400,29 +399,10 @@ export const MeshCoreNodesView: React.FC<MeshCoreNodesViewProps> = ({
   // #6258: map-marker dimming only (the list is never dimmed). The window end is
   // the row's configured window from settings (not the quick filter); window 0
   // (show all) yields no dimming. The local node is never dimmed.
-  const opacityByKey = useMemo(() => {
-    const map = new Map<string, number>();
-    if (!nodeDimmingEnabled) return map;
-    const nowMs = Date.now();
-    for (const r of aged) {
-      if (r.isLocal) continue;
-      const windowHours = isMeshCoreInfrastructureAdvType(r.advType)
-        ? maxInfraNodeAgeHours
-        : maxNodeAgeHours;
-      if (windowHours <= 0) continue;
-      const heardMs = meshcoreLastHeardMs(r);
-      const opacity = calculateNodeOpacity(
-        heardMs == null ? undefined : heardMs / 1000,
-        true,
-        nodeDimmingStartHours,
-        nodeDimmingMinOpacity,
-        windowHours,
-        nowMs,
-      );
-      if (opacity < 1) map.set(r.publicKey, opacity);
-    }
-    return map;
-  }, [aged, nodeDimmingEnabled, nodeDimmingStartHours, nodeDimmingMinOpacity, maxNodeAgeHours, maxInfraNodeAgeHours]);
+  const opacityByKey = useMemo(
+    () => meshcoreMarkerOpacities(aged, { maxNodeAgeHours, maxInfraNodeAgeHours, nodeDimmingEnabled, nodeDimmingStartHours, nodeDimmingMinOpacity }),
+    [aged, nodeDimmingEnabled, nodeDimmingStartHours, nodeDimmingMinOpacity, maxNodeAgeHours, maxInfraNodeAgeHours],
+  );
 
   // Advanced filter (shared predicate). The list and the map both use this set.
   const filtered = useMemo(
