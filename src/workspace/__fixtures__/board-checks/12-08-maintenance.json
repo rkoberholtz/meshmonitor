@@ -17,15 +17,8 @@
     "overwritten",
     "reboot",
     "Firmware",
-    "2.8.2",
-    "Danger zone",
-    "Reboot",
-    "Purge Node Database",
-    "Shut down",
-    "DFU",
-    "Reset config",
-    "Full device reset",
-    "⌘,"
+    "⌘,",
+    "Restart and reset"
   ],
   "absent": [
     "⌘K"

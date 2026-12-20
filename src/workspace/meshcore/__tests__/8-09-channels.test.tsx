@@ -98,7 +98,7 @@ describe('8-09-channels', () => {
     const { log } = renderMeshCore(route);
     fireEvent.click(await screen.findByRole('button', { name: /Add channel/ }));
     fireEvent.change(await screen.findByLabelText('Name'), { target: { value: '#coast' } });
-    fireEvent.click(screen.getByRole('link', { name: 'Radio' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Radio and power' }));
     expect(await screen.findByRole('dialog', { name: /Discard|unsaved|Keep/i })).toBeInTheDocument();
     expect(log.writes).toHaveLength(0);
   });

@@ -210,16 +210,11 @@
   margin-left: 0;
 }
 
-/* Settings (8-07): two columns of row groups; one on the phone (8-25). */
+/* Settings: the row groups, one under the other. */
 .columns {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-}
-
-.columns[data-phone] {
   grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
 }
 
 .column {
@@ -440,11 +435,3 @@
   min-height: 44px;
 }
 
-/* The Console (8-06): the transcript beside its History. */
-.consoleColumns {
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
-}
-
-.consoleColumns[data-phone] {
-  grid-template-columns: minmax(0, 1fr);
-}

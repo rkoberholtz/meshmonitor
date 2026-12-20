@@ -15,7 +15,8 @@ Changes in this fork, on top of upstream 4.18.4-rc1.
 - Workspace: a MeshCore device has the same main menu as a Meshtastic one, with Rooms. Channels and Rooms open on the last one used, with the list beside the page.
 - Workspace: a MeshCore device's Advert and Flood advert buttons are under its name in the menu on every page, and on the phone's home screen. The separate copies on the channel, map, messages and Contacts pages are gone. Disconnect is in the panel that opens from the connection status.
 - Workspace: page titles are one size and start at one height.
-- Workspace: the device settings list shows what each group holds, which modules are on, and how many edits are waiting. Reload and Import or export are at the top.
+- Workspace: Device Configuration pages are grouped by subject, with the same headings for Meshtastic and MeshCore: Radio, Hardware, Messages, Security and privacy, Modules, Display and alerts, and Maintenance. Small pages about one subject are one page with one save bar: name and location, radio and power, routing and regions, reactions and sender names, direct message encryption. The pins in use are on Role and buttons. Restart and reset is a page of its own. Old addresses and pins lead to the new pages. No setting, value or permission changed.
+- Workspace: the device settings list shows which modules are on and how many edits are waiting. Reload and Import or export are at the top.
 - Workspace: with the labelled menu, phones get tabs for Map, Channels, Messages, Dashboard and More, and a channel picker in the channel title.
 - Workspace: Global Settings has one name, its pages in groups, and a Find a setting button. Preferences shows live examples of the time and date formats.
 - Workspace: the built-in automations stay listed beside the open one, with On or Off for each and a Tokens button.
@@ -26,11 +27,13 @@ Changes in this fork, on top of upstream 4.18.4-rc1.
 - Workspace: Global Settings pages are organized by subject. General holds only the layout and landing page; Meshtastic, MeshCore and Reticulum have pages of their own; every "how long to keep" setting is on Storage & cleanup. Integrations, Background jobs and Security & privacy are gone; their old addresses lead to the new pages. No setting, value or permission changed.
 - Workspace: the Global Settings list shows the open page's sections under it. Press one to jump to it, or the arrow to fold them away.
 - Workspace: the You › Preferences pages and Help & about are one column.
+- Workspace: every Device Configuration page is one column, for Meshtastic and MeshCore.
 - Workspace: every Global Settings page is one column. A channel key's or embed profile's form takes the list's place while it is open.
 - Workspace: with the labelled menu, Automation Engine, Users and Audit Log are in Global Settings, Overview is at the top of the menu, and the device list opens at its button.
 - This fork's own container image, `ghcr.io/rkoberholtz/meshmonitor`, for amd64 and arm64. The in-app update check is off by default in it, because that check follows upstream's releases.
 
 ### Fixed
+- Workspace: in the device settings list, Device, Modules and Maintenance are readable while their own page is open.
 - Workspace: a Meshtastic device's Info page opens when the radio has no voltage, position or device statistics to report, instead of showing an error.
 - Workspace: a Meshtastic device's Channels opens the channel last used, or the first one, instead of the Classic page.
 - Workspace: the Automation pages' save bar sits at the bottom edge of the page.

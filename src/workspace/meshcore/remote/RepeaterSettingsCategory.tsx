@@ -137,24 +137,19 @@ export default function RepeaterSettingsCategory(_props: CategoryProps) {
       </label>
 
       <NumberInputScope scope={target.numbers}>
-        <div className={styles.columns} data-phone={isPhone || undefined}>
-          <div className={styles.column}>
-            <Identity target={target} />
-            {!isPhone && <Access target={target} />}
-          </div>
-          <div className={styles.column}>
-            <Adverts target={target} />
-            {isPhone && <Access target={target} />}
-            {isPhone ? (
-              <button type="button" className={styles.row} onClick={() => setAclOpen(true)}>
-                <span className={styles.rowIcon} aria-hidden="true"><UiIcon name="encrypted" size={20} /></span>
-                <span className={styles.rowLabel}>{t('workspace.meshcore.remote.access_list')}</span>
-                <UiIcon name="chevronRight" size={20} />
-              </button>
-            ) : (
-              <AclManager run={(c) => target.actions.sendCliCommand(target.publicKey, c)} sends={t('workspace.meshcore.remote.sends_acl', { name: target.name })} disabled={off} />
-            )}
-          </div>
+        <div className={styles.columns}>
+          <Identity target={target} />
+          <Adverts target={target} />
+          <Access target={target} />
+          {isPhone ? (
+            <button type="button" className={styles.row} onClick={() => setAclOpen(true)}>
+              <span className={styles.rowIcon} aria-hidden="true"><UiIcon name="encrypted" size={20} /></span>
+              <span className={styles.rowLabel}>{t('workspace.meshcore.remote.access_list')}</span>
+              <UiIcon name="chevronRight" size={20} />
+            </button>
+          ) : (
+            <AclManager run={(c) => target.actions.sendCliCommand(target.publicKey, c)} sends={t('workspace.meshcore.remote.sends_acl', { name: target.name })} disabled={off} />
+          )}
         </div>
       </NumberInputScope>
       {isPhone && (

@@ -42,8 +42,7 @@ import OneTimeReveal from '../../patterns/OneTimeReveal';
 import SendsLine from '../../patterns/SendsLine';
 import type { CategoryProps } from '../../settings/categories';
 import { useSettingsHeader } from '../../settings/settingsDock';
-import { useIsPhone } from '../../shell/useIsPhone';
-import { McDock, McPage } from './mcShared';
+import { DeviceNotes, McDock, McPage } from './mcShared';
 import { useMcDevice } from './useMcDevice';
 import { useLocalRepeater } from './localRepeater';
 import kit from '../../settings/kit/kit.module.css';
@@ -51,21 +50,28 @@ import styles from './McSettings.module.css';
 
 type Danger = 'reboot' | 'powerOff' | 'restore' | 'factoryReset';
 
-export default function MaintenanceCategory({ sourceId }: CategoryProps) {
+/** Backups and cleanup: the radio's backups, and the nodes MeshMonitor stores. */
+export function BackupsCleanupCategory({ sourceId }: CategoryProps) {
   const d = useMcDevice();
-  const isPhone = useIsPhone();
   useSettingsHeader({ scope: d.deviceName });
   const notCompanionOnly = ![2, 3].includes(d.local?.advType ?? 1);
   const showBackups = d.canReadConfig && !d.isRepeater && notCompanionOnly;
-  const showDanger = d.connected && d.canWriteConfig && (notCompanionOnly || d.isRepeater);
   return (
     <McPage>
-      {d.isCompanion && <ContactList sourceId={sourceId} />}
-      <div className={styles.twoUp} data-phone={isPhone || undefined}>
-        <NodePurge sourceId={sourceId} />
-        {showBackups && <Backups sourceId={sourceId} />}
-      </div>
-      {showDanger && <DeviceDanger />}
+      {showBackups && <Backups sourceId={sourceId} />}
+      <NodePurge sourceId={sourceId} />
+    </McPage>
+  );
+}
+
+/** Restart and reset: what interrupts or erases the radio. Needs it connected, as today. */
+export function ResetCategory(_props: CategoryProps) {
+  const d = useMcDevice();
+  useSettingsHeader({ scope: d.deviceName });
+  return (
+    <McPage>
+      <DeviceNotes />
+      {d.connected && d.canWriteConfig && <DeviceDanger />}
     </McPage>
   );
 }

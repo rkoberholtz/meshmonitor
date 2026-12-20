@@ -1368,8 +1368,6 @@ export const BOARDS: Board[] = [
       await page.getByRole('region', { name: 'Unsaved radio changes' }).getByText('1 unsaved change').waitFor();
     },
   },
-  { id: '12-06-device-index', size: 'desktop', path: '/source/src-g2/settings/device', fixtures: PINS },
-  { id: '12-22-device-index', size: 'phone', path: '/source/src-g2/settings/device', fixtures: deviceConfigFixtures },
   { id: 'b-set-d2-modules', size: 'desktop', path: '/source/src-g2/settings/modules', fixtures: PINS },
   { id: '12-07-modules-index', size: 'desktop', path: '/source/src-g2/settings/modules', fixtures: PINS },
   { id: 'b-set-p4-modules', size: 'phone', path: '/source/src-g2/settings/modules', fixtures: deviceConfigFixtures },
@@ -1397,7 +1395,7 @@ export const BOARDS: Board[] = [
       // renders, so set it before the page's scripts run and load the page again.
       await page.addInitScript(() => Object.defineProperty(navigator, 'platform', { get: () => 'MacIntel' }));
       await page.reload();
-      await page.getByRole('heading', { level: 1, name: 'Node Display' }).waitFor();
+      await page.getByRole('heading', { level: 1, name: 'Node list and map' }).waitFor();
       await page.keyboard.press('Meta+Comma');
       const dialog = page.getByRole('dialog', { name: 'Search settings' });
       await dialog.getByRole('combobox', { name: 'Search settings' }).fill('hop');
@@ -1487,16 +1485,16 @@ export const BOARDS: Board[] = [
   {
     id: '12-08-maintenance',
     size: 'desktop',
-    path: '/source/src-g2/settings/maintenance',
+    path: '/source/src-g2/settings/maintenance/backup',
     fixtures: MAINTENANCE(),
     setup: async (page) => {
       await reloadFromRadio(page);
       await openRestore(page);
     },
   },
-  { id: '12-18-maintenance', size: 'phone', path: '/source/src-g2/settings/maintenance', fixtures: MAINTENANCE(), setup: reloadFromRadio },
-  { id: '12-27-restore-confirm', size: 'phone', path: '/source/src-g2/settings/maintenance', fixtures: MAINTENANCE(), setup: openRestore },
-  { id: '12-28-purge-confirm', size: 'phone', path: '/source/src-g2/settings/maintenance', fixtures: MAINTENANCE(), setup: openPurge },
+  { id: '12-18-maintenance', size: 'phone', path: '/source/src-g2/settings/maintenance/backup', fixtures: MAINTENANCE(), setup: reloadFromRadio },
+  { id: '12-27-restore-confirm', size: 'phone', path: '/source/src-g2/settings/maintenance/backup', fixtures: MAINTENANCE(), setup: openRestore },
+  { id: '12-28-purge-confirm', size: 'phone', path: '/source/src-g2/settings/maintenance/danger', fixtures: MAINTENANCE(), setup: openPurge },
   { id: '12-10-danger-confirm', size: 'desktop', path: '/source/src-g2/settings/maintenance/danger', fixtures: MAINTENANCE(), setup: openPurge },
   {
     id: '12-09-firmware-update',
@@ -2051,11 +2049,10 @@ export const BOARDS: Board[] = [
   {
     id: '8-10-maintenance',
     size: 'desktop',
-    path: '/source/src-heltec/settings/maintenance',
+    path: '/source/src-heltec/settings/reset',
     fixtures: MESHCORE(),
     init: macPlatform,
     setup: async (page) => {
-      await page.getByText('Add only these types').waitFor();
       await page.getByRole('button', { name: 'Factory Reset…' }).click();
       const sheet = page.getByRole('dialog', { name: 'Factory reset this device?' });
       await sheet.getByRole('textbox').fill('Heltec Mesh');
@@ -2077,10 +2074,9 @@ export const BOARDS: Board[] = [
   {
     id: '8-27-maintenance',
     size: 'phone',
-    path: '/source/src-heltec/settings/maintenance',
+    path: '/source/src-heltec/settings/reset',
     fixtures: MESHCORE(),
     setup: async (page) => {
-      await page.getByText('Add only these types').waitFor();
       await page.getByRole('button', { name: 'Factory Reset…' }).scrollIntoViewIfNeeded();
       await page.getByRole('button', { name: 'Factory Reset…' }).click();
       await page.getByRole('dialog', { name: 'Factory reset this device?' }).getByRole('textbox').fill('Heltec Mesh');
@@ -2579,10 +2575,10 @@ async function queueLoraAndDevice(page: Page) {
   await page.getByLabel('Modem Preset').selectOption('0');
   await page.getByLabel('Hop Limit').fill('4');
   const nav = page.getByRole('navigation', { name: 'Settings' });
-  await nav.getByRole('link', { name: 'Device', exact: true }).click();
+  await nav.getByRole('link', { name: 'Role and buttons' }).click();
   await page.getByLabel(/Rebroadcast Mode/).selectOption('2');
   await nav.getByRole('link', { name: 'LoRa' }).click();
-  await page.getByRole('region', { name: 'Unsaved radio changes' }).getByText(/3 changes in LoRa and Device/).waitFor();
+  await page.getByRole('region', { name: 'Unsaved radio changes' }).getByText(/3 changes in LoRa and Role and buttons/).waitFor();
 }
 
 const ON_24H = { enabled: true, lookbackHours: 24 };

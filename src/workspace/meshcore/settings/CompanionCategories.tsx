@@ -203,7 +203,7 @@ export function PathScopeCategory(_props: CategoryProps) {
         saving={saving}
         blocked={off}
         error={failed}
-        onSave={() => void save()}
+        onSave={save}
         onDiscard={() => {
           draft.discard();
           setFailed(null);
@@ -283,7 +283,7 @@ export function SenderNamesCategory(_props: CategoryProps) {
         saveLabel={t('meshcore.sender_names.save', 'Save sender names')}
         saving={saving}
         blocked={off}
-        onSave={() => void save()}
+        onSave={save}
         onDiscard={draft.discard}
       />
     </McPage>
@@ -347,7 +347,7 @@ export function ContactsCategory({ sourceId }: CategoryProps) {
   );
   return (
     <McPage>
-      {!d.canReadConfig && d.isCompanion && <ContactList sourceId={sourceId} />}
+      {d.isCompanion && <ContactList sourceId={sourceId} />}
       <p className={styles.lead}>{t('meshcore.device_actions.group_hint', 'These act on the radio when you press them. Nothing here is a saved setting.')}</p>
       <section className={styles.section} aria-labelledby="mc-contacts-list">
         <h2 className={styles.heading} id="mc-contacts-list">{t('meshcore.contacts', 'Contacts')}</h2>

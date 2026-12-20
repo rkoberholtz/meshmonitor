@@ -66,7 +66,7 @@ describe('b-set-d3-review', () => {
     expect(within(lora).getByText('Hop Limit').closest('li')).toHaveTextContent('Hop Limit34');
     expect(within(lora).getByText('Modem Preset').closest('li')).toHaveTextContent('Modem PresetLONG_FASTMEDIUM_FAST');
     expect(within(lora).getByText('Restarts')).toBeInTheDocument();
-    const device = within(sheet).getByRole('region', { name: 'Device' });
+    const device = within(sheet).getByRole('region', { name: 'Role and buttons' });
     expect(within(device).getByText('Rebroadcast Mode').closest('li')).toHaveTextContent('Rebroadcast ModeALLLOCAL_ONLY');
     expect(within(device).getByText('May restart')).toBeInTheDocument();
     expect(sheet).toHaveTextContent('Station G2 restarts about 7 s after the last write and is offline for 30–60 s. One restart, not two.');
@@ -76,8 +76,8 @@ describe('b-set-d3-review', () => {
   it('a category\'s Discard drops only that category', async () => {
     await queueLoraAndDevice();
     const sheet = await openReview();
-    fireEvent.click(within(within(sheet).getByRole('region', { name: 'Device' })).getByRole('button', { name: 'Discard' }));
-    await waitFor(() => expect(within(sheet).queryByRole('region', { name: 'Device' })).toBeNull());
+    fireEvent.click(within(within(sheet).getByRole('region', { name: 'Role and buttons' })).getByRole('button', { name: 'Discard' }));
+    await waitFor(() => expect(within(sheet).queryByRole('region', { name: 'Role and buttons' })).toBeNull());
     expect(await bar()).toHaveTextContent('2 changes in LoRa');
   });
 

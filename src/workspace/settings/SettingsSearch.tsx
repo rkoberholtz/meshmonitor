@@ -42,10 +42,10 @@ import { PREF_FIELDS, PREF_PAGE_LABELS } from '../you/preferences/prefFields';
 import { SERVER_FIELDS } from '../server/serverFields';
 import { SERVER_ALIASES, serverPageLabelKey, useServerAccess } from '../server/serverEntries';
 import type { WorkspaceSource } from '../shell/useWorkspaceSources';
-import { SECTION_TO_CATEGORY, reticulumFacts, visibleCategories, type CategoryDef } from './categories';
+import { SECTION_TO_CATEGORY, mcCompanion, mcCompanionRows, mcSettingsRead, reticulumFacts, visibleCategories, type CategoryDef, type GateCtx } from './categories';
 import { isMac, settingAnchor, useFieldRegistry } from './kit/useFieldRegistry';
 import { remoteEntry } from './remote/remoteTargetStore';
-import { MESHCORE_FIELDS, MESHCORE_SECTION_TO_CATEGORY } from '../meshcore/settings/meshcoreSearch';
+import { MESHCORE_COMPANION_SECTIONS, MESHCORE_FIELDS, MESHCORE_PARTS, MESHCORE_SECTION_TO_CATEGORY } from '../meshcore/settings/meshcoreSearch';
 import { RETICULUM_FIELDS } from '../reticulum/settings/reticulumSearch';
 import styles from './SettingsSearch.module.css';
 
@@ -102,26 +102,27 @@ export default function SettingsSearch({ sources, openId, phone, initialQuery, o
     const devices = [...sources.filter((s) => s.id === openId), ...sources.filter((s) => s.id !== openId)];
     for (const d of devices) {
       if (!FRAME_TYPES.includes(d.type)) continue;
-      const categories = new Map<string, CategoryDef>(
-        visibleCategories({
-          sourceId: d.id,
-          sourceType: d.type,
-          isAdmin,
-          isAuthenticated,
-          firmwareOtaEnabled: health?.firmwareOtaEnabled === true,
-          hasPermission,
-          // The open device's remote target lists what its settings list does (Task 5.9).
-          remote: d.id === openId && remoteEntry(d.id).node !== null,
-          // A MeshCore device's pages follow its role, as its settings frame last read it (Task 7.4).
-          meshcore: remoteEntry(d.id).device ?? undefined,
-          // A Reticulum device's RNode radio exists in own mode only (Task 7.6).
-          reticulum: d.type === 'reticulum' ? reticulumFacts(d.config) : undefined,
-        }).map((c) => [c.id, c]),
-      );
+      const ctx: GateCtx = {
+        sourceId: d.id,
+        sourceType: d.type,
+        isAdmin,
+        isAuthenticated,
+        firmwareOtaEnabled: health?.firmwareOtaEnabled === true,
+        hasPermission,
+        // The open device's remote target lists what its settings list does (Task 5.9).
+        remote: d.id === openId && remoteEntry(d.id).node !== null,
+        // A MeshCore device's pages follow its role, as its settings frame last read it (Task 7.4).
+        meshcore: remoteEntry(d.id).device ?? undefined,
+        // A Reticulum device's RNode radio exists in own mode only (Task 7.6).
+        reticulum: d.type === 'reticulum' ? reticulumFacts(d.config) : undefined,
+      };
+      const categories = new Map<string, CategoryDef>(visibleCategories(ctx).map((c) => [c.id, c]));
       const meshcore = d.type === 'meshcore';
       const base = `/source/${encodeURIComponent(d.id)}/settings`;
-      const scopeOf = (c: CategoryDef) =>
-        t(c.scope === 'radio' ? (d.type === 'reticulum' ? 'workspace.reticulum.settings.on_node' : 'workspace.settings.on_radio') : 'workspace.settings.in_meshmonitor');
+      const scopeOf = (c: CategoryDef, scope = c.scope) =>
+        t(scope === 'both' ? 'workspace.settings.on_both' : scope === 'radio' ? (d.type === 'reticulum' ? 'workspace.reticulum.settings.on_node' : 'workspace.settings.on_radio') : 'workspace.settings.in_meshmonitor');
+      // A page on both sides: which side one of its rows or sections is on.
+      const side = (c: CategoryDef, companion?: boolean) => (c.scope !== 'both' ? c.scope : companion ? 'radio' : 'meshmonitor');
       const hits: Hit[] = [];
       if (d.id === openId) {
         for (const f of fields) {
@@ -165,11 +166,11 @@ export default function SettingsSearch({ sources, openId, phone, initialQuery, o
         for (const f of MESHCORE_FIELDS) {
           const c = categories.get(f.categoryId);
           const label = t(f.labelKey, f.fallback ?? f.labelKey);
-          if (!c || !matchesQuery(label, tokens)) continue;
+          if (!c || (f.companion && !mcCompanionRows(ctx)) || !matchesQuery(label, tokens)) continue;
           hits.push({
             to: `${base}/${c.id}#${settingAnchor(f.id)}`,
             label,
-            where: t('workspace.settings.search.where', { scope: scopeOf(c), category: t(c.labelKey) }),
+            where: t('workspace.settings.search.where', { scope: scopeOf(c, side(c, f.companion)), category: t(c.labelKey) }),
             kind: 'setting',
             rank: matchRank(label, tokens),
           });
@@ -184,10 +185,16 @@ export default function SettingsSearch({ sources, openId, phone, initialQuery, o
           showBackups: true,
           showRepeaterSettings: true,
           showRepeaterClock: true,
-        }).map((item) => ({ item, c: categories.get(MESHCORE_SECTION_TO_CATEGORY[item.id]) }));
+        })
+          .filter((item) => !MESHCORE_COMPANION_SECTIONS.has(item.id) || mcCompanionRows(ctx))
+          .map((item) => ({ item, c: categories.get(MESHCORE_SECTION_TO_CATEGORY[item.id]) }));
         const named = new Set(sections.map((s) => s.c?.id));
+        // The parts of a joined page that are not one of today's sections, by the names their pages had.
+        const parts = MESHCORE_PARTS.filter((p) => !p.companion || mcCompanion(ctx))
+          .map((p) => ({ item: { id: p.labelKey, label: t(p.labelKey), keywords: [] as string[] }, c: categories.get(p.categoryId) }))
+          .filter(() => mcSettingsRead(ctx));
         const pages = [...categories.values()].filter((c) => !named.has(c.id)).map((c) => ({ item: { id: c.id, label: t(c.labelKey), keywords: [] as string[] }, c }));
-        for (const { item, c } of [...sections, ...pages]) {
+        for (const { item, c } of [...sections, ...parts, ...pages]) {
           const category = c && t(c.labelKey);
           if (!c || !matchesQuery(`${item.label} ${category} ${(item.keywords ?? []).join(' ')}`, tokens)) continue;
           hits.push({

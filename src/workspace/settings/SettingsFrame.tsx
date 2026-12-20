@@ -7,7 +7,7 @@
  *
  * - Desktop: the shell's sidebar is SettingsList; this draws the open
  *   category, and `/settings` opens the first one.
- * - Phone: `/settings` is the list page; each category or group index is a page.
+ * - Phone: `/settings` is the list page; each category, and Modules' index, is a page.
  * - A category this device lacks (after switching devices) or an unknown one
  *   opens the device's first category.
  *
@@ -28,7 +28,7 @@
  * radio bar yields; a channel's draft is listed by the leave guard (settingsDock.ts).
  */
 import { lazy, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { SaveBar } from '../../components/SaveBar';
 import { useAuth } from '../../contexts/AuthContext';
 import { DataProvider } from '../../contexts/DataContext';
@@ -45,7 +45,7 @@ import StateView from '../patterns/StateView';
 import RebootWait from '../patterns/RebootWait';
 import { Redirect } from '../rehost/pages';
 import { useIsPhone } from '../shell/useIsPhone';
-import { CATEGORIES, moduleAvailable, moduleOn, readOnlyFor, resolveSettingsPath, type CategoryTarget } from './categories';
+import { CATEGORIES, moduleAvailable, moduleOn, readOnlyFor, resolveSettingsPath, settingsAlias, type CategoryTarget } from './categories';
 import CategoryPage from './CategoryPage';
 import SettingsList from './SettingsList';
 import { DeviceConfigContext } from './sharedDeviceConfig';
@@ -97,6 +97,7 @@ export default function SettingsFrame({ sourceId, source, path }: SettingsFrameP
 
 function Frame({ sourceId, source, path: rest }: SettingsFrameProps) {
   const isPhone = useIsPhone();
+  const { search, hash } = useLocation();
   const { hasPermission, authStatus } = useAuth();
   // Today's admin routes: an admin, on a Meshtastic radio.
   const remoteAllowed = authStatus?.user?.isAdmin === true && source.type === 'meshtastic_tcp';
@@ -110,6 +111,7 @@ function Frame({ sourceId, source, path: rest }: SettingsFrameProps) {
   const def = categories.find((c) => c.id === categoryId);
   const groupShown = !!group && categories.some((c) => c.group === group);
   const radio = categories.some((c) => c.scope === 'radio');
+  const moved = settingsAlias(rest, categories);
 
   let page: ReactNode;
   if (!rest && isPhone) {
@@ -119,7 +121,6 @@ function Frame({ sourceId, source, path: rest }: SettingsFrameProps) {
       <CategoryPage
         key={def?.id ?? group}
         def={def}
-        group={def ? undefined : group}
         sub={sub}
         categories={categories}
         sourceId={sourceId}
@@ -127,6 +128,8 @@ function Frame({ sourceId, source, path: rest }: SettingsFrameProps) {
         readOnly={readOnlyFor(def, hasPermission, sourceId)}
       />
     );
+  } else if (moved) {
+    page = <Navigate replace to={`${base}/${moved}${search}${hash}`} />;
   } else if (categories.length > 0) {
     page = <Navigate replace to={`${base}/${categories[0].id}`} />;
   } else {

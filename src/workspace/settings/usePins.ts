@@ -7,13 +7,15 @@ import { useTranslation } from 'react-i18next';
 import { useToast } from '../../components/ToastContainer';
 import { useAuth } from '../../contexts/AuthContext';
 import { useUserPreference } from '../prefs/useUserPreferences';
+import { SETTINGS_ALIASES } from './categories';
 
 export function usePins(): { pins: string[]; canPin: boolean; toggle(id: string): void } {
   const { authStatus } = useAuth();
   const { t } = useTranslation();
   const { showToast } = useToast();
   const [stored, save] = useUserPreference<string[]>('settings.pins', []);
-  const pins = Array.isArray(stored) ? stored : [];
+  // A page that was joined with another keeps its pin, on the page that holds it now.
+  const pins = Array.isArray(stored) ? [...new Set(stored.map((id) => SETTINGS_ALIASES[id] ?? id))] : [];
   return {
     pins,
     // Anonymous viewers have no preferences to write (the server answers 403).

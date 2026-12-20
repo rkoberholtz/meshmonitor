@@ -66,7 +66,7 @@ export function NameCategory(_props: CategoryProps) {
         saving={saving}
         blocked={!d.connected || !d.canWriteConfig || !name.trim()}
         error={failed ? t('workspace.meshcore.settings.save_failed') : null}
-        onSave={() => void save()}
+        onSave={save}
         onDiscard={() => {
           setDraft(null);
           setFailed(false);
@@ -163,7 +163,7 @@ export function LocationCategory(_props: CategoryProps) {
         saving={saving}
         blocked={!d.connected || !d.canWriteConfig || numbers.invalid}
         error={failed ? t('workspace.meshcore.settings.save_failed') : null}
-        onSave={() => void save()}
+        onSave={save}
         onDiscard={discard}
       />
     </McPage>
@@ -216,7 +216,7 @@ export function TxPowerCategory(_props: CategoryProps) {
         saving={saving}
         blocked={!d.connected || !d.canWriteConfig || numbers.invalid || power < 1 || power > max}
         error={failed ? t('workspace.meshcore.settings.save_failed') : null}
-        onSave={() => void save()}
+        onSave={save}
         onDiscard={() => {
           setDraft(null);
           setFailed(false);
@@ -284,7 +284,7 @@ export function TelemetryCategory(_props: CategoryProps) {
         saving={saving}
         blocked={off}
         error={failed ? t('workspace.meshcore.settings.save_failed') : null}
-        onSave={() => void save()}
+        onSave={save}
         onDiscard={() => {
           setDraft({});
           setFailed(false);

@@ -175,7 +175,7 @@ function ChannelList({ base, sourceId, channels, onChannelsUpdated, remote }: Li
 
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={visible} strategy={rectSortingStrategy}>
-          <ul className={styles.slots} data-phone={isPhone || undefined}>
+          <ul className={styles.slots}>
             {visible.map((slot, i) => {
               const ch = bySlot.get(slot)!;
               const displaySlot = reorder.slotOrder.indexOf(slot);

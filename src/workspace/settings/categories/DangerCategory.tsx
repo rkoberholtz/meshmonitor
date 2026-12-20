@@ -63,7 +63,7 @@ const isReset = (a: Action | null) => a === 'factoryResetConfig' || a === 'facto
 
 export default function DangerCategory(props: CategoryProps) {
   return (
-    <MaintenancePage child={{ sourceId: props.sourceId }}>
+    <MaintenancePage>
       <DangerBody {...props} />
     </MaintenancePage>
   );

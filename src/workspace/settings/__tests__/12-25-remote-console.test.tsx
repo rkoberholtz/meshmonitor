@@ -80,7 +80,7 @@ describe('12-29-target-actions', () => {
     fireEvent.click(within(sheet).getByRole('button', { name: 'Close' }));
     // The Danger zone's Reboot carries it, as today's executeCommand does.
     fireEvent.click(screen.getByRole('link', { name: /Settings/ }));
-    fireEvent.click(await screen.findByRole('link', { name: /Maintenance/ }, T));
+    fireEvent.click(await screen.findByRole('link', { name: /Restart and reset/ }, T));
     fireEvent.click(await screen.findByRole('button', { name: 'Reboot Device' }, T));
     const reboot = await screen.findByRole('dialog', { name: 'Reboot the device?' }, T);
     fireEvent.click(within(reboot).getByRole('button', { name: 'Reboot Device' }));

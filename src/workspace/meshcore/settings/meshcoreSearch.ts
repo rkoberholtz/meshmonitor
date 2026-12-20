@@ -17,41 +17,52 @@ import { meshcoreConfigurationNavItems } from '../../../components/search/config
 
 export const MESHCORE_SECTION_TO_CATEGORY: Readonly<Record<string, string>> = {
   'meshcore-config-name': 'name',
-  'meshcore-config-location': 'location',
+  'meshcore-config-location': 'name',
   'meshcore-config-repeater-adverts': 'adverts',
   'meshcore-config-repeater-access': 'access',
   'meshcore-config-repeater-clock': 'clock',
   'meshcore-config-radio': 'radio',
   'meshcore-multi-acks': 'radio',
   'meshcore-ble-pin': 'radio',
-  'meshcore-config-tx-power': 'tx-power',
+  'meshcore-config-tx-power': 'radio',
   'meshcore-config-telemetry': 'telemetry',
   'meshcore-path-hash': 'path-scope',
   'meshcore-default-scope': 'path-scope',
-  'meshcore-sender-names': 'sender-names',
+  'meshcore-sender-names': 'reactions',
   'meshcore-channels': 'channels',
-  'meshcore-contact-sync': 'maintenance',
+  'meshcore-contact-sync': 'contacts',
   'meshcore-device-actions': 'contacts',
   'meshcore-local-console': 'console',
   'meshcore-observer': 'observer',
   'meshcore-node-purge': 'maintenance',
   'meshcore-config-backup': 'maintenance',
-  'meshcore-device-management': 'maintenance',
+  'meshcore-device-management': 'reset',
 };
+
+/** Sections that are a Companion's only, on a page every role has. */
+export const MESHCORE_COMPANION_SECTIONS: ReadonlySet<string> = new Set(['meshcore-path-hash', 'meshcore-default-scope', 'meshcore-sender-names']);
+
+/** Parts of a joined page that are MeshMonitor's and not one of today's sections, found by name. */
+export const MESHCORE_PARTS: ReadonlyArray<{ labelKey: string; words: string; categoryId: string; companion?: true }> = [
+  { labelKey: 'workspace.meshcore.settings.regions', words: 'regions', categoryId: 'path-scope', companion: true },
+  { labelKey: 'workspace.meshcore.settings.required_repeaters', words: 'required repeaters', categoryId: 'path-scope' },
+];
 
 export interface MeshCoreField {
   id: string;
   categoryId: string;
   labelKey: string;
+  /** Its part of the page is a Companion's only, and on the radio: found only where the page shows it. */
+  companion?: true;
   /** Today's code default, where the key has no en.json string. */
   fallback?: string;
 }
 
 export const MESHCORE_FIELDS: MeshCoreField[] = [
   { id: 'meshcore.name', categoryId: 'name', labelKey: 'meshcore.config.name_label' },
-  { id: 'meshcore.lat', categoryId: 'location', labelKey: 'meshcore.config.latitude', fallback: 'Latitude' },
-  { id: 'meshcore.lon', categoryId: 'location', labelKey: 'meshcore.config.longitude', fallback: 'Longitude' },
-  { id: 'meshcore.advLoc', categoryId: 'location', labelKey: 'meshcore.config.advert_loc_policy' },
+  { id: 'meshcore.lat', categoryId: 'name', labelKey: 'meshcore.config.latitude', fallback: 'Latitude' },
+  { id: 'meshcore.lon', categoryId: 'name', labelKey: 'meshcore.config.longitude', fallback: 'Longitude' },
+  { id: 'meshcore.advLoc', categoryId: 'name', labelKey: 'meshcore.config.advert_loc_policy' },
   { id: 'meshcore.preset', categoryId: 'radio', labelKey: 'meshcore.config.preset', fallback: 'Preset' },
   { id: 'meshcore.freq', categoryId: 'radio', labelKey: 'meshcore.config.frequency' },
   { id: 'meshcore.bw', categoryId: 'radio', labelKey: 'meshcore.config.bandwidth' },
@@ -59,23 +70,23 @@ export const MESHCORE_FIELDS: MeshCoreField[] = [
   { id: 'meshcore.cr', categoryId: 'radio', labelKey: 'meshcore.config.cr' },
   { id: 'meshcore.multiAcks', categoryId: 'radio', labelKey: 'meshcore.multi_acks.title' },
   { id: 'meshcore.blePin', categoryId: 'radio', labelKey: 'workspace.meshcore.settings.ble_pin' },
-  { id: 'meshcore.txPower', categoryId: 'tx-power', labelKey: 'meshcore.config.tx_power_label', fallback: 'Power (dBm)' },
+  { id: 'meshcore.txPower', categoryId: 'radio', labelKey: 'meshcore.config.tx_power_label', fallback: 'Power (dBm)' },
   { id: 'meshcore.telBase', categoryId: 'telemetry', labelKey: 'meshcore.config.telemetry_base' },
   { id: 'meshcore.telLoc', categoryId: 'telemetry', labelKey: 'meshcore.config.telemetry_loc' },
   { id: 'meshcore.telEnv', categoryId: 'telemetry', labelKey: 'meshcore.config.telemetry_env' },
   { id: 'meshcore.receiveOnly', categoryId: 'receive-only', labelKey: 'meshcore.receive_only.toggle_label' },
   { id: 'meshcore.discoverable', categoryId: 'connection', labelKey: 'meshcore.discover.responder_title' },
-  { id: 'meshcore.pathHash', categoryId: 'path-scope', labelKey: 'meshcore.path_hash.title', fallback: 'Default path hash size' },
-  { id: 'meshcore.defaultScope', categoryId: 'path-scope', labelKey: 'meshcore.scope.title', fallback: 'Default region / scope' },
-  { id: 'meshcore.senderNamesEnabled', categoryId: 'sender-names', labelKey: 'meshcore.sender_names.enable' },
-  { id: 'meshcore.senderNames', categoryId: 'sender-names', labelKey: 'meshcore.sender_names.names_label' },
+  { id: 'meshcore.pathHash', categoryId: 'path-scope', companion: true, labelKey: 'meshcore.path_hash.title', fallback: 'Default path hash size' },
+  { id: 'meshcore.defaultScope', categoryId: 'path-scope', companion: true, labelKey: 'meshcore.scope.title', fallback: 'Default region / scope' },
+  { id: 'meshcore.senderNamesEnabled', categoryId: 'reactions', companion: true, labelKey: 'meshcore.sender_names.enable' },
+  { id: 'meshcore.senderNames', categoryId: 'reactions', companion: true, labelKey: 'meshcore.sender_names.names_label' },
   { id: 'meshcore.observer.enabled', categoryId: 'observer', labelKey: 'meshcore.form.observer_enable' },
   { id: 'meshcore.observer.iataCode', categoryId: 'observer', labelKey: 'meshcore.form.observer_iata' },
   { id: 'meshcore.observer.add', categoryId: 'observer', labelKey: 'meshcore.observer.add_broker' },
   { id: 'meshcore.meshcoreReactionsInboundEnabled', categoryId: 'reactions', labelKey: 'meshcore.reactions.settings.inbound_label' },
   { id: 'meshcore.meshcoreReactionsOutboundEnabled', categoryId: 'reactions', labelKey: 'meshcore.reactions.settings.outbound_label' },
   { id: 'meshcore.meshcoreReactionsAckOnReceive', categoryId: 'reactions', labelKey: 'meshcore.reactions.settings.ack_label' },
-  { id: 'meshcore.requiredRepeaterMode', categoryId: 'required-repeaters', labelKey: 'meshcore.required_repeater.mode_label' },
+  { id: 'meshcore.requiredRepeaterMode', categoryId: 'path-scope', labelKey: 'meshcore.required_repeater.mode_label' },
   { id: 'meshcore.display.maxNodeAgeHours', categoryId: 'display', labelKey: 'settings.node_window_label' },
   { id: 'meshcore.display.maxInfraNodeAgeHours', categoryId: 'display', labelKey: 'meshcore.settings.node_display.max_infra_age_label', fallback: 'Maximum Age of Infrastructure Nodes (hours)' },
   { id: 'meshcore.display.hideIncompleteNodes', categoryId: 'display', labelKey: 'settings.hide_incomplete_nodes' },
@@ -126,5 +137,6 @@ export function meshcoreCategoryKeywords(): Map<string, string> {
     const id = MESHCORE_SECTION_TO_CATEGORY[s.id];
     if (id) words.set(id, [words.get(id), ...(s.keywords ?? [])].filter(Boolean).join(' '));
   }
+  for (const p of MESHCORE_PARTS) words.set(p.categoryId, [words.get(p.categoryId), p.words].filter(Boolean).join(' '));
   return words;
 }

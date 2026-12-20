@@ -1,43 +1,9 @@
-/* Maintenance: its index, Backup and Danger zone (Task 5.7, boards 12-08 … 12-28). */
+/* Maintenance: Firmware, Backup, and Restart and reset (Task 5.7, boards 12-08 … 12-28). */
 
 .page {
   display: flex;
   flex-direction: column;
   gap: 0;
-}
-
-.scope {
-  margin: 0 0 16px;
-  color: var(--color-text-subtle);
-  font-size: 14px;
-}
-
-/* The firmware card: one link to Maintenance › Firmware. */
-.firmware {
-  box-sizing: border-box;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  min-height: 56px;
-  margin: 0 0 24px;
-  padding: 10px 16px;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  background: var(--color-bg-raised);
-  color: var(--color-text);
-  text-decoration: none;
-}
-
-.firmware:hover,
-.firmware:focus-visible {
-  background: var(--ws-hover);
-}
-
-.firmwareLabel {
-  flex: 1 0 auto;
-  font-size: 15px;
-  font-weight: 600;
 }
 
 .versions {

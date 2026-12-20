@@ -589,16 +589,24 @@
   min-width: 0;
 }
 
-/* Maintenance (8-10): Node database and Backups side by side. */
-.twoUp {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
+/* One part of a joined page: its name, and where it saves. */
+.part {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
-.twoUp[data-phone] {
-  grid-template-columns: minmax(0, 1fr);
+.part + .part,
+.page + .part {
+  margin-top: 28px;
+}
+
+.partHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  margin: 0 0 8px 4px;
 }
 
 .backups {

@@ -78,12 +78,10 @@ describe('12-10-danger-confirm', () => {
     const sheet = await open('Purge Node Database');
     expect(within(sheet).getByRole('heading', { name: 'Purge the node database?' })).toBeInTheDocument();
     expectBoard('12-10-danger-confirm', document.body);
-    // The page's header: Maintenance › Danger zone.
-    expect(within(screen.getByRole('main')).getByRole('link', { name: 'Maintenance' })).toHaveAttribute('href', `${g2}/settings/maintenance`);
   });
 
-  it('12-28-purge-confirm shows the board (the Maintenance page on phone)', async () => {
-    renderSettings(`${g2}/settings/maintenance`, { phone: true });
+  it('12-28-purge-confirm shows the board on phone', async () => {
+    renderSettings(`${g2}/settings/maintenance/danger`, { phone: true });
     await open('Purge Node Database');
     expectBoard('12-28-purge-confirm', document.body);
   });

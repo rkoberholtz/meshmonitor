@@ -61,10 +61,9 @@ describe('12-09-firmware-update', () => {
     expectBoard('12-19-firmware', await joinedStates(true));
   });
 
-  it('the header names Maintenance, who it is for and that it sends nothing on the mesh', async () => {
+  it('the header says who it is for and that it sends nothing on the mesh', async () => {
     renderSettings(path, { fixtures: firmwareFixtures });
     expect(await screen.findByText('Admins only · OTA updates are on for this server', { exact: false }, { timeout: 10_000 })).toBeInTheDocument();
-    expect(within(screen.getByRole('main')).getByRole('link', { name: 'Maintenance' })).toHaveAttribute('href', `${g2}/settings/maintenance`);
     expect(await screen.findByText('Over Wi-Fi to Station G2 · Sends nothing on the mesh')).toBeInTheDocument();
   });
 });

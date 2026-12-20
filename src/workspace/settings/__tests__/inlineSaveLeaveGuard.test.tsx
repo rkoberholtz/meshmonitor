@@ -37,7 +37,7 @@ describe('inline-Save rows and the leave guard', () => {
     it(`on ${name}, an unsaved inline row asks before a link leaves; Keep editing keeps it`, async () => {
       renderSettings(`${device}/settings/node-display`, { fixtures: meshmonitorFixtures() });
       fireEvent.change(await screen.findByLabelText(THRESHOLD, {}, T), { target: { value: '7' } });
-      fireEvent.click(sidebarLink('Telemetry'));
+      fireEvent.click(sidebarLink('Telemetry history'));
       const s = await sheet();
       expect(s).toHaveTextContent(THRESHOLD);
       fireEvent.click(within(s).getByRole('button', { name: 'Keep editing' }));
@@ -70,7 +70,7 @@ describe('inline-Save rows and the leave guard', () => {
     return { b, before };
   };
   const expectStillGuarded = async () => {
-    fireEvent.click(sidebarLink('Telemetry'));
+    fireEvent.click(sidebarLink('Telemetry history'));
     const s = await sheet();
     expect(s).toHaveTextContent(THRESHOLD);
     expect(s).not.toHaveTextContent(LOCAL_STATS);
@@ -93,7 +93,7 @@ describe('inline-Save rows and the leave guard', () => {
 
   it('with both groups edited, the sheet lists both and Discard leaves', async () => {
     await editBoth();
-    fireEvent.click(sidebarLink('Telemetry'));
+    fireEvent.click(sidebarLink('Telemetry history'));
     const s = await sheet();
     expect(s).toHaveTextContent(THRESHOLD);
     expect(s).toHaveTextContent(LOCAL_STATS);
@@ -108,7 +108,7 @@ describe('inline-Save rows and the leave guard', () => {
     fireEvent.click(within(group as HTMLElement).getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(settingsPosts().some((p) => p.body.inactiveNodeThresholdHours === '7')).toBe(true));
     await screen.findByText('Saved', {}, T);
-    fireEvent.click(sidebarLink('Telemetry'));
+    fireEvent.click(sidebarLink('Telemetry history'));
     await waitFor(() => expect(realUrl()).toBe(`${g2}/settings/telemetry`));
     expect(screen.queryByRole('dialog')).toBeNull();
   });

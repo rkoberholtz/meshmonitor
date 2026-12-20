@@ -213,7 +213,7 @@ export default function RadioCategory(_props: CategoryProps) {
         saving={saving}
         blocked={off || numbers.invalid || !pinValid}
         error={failed}
-        onSave={() => void save()}
+        onSave={save}
         onDiscard={discard}
       />
     </McPage>

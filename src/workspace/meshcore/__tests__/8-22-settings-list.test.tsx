@@ -25,8 +25,7 @@ describe('8-22-settings-list', () => {
     const { container } = renderMeshCore(`${HELTEC}/settings`, { phone: true });
     const nav = await screen.findByRole('navigation', { name: 'Settings' });
     await within(nav).findByText('EU/UK (Narrow)');
-    expect(within(nav).getByText('On the radio · 12')).toBeInTheDocument();
-    expect(within(nav).getByText('In MeshMonitor · 8')).toBeInTheDocument();
+    expect(within(nav).getAllByRole('heading').map((h) => h.textContent)).toEqual(['Radio', 'Messages', 'Security and privacy', 'Display and alerts', 'Maintenance']);
     await within(nav).findByText('3 of 8');
     expect(within(nav).getByText('Serial CLI')).toBeInTheDocument();
     expect(within(nav).getByText('TCP')).toBeInTheDocument();
@@ -68,7 +67,13 @@ describe('MeshCore settings URLs (Task 7.4: no URL regresses)', () => {
     [`${HELTEC}/configuration`, `${HELTEC}/settings/name`],
     [`${HELTEC}/configuration#meshcore-config-radio`, `${HELTEC}/settings/radio`],
     [`${HELTEC}/configuration#meshcore-channels`, `${HELTEC}/settings/channels`],
-    [`${HELTEC}/configuration#meshcore-device-management`, `${HELTEC}/settings/maintenance`],
+    [`${HELTEC}/configuration#meshcore-device-management`, `${HELTEC}/settings/reset`],
+    // Pages that were joined with another.
+    [`${HELTEC}/settings/location`, `${HELTEC}/settings/name`],
+    [`${HELTEC}/settings/tx-power`, `${HELTEC}/settings/radio`],
+    [`${HELTEC}/settings/regions`, `${HELTEC}/settings/path-scope`],
+    [`${HELTEC}/settings/required-repeaters`, `${HELTEC}/settings/path-scope`],
+    [`${HELTEC}/settings/sender-names`, `${HELTEC}/settings/reactions`],
     [`${HELTEC}/configuration#meshcore-local-console`, `${HELTEC}/settings/console`],
     [`${HELTEC}/#configuration`, `${HELTEC}/settings/name`],
   ])('%s opens %s in the settings frame', async (from, to) => {
@@ -82,7 +87,7 @@ describe('MeshCore settings URLs (Task 7.4: no URL regresses)', () => {
     await waitFor(() => expect(where()).toBe(`${HELTEC}/settings/name`));
     first.unmount();
     renderAt(`${HELTEC}/settings/maintenance`);
-    expect(await screen.findAllByText('Radio contact list')).not.toHaveLength(0);
+    expect(await screen.findAllByText('Purge non-favourite nodes')).not.toHaveLength(0);
     expect(where()).toBe(`${HELTEC}/settings/maintenance`);
   });
 

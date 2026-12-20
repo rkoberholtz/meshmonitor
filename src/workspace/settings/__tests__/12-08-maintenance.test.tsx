@@ -42,8 +42,7 @@ async function reload() {
 describe('12-08-maintenance', () => {
   it('12-08-maintenance shows the board', async () => {
     vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel');
-    renderSettings(`${g2}/settings/maintenance`, { fixtures: fixtures() });
-    await screen.findByRole('link', { name: /Firmware.*2\.7\.15.*2\.8\.2/ }, { timeout: 10_000 });
+    renderSettings(`${g2}/settings/maintenance/backup`, { fixtures: fixtures() });
     await reload();
     fireEvent.click(within(await backupRow('g2-1111.yaml')).getByRole('button', { name: 'Restore' }));
     await screen.findByRole('dialog', { name: 'Restore this backup?' });
@@ -51,15 +50,14 @@ describe('12-08-maintenance', () => {
   });
 
   it('12-18-maintenance shows the board', async () => {
-    const { container } = renderSettings(`${g2}/settings/maintenance`, { phone: true, fixtures: fixtures() });
-    await screen.findByRole('link', { name: /Firmware/ }, { timeout: 10_000 });
+    const { container } = renderSettings(`${g2}/settings/maintenance/backup`, { phone: true, fixtures: fixtures() });
     await backupRow('g2-1112.yaml');
     await reload();
     expectBoard('12-18-maintenance', container);
   });
 
   it('12-27-restore-confirm shows the board, and restores only after Restore', async () => {
-    renderSettings(`${g2}/settings/maintenance`, { phone: true, fixtures: fixtures() });
+    renderSettings(`${g2}/settings/maintenance/backup`, { phone: true, fixtures: fixtures() });
     fireEvent.click(within(await backupRow('g2-1111.yaml')).getByRole('button', { name: 'Restore' }));
     const sheet = await screen.findByRole('dialog', { name: 'Restore this backup?' });
     expectBoard('12-27-restore-confirm', document.body);
@@ -103,8 +101,6 @@ describe('Maintenance › Backup', () => {
     await backupRow('g2-1110.yaml');
     expect(screen.getByRole('heading', { name: 'Backups · 3 stored' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open Share and import' })).toHaveAttribute('href', `${g2}/settings/channels/share`);
-    // The page's header: Maintenance › Backup.
-    expect(within(screen.getByRole('main')).getByRole('link', { name: 'Maintenance' })).toHaveAttribute('href', `${g2}/settings/maintenance`);
   });
 
   it('a schedule edit saves from today\'s save bar', async () => {
@@ -146,12 +142,12 @@ describe('Maintenance › Backup', () => {
     expect(within(screen.getByRole('main')).getByText('View only')).toBeInTheDocument();
   });
 
-  it('the firmware card is shown only with today\'s gate (an admin, OTA on)', async () => {
-    renderSettings(`${g2}/settings/maintenance`, {
+  it('Firmware is listed only with today\'s gate (an admin, OTA on)', async () => {
+    renderSettings(`${g2}/settings/maintenance/backup`, {
       fixtures: { ...fixtures(), 'GET /api/health': () => ({ status: 'ok', version: 'fixture', firmwareOtaEnabled: false }) },
     });
     await backupRow('g2-1112.yaml');
-    expect(screen.queryByRole('link', { name: /Firmware/ })).toBeNull();
+    expect(within(screen.getByRole('navigation', { name: 'Settings' })).queryByRole('link', { name: /Firmware/ })).toBeNull();
   });
 
   it('Create Backup Now downloads today\'s saved backup, then reads the list again', async () => {
@@ -196,13 +192,12 @@ describe('Maintenance › Backup', () => {
     );
   });
 
-  it('on the Maintenance page without configuration:write, Reboot, Purge and Restore are off', async () => {
-    renderSettings(`${g2}/settings/maintenance`, {
+  it('on Restart and reset without configuration:write, Reboot and Purge are off', async () => {
+    renderSettings(`${g2}/settings/maintenance/danger`, {
       fixtures: fixtures(),
       permissions: { bySource: { [SOURCE_IDS.g2]: { configuration: { read: true, write: false } } } },
     });
-    expect(within(await backupRow('g2-1112.yaml')).getByRole('button', { name: 'Restore' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Reboot Device' })).toBeDisabled();
+    expect(await screen.findByRole('button', { name: 'Reboot Device' }, { timeout: 10_000 })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Purge Node Database' })).toBeDisabled();
   });
 });

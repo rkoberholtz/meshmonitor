@@ -3,9 +3,6 @@
     "⌘,",
     "Search settings",
     "Pinned",
-    "On the radio",
-    "In MeshMonitor",
-    "Node Display",
     "Modem Preset",
     "Hop Limit",
     "Transmit",
@@ -14,7 +11,11 @@
     "OK to MQTT",
     "Discard",
     "Review",
-    "Save & restart"
+    "Save & restart",
+    "On the radio",
+    "Hardware",
+    "Display and alerts",
+    "Node list and map"
   ],
   "absent": [
     "⌘K",

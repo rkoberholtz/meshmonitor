@@ -78,7 +78,7 @@ export default function RepeaterConsoleCategory({ sourceId }: CategoryProps) {
           }
         />
       )}
-      <div className={`${styles.columns} ${styles.consoleColumns}`} data-phone={isPhone || undefined}>
+      <div className={styles.columns}>
         <section className={styles.console} aria-label={t('workspace.meshcore.tab_console')}>
           {s.loggedIn && !s.nonAdmin && (
             <div className={styles.panelHead}>

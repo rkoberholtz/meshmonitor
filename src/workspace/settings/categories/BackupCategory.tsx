@@ -38,7 +38,7 @@ import styles from './Maintenance.module.css';
 
 export default function BackupCategory({ sourceId, readOnly }: CategoryProps) {
   return (
-    <MaintenancePage child={{ sourceId }}>
+    <MaintenancePage>
       <BackupBody sourceId={sourceId} readOnly={readOnly} />
     </MaintenancePage>
   );

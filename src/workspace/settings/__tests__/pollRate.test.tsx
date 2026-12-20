@@ -23,7 +23,7 @@ afterEach(() => vi.useRealTimers());
 describe('the poll on settings categories', () => {
   it.each([
     ['channels', 'Channels'],
-    ['maintenance/danger', 'Danger zone'],
+    ['maintenance/danger', 'Restart and reset'],
   ])('%s reads /api/poll once and keeps no timer', async (path, title) => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     renderSettings(`${g2}/settings/${path}`);

@@ -118,7 +118,7 @@ describe('M2, M3, M5: what Send and Read say and do', () => {
     await readNow();
     fireEvent.change(await screen.findByLabelText('Position Broadcast Interval (seconds)', {}, T), { target: { value: '3600' } });
     const b = await bar();
-    expect(b).toHaveTextContent('2 changes in Device and Position');
+    expect(b).toHaveTextContent('2 changes in Role and buttons and Position');
     fireEvent.click(within(b).getByRole('button', { name: 'Send to node' }));
     await waitFor(() => expect(commands()).toHaveLength(2), T);
     expect(commands().map((c) => c?.command)).toEqual(['setDeviceConfig', 'setPositionConfig']);

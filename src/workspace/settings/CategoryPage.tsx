@@ -1,6 +1,5 @@
 /**
- * One settings page: a category, or a group's index (boards 12-06 / 12-22
- * Device, 12-07 / b-set-d2 / b-set-p4 Modules, 12-08 / 12-18 Maintenance).
+ * One settings page: a category, or Modules' index (boards 12-07 / b-set-d2 / b-set-p4).
  *
  * The header names the page with its scope ("On the radio" / "In
  * MeshMonitor") and "View only" for a viewer without today's write grant; on
@@ -9,18 +8,15 @@
  *
  * The ☆ in the header (Task 5.4) pins a category to the list's Pinned group.
  *
- * - Device: each hardware category with what it holds now and today's restart
- *   rule for the firmware (configRebootRules), beside the pins in use (Task 5.6).
- * - Modules: the modules this firmware has, A–Z, with On/Off; the others fold
- *   into one row ("N not on this firmware" on desktop, "Hidden: … Why?" on
- *   phone) that still opens them.
- * - Maintenance: one page with the firmware card, Backup and the Danger zone (Task 5.7).
+ * Modules' index: the modules this firmware has, A–Z, with On/Off; the others fold
+ * into one row ("N not on this firmware" on desktop, "Hidden: … Why?" on
+ * phone) that still opens them.
  *
  * On a remote target (Task 5.9) the scope line names the node, and a category
  * that reads from it opens with Read from node; its rows show once it was read.
  * Summaries and On/Off tags show only for what was read.
  */
-import { Suspense, lazy, useState, type CSSProperties } from 'react';
+import { Suspense, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { UiIcon, type UiIconName } from '../../components/icons';
@@ -30,12 +26,10 @@ import RowMenu from '../patterns/RowMenu';
 import StateView from '../patterns/StateView';
 import { useIsPhone } from '../shell/useIsPhone';
 import { SettingsCategoryContext } from './kit/useFieldRegistry';
-import { moduleAvailable, moduleOn, type CategoryDef, type CategoryGroup, type CategoryTarget } from './categories';
+import { moduleAvailable, moduleOn, type CategoryDef, type CategoryTarget } from './categories';
 import { useSharedDeviceConfig } from './sharedDeviceConfig';
 import { useRadioSaveQueue } from './useRadioSaveQueue';
 import { usePins } from './usePins';
-import { deviceSummary } from './deviceSummaries';
-import PinsInUseCard from './PinsInUseCard';
 import { SettingsHeaderContext, SettingsHeaderSlotContext, type SubHeader } from './settingsDock';
 import { useRemoteTarget } from './remote/useRemoteTarget';
 import { REMOTE_READS } from './remote/remoteConfig';
@@ -43,11 +37,9 @@ import RemoteReadBar, { RemoteScope } from './remote/RemoteReadBar';
 import { TargetActionsButton } from './remote/TargetActions';
 import styles from './CategoryPage.module.css';
 
-const MaintenanceIndex = lazy(() => import('./categories/MaintenanceIndex.tsx'));
-
 export interface CategoryPageProps {
+  /** The open page, or none for Modules' index. */
   def?: CategoryDef;
-  group?: CategoryGroup;
   /** The rest of the path after the category: its own deeper page (a channel, Share and import). */
   sub?: string;
   /** The categories this viewer may open on the device. */
@@ -57,13 +49,13 @@ export interface CategoryPageProps {
   readOnly: boolean;
 }
 
-export default function CategoryPage({ def, group, sub = '', categories, sourceId, target, readOnly }: CategoryPageProps) {
+export default function CategoryPage({ def, sub = '', categories, sourceId, target, readOnly }: CategoryPageProps) {
   const { t } = useTranslation();
   const isPhone = useIsPhone();
   const base = `/source/${encodeURIComponent(sourceId)}/settings`;
   // A deeper page (Task 5.5) names itself and the page above it.
   const [header, setHeader] = useState<SubHeader | null>(null);
-  const label = def ? t(def.labelKey) : t(`workspace.settings.group.${group}`);
+  const label = def ? t(def.labelKey) : t('workspace.settings.group.modules');
   const title = header?.title ?? label;
   const remote = useRemoteTarget();
   // A MeshCore remote target's page (Task 7.3) names the node in its own scope line.
@@ -76,7 +68,7 @@ export default function CategoryPage({ def, group, sub = '', categories, sourceI
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   // A Reticulum device's pages are "On this node" (board 9-06).
   const onDevice = def?.sourceTypes.includes('reticulum') ? 'workspace.reticulum.settings.on_node' : 'workspace.settings.on_radio';
-  const scope = ownScope ?? t(def?.scope === 'meshmonitor' ? 'workspace.settings.in_meshmonitor' : onDevice);
+  const scope = ownScope ?? t(def?.scope === 'both' ? 'workspace.settings.on_both' : def?.scope === 'meshmonitor' ? 'workspace.settings.in_meshmonitor' : onDevice);
   const viewOnly = readOnly && <span className={styles.viewOnly}>{t('workspace.settings.view_only')}</span>;
   // What saving does on this firmware (configRebootRules), as the save bar's words say it (Task 5.3).
   const config = useSharedDeviceConfig();
@@ -114,14 +106,8 @@ export default function CategoryPage({ def, group, sub = '', categories, sourceI
         </Suspense>
       )}
     </SettingsCategoryContext.Provider>
-  ) : group === 'maintenance' ? (
-    <Suspense fallback={<StateView kind="loading" page />}>
-      <MaintenanceIndex base={base} sourceId={sourceId} items={categories.filter((c) => c.group === 'maintenance')} target={target} readOnly={readOnly} />
-    </Suspense>
-  ) : group === 'modules' ? (
-    <ModulesIndex base={base} modules={categories.filter((c) => c.group === 'modules')} />
   ) : (
-    <GroupIndex base={base} group={group!} items={categories.filter((c) => c.group === group)} />
+    <ModulesIndex base={base} modules={categories.filter((c) => c.group === 'modules')} />
   );
 
   return (
@@ -158,7 +144,7 @@ export default function CategoryPage({ def, group, sub = '', categories, sourceI
             )}
           </div>
           {ownActions && <div ref={setSlot} className={styles.headActions} />}
-          {def?.scope === 'radio' && def.group !== 'maintenance' && !remote && !header && config && (
+          {def?.scope === 'radio' && def.section !== 'maintenance' && !remote && !header && config && (
             <RadioActions base={base} categories={categories} />
           )}
           {pinnable && <PinButton id={def.id} name={label} />}
@@ -229,67 +215,6 @@ function Tag({ children, tone }: { children: string; tone?: 'on' }) {
   return <span className={styles.tag} data-tone={tone}>{children}</span>;
 }
 
-function GroupIndex({ base, group, items }: { base: string; group: CategoryGroup; items: CategoryDef[] }) {
-  const { t } = useTranslation();
-  const isPhone = useIsPhone();
-  const config = useSharedDeviceConfig();
-  const state = config && !config.state.loading ? config.state : undefined;
-  const firmware = state?.localFirmwareVersion;
-  const remote = useRemoteTarget();
-  const tagFor = (c: CategoryDef) => {
-    if (!c.saveSection || firmware === undefined) return null;
-    const e = rebootExpectation(c.saveSection, firmware);
-    if (e === 'never') return null;
-    return <Tag>{t(e === 'always' ? 'workspace.settings.tag_restarts' : 'workspace.settings.tag_may_restart')}</Tag>;
-  };
-  const device = group === 'device';
-  const categories = (
-    <div className={styles.column}>
-      <h2 className={styles.heading} id="settings-index-heading">{t('workspace.settings.categories')}</h2>
-      <ul className={styles.list} aria-labelledby="settings-index-heading">
-        {items.map((c) => {
-          const summary = state && (!remote || remote.lastRead[c.id]) && deviceSummary(t, c.id, state);
-          return (
-            <li key={c.id}>
-              <Link to={`${base}/${c.id}`} className={styles.row}>
-                <span className={styles.rowText}>
-                  <span className={styles.rowLabel}>{t(c.labelKey)}</span>
-                  {summary && <span className={styles.summary}>{summary}</span>}
-                </span>
-                {tagFor(c)}
-                <UiIcon name="chevronRight" size={18} />
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-      {device && firmware && <p className={styles.note}>{t('workspace.settings.restart_note', { version: firmware })}</p>}
-    </div>
-  );
-  return (
-    <>
-      <p className={styles.scope}>
-        {device ? t('workspace.settings.device_scope', { count: items.length }) : t('workspace.settings.on_radio')}
-      </p>
-      {device ? (
-        <div className={styles.split} data-phone={isPhone || undefined}>
-          {categories}
-          {state && !remote && (
-            <div className={styles.side}>
-              <PinsInUseCard state={state} base={base} />
-            </div>
-          )}
-        </div>
-      ) : (
-        categories
-      )}
-    </>
-  );
-}
-
-/** Two columns read down, A–Z (12-07). */
-const columns = (n: number) => ({ '--rows': Math.ceil(n / 2) }) as CSSProperties;
-
 function ModulesIndex({ base, modules }: { base: string; modules: CategoryDef[] }) {
   const { t } = useTranslation();
   const isPhone = useIsPhone();
@@ -324,7 +249,7 @@ function ModulesIndex({ base, modules }: { base: string; modules: CategoryDef[] 
         {t('workspace.settings.modules_scope', { supported: shown.length, total: sorted.length })}
       </p>
       <h2 className={styles.heading} id="settings-modules-heading">{t('workspace.settings.supported')}</h2>
-      <ul className={styles.list} data-columns={!isPhone || undefined} style={columns(shown.length)} aria-labelledby="settings-modules-heading">
+      <ul className={styles.list} aria-labelledby="settings-modules-heading">
         {rows(shown)}
       </ul>
       {hidden.length > 0 &&
@@ -348,7 +273,7 @@ function ModulesIndex({ base, modules }: { base: string; modules: CategoryDef[] 
             <span className={styles.foldAction}>{t(showHidden ? 'workspace.settings.hide' : 'workspace.settings.show')}</span>
           </button>
         ))}
-      {showHidden && <ul className={styles.list} data-columns={!isPhone || undefined} style={columns(hidden.length)} aria-label={t('workspace.settings.modules_hidden_count', { count: hidden.length })}>{rows(hidden)}</ul>}
+      {showHidden && <ul className={styles.list} aria-label={t('workspace.settings.modules_hidden_count', { count: hidden.length })}>{rows(hidden)}</ul>}
     </>
   );
 }

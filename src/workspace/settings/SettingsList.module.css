@@ -196,10 +196,8 @@
   gap: 8px;
   margin: 0 0 4px;
   padding: 0 10px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--color-text-subtle);
 }
 
@@ -334,7 +332,9 @@
 
 /* What a MeshCore page holds now, on the phone list page (8-22, Task 7.4). */
 .summary {
-  flex: none;
+  /* Gives way before the page's name does. */
+  flex: 0 1000 auto;
+  min-width: 3ch;
   max-width: 45%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -434,12 +434,4 @@
 .row[aria-current='page'] .edits,
 .row[aria-current='page'] .state {
   color: inherit;
-}
-
-/* Sidebar: a group is the heading of its own rows, and still opens its page. */
-.row[data-heading] {
-  margin-top: 10px;
-  color: var(--color-text-subtle);
-  font-size: 13px;
-  font-weight: 700;
 }

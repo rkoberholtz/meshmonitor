@@ -26,7 +26,7 @@ import SettingsList from '../../settings/SettingsList';
 import { useQuery } from '@tanstack/react-query';
 import { RADIO_PRESETS, findPresetId } from '../../../components/MeshCore/radioPresets';
 import { MESHCORE_DEFAULT_MAX_CHANNELS } from '../../../utils/meshcoreChannelUrl';
-import { readOnlyFor, resolveSettingsPath, type CategoryTarget } from '../../settings/categories';
+import { readOnlyFor, resolveSettingsPath, settingsAlias, type CategoryTarget } from '../../settings/categories';
 import { useVisibleCategories } from '../../settings/useVisibleCategories';
 import { clearRemote, updateRemote, useRemoteEntry, type RemoteNode } from '../../settings/remote/remoteTargetStore';
 import { useMeshCoreRuntime } from '../runtime';
@@ -115,6 +115,7 @@ export default function MeshCoreSettingsFrame({ path }: { path: string }) {
   const { t } = useTranslation();
   const { sourceId, deviceName, meshCore } = useMeshCoreRuntime();
   const isPhone = useIsPhone();
+  const { search, hash } = useLocation();
   const { hasPermission } = useAuth();
   // Today's remote console: remote_admin:write on this source.
   const allowed = hasPermission('remote_admin', 'write', { sourceId });
@@ -125,9 +126,9 @@ export default function MeshCoreSettingsFrame({ path }: { path: string }) {
   if (!ready || pick.pending || (!pick.contact && !facts && !meshCore.hasLoadedOnce)) return <StateView kind="loading" page />;
 
   const base = `/source/${encodeURIComponent(sourceId)}/settings`;
-  // `maintenance` reads as Meshtastic's group name; on a MeshCore device it is the page.
-  const { categoryId, group, sub } = resolveSettingsPath(path);
-  const def = categories.find((c) => c.id === (categoryId ?? group));
+  const { categoryId, sub } = resolveSettingsPath(path);
+  const def = categories.find((c) => c.id === categoryId);
+  const moved = settingsAlias(path, categories);
   let page: ReactNode;
   if (pick.asked && !pick.contact) {
     // Without today's remote_admin:write, or with a key that is no repeater or room server in this
@@ -157,6 +158,8 @@ export default function MeshCoreSettingsFrame({ path }: { path: string }) {
         readOnly={pick.contact ? !allowed : readOnlyFor(def, hasPermission, sourceId)}
       />
     );
+  } else if (moved) {
+    page = <Navigate replace to={`${base}/${moved}${search}${hash}`} />;
   } else if (categories.length > 0) {
     page = <Navigate replace to={`${base}/${categories[0].id}`} />;
   } else {

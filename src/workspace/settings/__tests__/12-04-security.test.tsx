@@ -62,7 +62,7 @@ describe('12-04-security', () => {
     vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel');
     const { container } = renderSettings(`${g2}/settings/security`, { fixtures });
     await pick('Strict: require authentication');
-    expect(await bar()).toHaveTextContent('1 change in Security · Node restarts');
+    expect(await bar()).toHaveTextContent('1 change in Keys and admin access · Node restarts');
     expect(screen.getByText('was Compatible: accept unsigned (firmware default)')).toBeInTheDocument();
     await save();
     const sheet = await screen.findByRole('dialog', { name: 'Set Protection Level to Strict?' });
@@ -130,7 +130,7 @@ describe('Security on the radio save queue', () => {
     fireEvent.click(within(await screen.findByRole('dialog', { name: 'Set Protection Level to Strict?' })).getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(writes).toEqual([]);
-    expect(await bar()).toHaveTextContent('1 change in Security');
+    expect(await bar()).toHaveTextContent('1 change in Keys and admin access');
     expect(await bar()).not.toHaveTextContent('Not saved');
   });
 
@@ -158,7 +158,7 @@ describe('Security on the radio save queue', () => {
     fireEvent.click(within(sheet).getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(writes).toEqual([]);
-    expect(await bar()).toHaveTextContent('1 change in Security');
+    expect(await bar()).toHaveTextContent('1 change in Keys and admin access');
     await save();
     sheet = await screen.findByRole('dialog', { name: "Replace this node's private key?" });
     fireEvent.click(within(sheet).getByRole('button', { name: 'Set private key' }));
@@ -173,7 +173,7 @@ describe('Security on the radio save queue', () => {
     goTo(`${g2}/settings/lora`);
     const hops = await screen.findByLabelText('Hop Limit', {}, { timeout: 5000 });
     fireEvent.change(hops, { target: { value: '4' } });
-    expect(await bar()).toHaveTextContent('2 changes in LoRa and Security');
+    expect(await bar()).toHaveTextContent('2 changes in LoRa and Keys and admin access');
     await save();
     const sheet = await screen.findByRole('dialog', { name: 'Set Protection Level to Strict?' });
     fireEvent.click(within(sheet).getByRole('button', { name: 'Cancel' }));
@@ -181,7 +181,7 @@ describe('Security on the radio save queue', () => {
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Set Protection Level to Strict?' })).toBeNull());
     await waitFor(() => expect(loraWrites).toBe(1));
     expect(writes).toEqual([]);
-    await waitFor(async () => expect(await bar()).toHaveTextContent('1 change in Security'));
+    await waitFor(async () => expect(await bar()).toHaveTextContent('1 change in Keys and admin access'));
   });
 
   it('Review never shows the private key', async () => {

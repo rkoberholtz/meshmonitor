@@ -29,16 +29,18 @@ describe('8-08-settings-radio', () => {
     expectBoard('8-08-settings-radio', container);
   });
 
-  it('lists the radio\'s pages by role, On the radio and In MeshMonitor, in the sidebar', async () => {
+  it('lists the radio\'s pages by role in the sidebar', async () => {
     renderMeshCore(`${HELTEC}/settings/radio`);
     const nav = await screen.findByRole('navigation', { name: 'Settings' });
-    await within(nav).findByRole('link', { name: 'Maintenance' });
+    await within(nav).findByRole('link', { name: 'Restart and reset' });
     const names = within(nav).getAllByRole('link').map((a) => a.textContent);
-    expect(names).toEqual(expect.arrayContaining([
-      'Name', 'Location', 'Radio', 'TX power', 'Telemetry', 'Path hash & scope', 'Sender names', 'Channels', 'Contacts',
-      'Analyzer Observer', 'Console', 'Maintenance',
-      'Connection', 'Receive-only', 'Reactions', 'Required repeaters', 'Regions', 'Display', 'Filters', 'Notifications',
-    ]));
+    expect(names.filter((n) => !n?.includes('Heltec'))).toEqual([
+      'Name and location', 'Radio and power', 'Channels', 'Contacts',
+      'Routing and regions', 'Reactions and sender names', 'Filters',
+      'Telemetry sharing', 'Receive-only', 'Analyzer Observer',
+      'Node list and map', 'Notifications',
+      'Connection', 'Console', 'Backups and cleanup', 'Restart and reset',
+    ]);
     // A Companion has no local repeater pages.
     expect(names).not.toContain('Adverts & forwarding');
     expect(names).not.toContain('Clock');
@@ -49,8 +51,7 @@ describe('8-08-settings-radio', () => {
     const nav = await screen.findByRole('navigation', { name: 'Settings' });
     await within(nav).findByRole('link', { name: 'Adverts & forwarding' });
     expect(within(nav).getByRole('link', { name: 'Clock' })).toBeInTheDocument();
-    expect(within(nav).queryByRole('link', { name: 'Path hash & scope' })).toBeNull();
-    expect(within(nav).queryByRole('link', { name: 'Sender names' })).toBeNull();
+    expect(within(nav).getByRole('list', { name: 'Repeater' })).toBeInTheDocument();
     expect(screen.queryByText('Multi-ACKs')).toBeNull();
   });
 
@@ -107,7 +108,7 @@ describe('8-08-settings-radio', () => {
 describe('the simple radio pages (s8n4: Name, TX power, Telemetry)', () => {
   it('a name save sends today\'s one request, once per press', async () => {
     const { log } = renderMeshCore(`${HELTEC}/settings/name`);
-    const field = await screen.findByLabelText('Name');
+    const field = await screen.findByRole('textbox', { name: 'Name' });
     expect(log.writes).toHaveLength(0);
     fireEvent.change(field, { target: { value: 'Heltec Athens' } });
     expect(screen.getByText('Writes the name to the radio; your next advert carries it. Sends nothing on the mesh.')).toBeInTheDocument();
@@ -121,7 +122,7 @@ describe('the simple radio pages (s8n4: Name, TX power, Telemetry)', () => {
   it('TX power saves today\'s one request with the new power', async () => {
     const { log } = renderMeshCore(`${HELTEC}/settings/tx-power`);
     await screen.findByLabelText('Power (dBm)');
-    fireEvent.click(screen.getByRole('button', { name: 'Increase' }));
+    fireEvent.click(within(screen.getByRole('region', { name: 'TX power' })).getByRole('button', { name: 'Increase' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Save TX power' }));
     await waitFor(() => expect(writes(log, '/config/tx-power')).toHaveLength(1));
     expect(writes(log, '/config/tx-power')[0].body).toEqual({ power: 21 });

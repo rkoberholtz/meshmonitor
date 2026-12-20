@@ -8,18 +8,13 @@
  * warning, half-flash recovery, the unsupported-board card, and the gate (an
  * admin, OTA on; categories.ts). Escape closes the sheet only; the update
  * keeps running and "Show the update" brings it back.
- *
- * FirmwareCard is the Maintenance page's link here, from the same releases query.
  */
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useQuery } from '@tanstack/react-query';
 import { UiIcon } from '../../../components/icons';
 import FirmwareUpdateUnsupportedCard from '../../../components/configuration/FirmwareUpdateUnsupportedCard';
 import {
   STEP_ORDER,
-  firmwareReleasesQuery,
   formatFirmwareSize,
   useFirmwareUpdate,
   type FirmwareBackup,
@@ -27,18 +22,14 @@ import {
   type UpdateStatus,
 } from '../../../components/configuration/useFirmwareUpdate';
 import { useSource } from '../../../contexts/SourceContext';
-import { useCsrfFetch } from '../../../hooks/useCsrfFetch';
 import { appBasename } from '../../../init';
 import { getHardwareModelName } from '../../../utils/hardwareModel';
-import { compareVersions } from '../../../utils/scriptSource';
 import ConfirmSheet from '../../patterns/ConfirmSheet';
 import SendsLine from '../../patterns/SendsLine';
 import Sheet from '../../patterns/Sheet';
 import { useIsPhone } from '../../shell/useIsPhone';
 import SettingGroup from '../kit/SettingGroup';
 import { useReadOnly } from '../kit/useFieldRegistry';
-import { useSharedDeviceConfig } from '../sharedDeviceConfig';
-import type { CategoryProps } from '../categories';
 import SettingSegmented from '../kit/SettingSegmented';
 import { ActionRow, MaintenancePage } from './maintenanceShared';
 import pages from './SettingsPages.module.css';
@@ -53,11 +44,11 @@ const CHANNELS: Array<[FirmwareChannel, string, string]> = [
   ['local', 'firmware.channel_local', 'Local File (Upload)'],
 ];
 
-export default function FirmwareCategory({ sourceId }: CategoryProps) {
+export default function FirmwareCategory() {
   const { t } = useTranslation();
   return (
-    // The phone bar fits "Firmware" beside "‹ Maintenance" (12-19); today's "Firmware Updates" does not.
-    <MaintenancePage child={{ sourceId, scope: t('workspace.settings.maintenance.firmware_scope'), phoneTitle: t('workspace.settings.maintenance.firmware') }}>
+    // The phone bar fits "Firmware" beside the way back (12-19); today's "Firmware Updates" does not.
+    <MaintenancePage scope={t('workspace.settings.maintenance.firmware_scope')} phoneTitle={t('workspace.settings.maintenance.firmware')}>
       <FirmwarePage />
     </MaintenancePage>
   );
@@ -562,28 +553,5 @@ function Wizard({ fw, status, device }: { fw: Firmware; status: UpdateStatus; de
         </div>
       </Sheet>
     </>
-  );
-}
-
-/** "2.7.15.567b8ea" → "2.7.15", the form releases are named in. */
-const release = (version: string) => version.split('.').slice(0, 3).join('.');
-
-export function FirmwareCard({ base }: { base: string }) {
-  const { t } = useTranslation();
-  const config = useSharedDeviceConfig();
-  const { data } = useQuery(firmwareReleasesQuery(useCsrfFetch(), appBasename, useSource().sourceId));
-  const installed = config && !config.state.loading ? release(config.state.localFirmwareVersion ?? '') : '';
-  const latest = data?.releases?.[0]?.version;
-  const newer = !!latest && !!installed && compareVersions(latest, installed) > 0;
-  return (
-    <Link to={`${base}/maintenance/firmware`} className={styles.firmware}>
-      <UiIcon name="upload" size={20} />
-      <span className={styles.firmwareLabel}>{t('workspace.settings.maintenance.firmware')}</span>
-      <span className={styles.versions}>
-        {newer ? t('workspace.settings.maintenance.firmware_versions', { installed, latest }) : installed}
-      </span>
-      {newer && <span className={styles.tag}>{t('firmware.update_available')}</span>}
-      <UiIcon name="chevronRight" size={18} />
-    </Link>
   );
 }
