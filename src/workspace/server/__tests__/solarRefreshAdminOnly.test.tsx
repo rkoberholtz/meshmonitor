@@ -11,7 +11,7 @@ import { grants, renderServer } from './serverHarness';
 
 describe('Solar Refresh Now for a non-admin', () => {
   it('is off, with today\'s reason', async () => {
-    renderServer('/server/background-jobs', {
+    renderServer('/server/map-data', {
       permissions: grants({ write: true }),
       settings: { solarMonitoringEnabled: '1' },
     } as never);

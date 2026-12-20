@@ -17,18 +17,21 @@ import { SERVER_ALIASES, useServerAccess, useServerGroups } from './serverEntrie
 
 const GeneralPage = lazy(() => import('./GeneralPage.tsx'));
 const NotificationServicesPage = lazy(() => import('./NotificationServicesPage.tsx'));
-const MapTilesPage = lazy(() => import('./MapTilesPage.tsx'));
-const EmbedPage = lazy(() => import('./EmbedPage.tsx'));
-const BackupMaintenancePage = lazy(() => import('./BackupMaintenancePage.tsx'));
+const MeshtasticPage = lazy(() => import('./MeshtasticPage.tsx'));
+const MeshCorePage = lazy(() => import('./MeshCorePage.tsx'));
+const ReticulumPage = lazy(() => import('./ReticulumPage.tsx'));
 const ChannelDatabasePage = lazy(() => import('./ChannelDatabasePage.tsx'));
-const RetentionPage = lazy(() => import('./RetentionPage.tsx'));
+const MapTilesPage = lazy(() => import('./MapTilesPage.tsx'));
+const MapDataPage = lazy(() => import('./MapDataPage.tsx'));
+const MeshHealthPage = lazy(() => import('./MeshHealthPage.tsx'));
 const ScriptsPage = lazy(() => import('./ScriptsPage.tsx'));
-const BackgroundJobsPage = lazy(() => import('./BackgroundJobsPage.tsx'));
-const SolarPage = lazy(() => import('./SolarPage.tsx'));
-const IntegrationsPage = lazy(() => import('./IntegrationsPage.tsx'));
-const IntegrationPage = lazy(() => import('./IntegrationPage.tsx'));
-const SecurityPrivacyPage = lazy(() => import('./SecurityPrivacyPage.tsx'));
+const PrivacyPage = lazy(() => import('./PrivacyPage.tsx'));
+const EmbedPage = lazy(() => import('./EmbedPage.tsx'));
 const AnalyticsPage = lazy(() => import('./AnalyticsPage.tsx'));
+const StoragePage = lazy(() => import('./StoragePage.tsx'));
+const BackupPage = lazy(() => import('./BackupPage.tsx'));
+const TranslationPage = lazy(() => import('./TranslationPage.tsx'));
+const AtakPage = lazy(() => import('./AtakPage.tsx'));
 const DevicesPage = lazy(() => import('../devices/DevicesPage.tsx'));
 
 
@@ -49,21 +52,21 @@ export function ServerRoutes() {
       <Route index element={<ServerIndex />} />
       <Route path="general" element={<GeneralPage />} />
       <Route path="notification-services" element={<NotificationServicesPage />} />
-      <Route path="map" element={<MapTilesPage />} />
-      <Route path="embed" element={<EmbedPage />} />
-      <Route path="backup" element={<BackupMaintenancePage />} />
-      {/* Phone: the retention periods as a page of their own (s13n7). */}
-      <Route path="backup/retention" element={<RetentionPage />} />
+      <Route path="meshtastic" element={<MeshtasticPage />} />
+      <Route path="meshcore" element={<MeshCorePage />} />
+      <Route path="reticulum" element={<ReticulumPage />} />
       <Route path="channel-database" element={<ChannelDatabasePage />} />
+      <Route path="map" element={<MapTilesPage />} />
+      <Route path="map-data" element={<MapDataPage />} />
+      <Route path="mesh-health" element={<MeshHealthPage />} />
       <Route path="scripts" element={<ScriptsPage />} />
-      <Route path="background-jobs" element={<BackgroundJobsPage />} />
-      {/* Phone: Solar as a page of its own (s13n7); it works on desktop too. */}
-      <Route path="background-jobs/solar" element={<SolarPage />} />
-      <Route path="integrations" element={<IntegrationsPage />} />
-      {/* Phone: ADS-B, Elevation and MeshWars as pages of their own (s13n7). */}
-      <Route path="integrations/:service" element={<IntegrationPage />} />
-      <Route path="security" element={<SecurityPrivacyPage />} />
+      <Route path="privacy" element={<PrivacyPage />} />
+      <Route path="embed" element={<EmbedPage />} />
       <Route path="analytics" element={<AnalyticsPage />} />
+      <Route path="storage" element={<StoragePage />} />
+      <Route path="backup" element={<BackupPage />} />
+      <Route path="translation" element={<TranslationPage />} />
+      <Route path="atak" element={<AtakPage />} />
       <Route path="devices" element={<DevicesPage />} />
       {Object.entries(SERVER_ALIASES).map(([from, to]) => (
         <Route key={from} path={from} element={<Navigate replace to={`/server/${to}`} />} />

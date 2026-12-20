@@ -1,17 +1,12 @@
 /**
- * Server › Security & privacy (boards 13-12 desktop, 13-28 phone). Admins see
- * every row. Anyone else with settings access sees the hosted documents, as
+ * Global Settings › Privacy & public access: what people without an account,
+ * and search engines, can see. Admins see every row editable. Anyone else with
+ * settings access sees the privacy rows view only and the hosted documents, as
  * today: a settings writer edits them (`PUT/DELETE /api/privacy/admin/documents`,
  * settings:write); a settings reader views them (settings:read), with no
- * Upload, Publish or Unpublish. Every other key here is one the server keeps for admins
- * (GLOBAL_ONLY_SETTINGS_KEYS): today's page showed them to writers and dropped
- * their save. Server gates are unchanged.
+ * Upload, Publish or Unpublish. Every other key here is one the server keeps
+ * for admins (GLOBAL_ONLY_SETTINGS_KEYS). Server gates are unchanged.
  *
- * - Default Meshtastic source: set on Server › General (r4); a row links there.
- * - Remote Administration: today's admin command attempts (1–10), saved as you go.
- * - PKI direct message decryption (today's global switch, which forgets every
- *   stored key when turned off, as today, with no confirm) and the Reliable
- *   PKI default, saved as you go.
  * - Public-instance mode (#5156): today's main switch and its four redactions,
  *   saved as you go; the four are read-only while the main one is off.
  * - Privacy: noindex, the three disclosure links (saved trimmed on blur; on
@@ -19,13 +14,9 @@
  *   PrivacyDocumentsSection's own hook (Rule X): Write / Edit in a sheet,
  *   Upload file, Publish, Unpublish (no confirm today) in the row's ⋯.
  *
- * Mesh impact: Reliable PKI "As needed" sends a node your node info first, at
- * most once an hour per node (today's per-node timer, stored in the database;
- * a save changes only the mode). Each extra admin command attempt is airtime,
- * as its help says. Nothing else here sends on the mesh.
+ * Mesh impact: none.
  */
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { UiIcon } from '../../components/icons';
 import { ACCEPTED_EXTENSIONS, usePrivacyDocuments } from '../../components/settings/usePrivacyDocuments';
@@ -33,14 +24,13 @@ import { useSettings } from '../../contexts/SettingsContext';
 import { PUBLIC_INSTANCE_SETTING_KEYS } from '../../utils/publicInstanceMode';
 import { PRIVACY_DOCUMENT_SLUGS, PRIVACY_LINK_FALLBACK_LABEL, type PrivacyDocumentSlug } from '../../types/privacy';
 import RowMenu from '../patterns/RowMenu';
-import SendsLine from '../patterns/SendsLine';
 import Sheet from '../patterns/Sheet';
 import StateView from '../patterns/StateView';
 import SettingGroup from '../settings/kit/SettingGroup';
 import SettingRow from '../settings/kit/SettingRow';
 import SettingText from '../settings/kit/SettingText';
 import { SettingsCategoryContext, useReadOnly } from '../settings/kit/useFieldRegistry';
-import { AutoNumber, AutoSelect, AutoToggle, CommitOnBlur, SavedLine } from '../settings/categories/autosave';
+import { AutoToggle, CommitOnBlur, SavedLine } from '../settings/categories/autosave';
 import { Warn } from '../settings/categories/RowParts';
 import { useAutosaveSetting, useServerSettings } from '../settings/useAutosaveSetting';
 import { useIsPhone } from '../shell/useIsPhone';
@@ -49,18 +39,13 @@ import { useServerAccess } from './serverEntries';
 import pages from '../settings/categories/SettingsPages.module.css';
 import styles from './Server.module.css';
 
-type ReliableMode = 'off' | 'asNeeded' | 'avoid';
-const parseReliable = (v?: string): ReliableMode => (v === 'asNeeded' || v === 'avoid' ? v : 'off');
-
-export default function SecurityPrivacyPage() {
+export default function PrivacyPage() {
   const { t } = useTranslation();
   const { isAdmin } = useServerAccess();
   return (
-    <ServerFrame categoryId="security" title={t('workspace.server.nav.security')} scope={t('workspace.server.security_scope')} icon="security" gate="read">
+    <ServerFrame categoryId="security" title={t('workspace.server.nav.privacy')} scope={t('workspace.server.general_scope')} icon="security" gate="read">
       {isAdmin ? (
         <>
-          <SourcesGroup />
-          <EncryptionGroup />
           <PrivacyGroup />
           <DocumentsGroup />
         </>
@@ -74,70 +59,6 @@ export default function SecurityPrivacyPage() {
         </>
       )}
     </ServerFrame>
-  );
-}
-
-function SourcesGroup() {
-  const { t } = useTranslation();
-  return (
-    <SettingGroup title={t('workspace.server.sources_remote_admin')}>
-      {/* r4: the default source is set on General; one place to save it. */}
-      <Link to="/server/general" className={pages.linkRow}>
-        <span className={pages.infoText}>
-          <span className={pages.infoLabel}>{t('settings.default_source.title', 'Default Meshtastic source')}</span>
-          <span className={pages.infoHelp}>
-            {t('settings.default_source.label', 'Source used when none is chosen')} · {t('workspace.server.default_source_where')}
-          </span>
-        </span>
-        <UiIcon name="chevronRight" size={18} />
-      </Link>
-      <h3 className={styles.subTitle}>{t('settings.remote_admin_section', 'Remote Administration')}</h3>
-      <AutoNumber
-        k="adminRetryAttempts"
-        id="security.adminRetryAttempts"
-        label={t('settings.admin_retry_attempts_label', 'Admin command attempts')}
-        help={t('settings.admin_retry_attempts_description', 'How many times a remote admin command is attempted before giving up. Only a command that gets NO reply is retried — one the node explicitly refuses is never resent. Raise this for nodes on weak or lossy links. Each extra attempt is additional airtime, so the default of 1 sends exactly once. Range 1–10; default 1.')}
-        min={1}
-        max={10}
-        parse={(raw) => {
-          const n = parseInt(raw || '1', 10);
-          return Number.isFinite(n) ? Math.min(10, Math.max(1, n)) : 1;
-        }}
-      />
-    </SettingGroup>
-  );
-}
-
-function EncryptionGroup() {
-  const { t } = useTranslation();
-  const modeLabel = (m: ReliableMode) =>
-    m === 'asNeeded' ? t('settings.reliable_pki.mode_as_needed', 'As needed') : m === 'avoid' ? t('settings.reliable_pki.mode_avoid', 'Avoid PKI') : t('settings.reliable_pki.mode_off', 'Off');
-  return (
-    <SettingGroup title={t('workspace.server.encryption')}>
-      <AutoToggle
-        k="pkiDmDecryptionGloballyEnabled"
-        id="security.pkiDmDecryptionGloballyEnabled"
-        label={t('settings.pki_dm.enable', 'Enable PKI direct message decryption')}
-        help={t('settings.pki_dm.description', "Master switch for decrypting PKI-encrypted direct messages server-side so they appear in the unified Messages view. Off by default. When on, you can enable it per source under that source's Configuration tab (which stores that node's private key, encrypted). Turning this off forgets every stored key and stops all decryption. Requires SESSION_SECRET to be configured.")}
-        parse={(raw) => raw === 'true'}
-        serialize={(v) => (v ? 'true' : 'false')}
-      />
-      <AutoSelect
-        segmented
-        stacked
-        k="reliablePkiMode"
-        id="security.reliablePkiMode"
-        label={t('settings.reliable_pki.global_label', 'Reliable PKI (default for every source)')}
-        help={t('settings.reliable_pki.description')}
-        parse={parseReliable}
-        options={(['off', 'asNeeded', 'avoid'] as const).map((m) => ({ value: m, label: modeLabel(m) }))}
-        render={(mode) => (
-          <div className={pages.groupNote}>
-            {mode === 'avoid' ? <Warn>{t('settings.reliable_pki.avoid_warning')}</Warn> : <SendsLine>{t('settings.reliable_pki.cost_warning')}</SendsLine>}
-          </div>
-        )}
-      />
-    </SettingGroup>
   );
 }
 

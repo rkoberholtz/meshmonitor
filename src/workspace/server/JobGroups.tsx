@@ -1,22 +1,18 @@
 /**
- * Server › Background jobs (boards 13-10 desktop, 13-26 phone). settings:write
- * opens it (s13n2). All but one of the settings here are install-wide keys
- * the server keeps for admins (GLOBAL_ONLY_SETTINGS_KEYS drop them from anyone
- * else's save), so those rows are view only for a non-admin and say why;
- * today's page let such a user type and silently dropped the save. The one
- * exception, Router cluster max link (`WRITER_KEYS`), is saved for a
- * settings writer today, so it stays editable for them (a test holds this
- * split to the server's key lists). Server gates are unchanged.
+ * Global Settings: the cards of the jobs the server runs by itself, each drawn
+ * by the page its subject belongs to (serverEntries): position estimation and
+ * solar (Map data), auto-enrichment and mesh issues (Mesh health). All but one
+ * of the settings here are install-wide keys the server keeps for admins
+ * (GLOBAL_ONLY_SETTINGS_KEYS drop them from anyone else's save), so the pages
+ * show those rows view only to a non-admin and say why. The one exception,
+ * Router cluster max link (`WRITER_KEYS`), is saved for a settings writer, so
+ * it stays editable for them (a test holds this split to the server's key
+ * lists). Server gates are unchanged.
  *
- * - Position estimation, Auto-enrichment, Mesh issues: today's sections. Each
- *   field saves as you go as today's key (`POST /api/settings`) and the status
- *   is read again; status is read once on open, after a save and after a run.
- *   Recalculate now and auto-enrichment's Run now are admins only, as today;
- *   Run analysis now keeps today's settings:write.
- * - Coverage Report retention, telemetry retention (#6829) and Solar
- *   Monitoring: today's rows, saved as you
- *   go; Fetch Estimates Now asks once. On phone Solar is a page of its own
- *   (s13n7).
+ * Each field saves as you go as today's key (`POST /api/settings`) and the
+ * status is read again; status is read once on open, after a save and after a
+ * run. Recalculate now and auto-enrichment's Run now are admins only, as
+ * today; Run analysis now keeps today's settings:write.
  *
  * Mesh impact: "Also push corrections to the device NodeDB" is the one control
  * that transmits: one NodeInfo request per enriched node, at most 25 a run,
@@ -28,39 +24,24 @@
  * progress, today's poll, moved verbatim; nothing else polls.
  */
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { UiIcon } from '../../components/icons';
 import { useToast } from '../../components/ToastContainer';
 import { buildRuleMuteSettingsPatch, ISSUE_TYPE_LABELS, ruleIdsByTier, ruleShortId } from '../../components/Analysis/meshIssueRuleIds';
 import { useSettings } from '../../contexts/SettingsContext';
 import { useCsrfFetch } from '../../hooks/useCsrfFetch';
 import { appBasename } from '../../init';
 import apiService from '../../services/api';
-import { clampCoverageRetentionDays } from '../../utils/coverage';
-import { clampTelemetryRetentionDays, TELEMETRY_RETENTION_DAYS_MAX, TELEMETRY_RETENTION_DAYS_MIN } from '../../utils/telemetryRangePresets';
 import { logger } from '../../utils/logger';
 import SendsLine from '../patterns/SendsLine';
 import StateView from '../patterns/StateView';
 import SettingGroup from '../settings/kit/SettingGroup';
 import { useReadOnly } from '../settings/kit/useFieldRegistry';
-import { AutoNumber, AutoSelect, AutoToggle, SavedLine } from '../settings/categories/autosave';
+import { AutoSelect, AutoToggle, SavedLine } from '../settings/categories/autosave';
 import { useServerSettings } from '../settings/useAutosaveSetting';
 import KeyForm from './KeyForm';
-import {
-  DEFAULT_SOLAR_GRID_SIZE,
-  DEFAULT_SOLAR_REFRESH_HOURS,
-  FREE_DAILY_BUDGET,
-  SOLAR_GRID_KM,
-  SOLAR_GRID_SIZES,
-  SOLAR_REFRESH_HOURS,
-  callsPerDay,
-  freeTierCellCap,
-  pickSolarOption,
-} from '../../utils/solarGrid';
+import { DEFAULT_SOLAR_GRID_SIZE, DEFAULT_SOLAR_REFRESH_HOURS, FREE_DAILY_BUDGET, SOLAR_GRID_KM, SOLAR_GRID_SIZES, SOLAR_REFRESH_HOURS, callsPerDay, freeTierCellCap, pickSolarOption } from '../../utils/solarGrid';
 import { useIsPhone } from '../shell/useIsPhone';
-import ServerFrame from './ServerFrame';
 import { useServerAccess } from './serverEntries';
 import { StatusNumber, StatusSelect, StatusText, StatusToggle } from './statusRows';
 import { useStatusSetting } from './useStatusSetting';
@@ -145,50 +126,6 @@ const when = (ms: number) => new Date(ms).toLocaleString();
 const bool = (key: string) => (v: boolean) => ({ [key]: String(v) });
 const num = (key: string) => (v: number | string) => ({ [key]: String(v) });
 
-export default function BackgroundJobsPage() {
-  const { t } = useTranslation();
-  const isPhone = useIsPhone();
-  const { isAdmin } = useServerAccess();
-  return (
-    <ServerFrame
-      categoryId="background-jobs"
-      title={t('workspace.server.nav.background_jobs')}
-      scope={t('workspace.server.jobs_scope')}
-      icon="time"
-      gate="write"
-      readOnly={!isAdmin}
-    >
-      {!isAdmin && (
-        <p className={styles.pageNote}>
-          <UiIcon name="info" size={16} />
-          <span>{t('workspace.server.jobs_admin_note')}</span>
-        </p>
-      )}
-      {isPhone ? (
-        <>
-          <AutoEnrichmentGroup />
-          <PositionEstimationGroup />
-          <MeshIssuesGroup />
-          <CoverageGroup />
-          <TelemetryRetentionGroup />
-          <SolarLink />
-        </>
-      ) : (
-        <>
-          <PositionEstimationGroup />
-          <CoverageGroup />
-          <TelemetryRetentionGroup />
-          <SettingGroup title={t('settings.solar_monitoring')}>
-            <SolarRows />
-          </SettingGroup>
-          <AutoEnrichmentGroup />
-          <MeshIssuesGroup />
-        </>
-      )}
-    </ServerFrame>
-  );
-}
-
 /** A job's last run and its run button, today's words. */
 function RunRow({ lines, label, busy, busyLabel, onRun, adminOnly }: { lines: string[]; label: string; busy: boolean; busyLabel: string; onRun(): void; adminOnly?: boolean }) {
   const { t } = useTranslation();
@@ -241,7 +178,7 @@ function useRun(url: string, done: () => void, messages: { ok(body: unknown): st
   return { running, run };
 }
 
-function PositionEstimationGroup() {
+export function PositionEstimationGroup() {
   const { t } = useTranslation();
   const q = useQuery({ queryKey: PE_KEY, queryFn: () => apiService.get<PeStatus>('/api/settings/position-estimation/status'), ...ONCE });
   const { running, run } = useRun('/api/settings/position-estimation/run-now', () => void q.refetch(), {
@@ -327,7 +264,7 @@ function PositionEstimationGroup() {
   );
 }
 
-function AutoEnrichmentGroup() {
+export function AutoEnrichmentGroup() {
   const { t } = useTranslation();
   const q = useQuery({
     queryKey: AE_KEY,
@@ -441,7 +378,7 @@ const TIERS = [
   { key: 'mesh_issues_tier_c_enabled', field: 'tierCEnabled', label: ['automation.mesh_issues.tier_c', 'Tier C — Node flags'], help: ['automation.mesh_issues.tier_c_help', 'Excessive packet rate, key security (low-entropy/duplicate/mismatched keys), clock offset, and over-broadcasting — folded in from flags other services already compute.'] },
 ] as const;
 
-function MeshIssuesGroup() {
+export function MeshIssuesGroup() {
   const { t } = useTranslation();
   const q = useQuery({
     queryKey: MI_KEY,
@@ -586,62 +523,6 @@ function RuleMutes({ muted, autoCloseRuns, disabled }: { muted: string[]; autoCl
   );
 }
 
-function CoverageGroup() {
-  const { t } = useTranslation();
-  return (
-    <SettingGroup title={t('settings.coverage_section', 'Coverage Report')}>
-      <AutoNumber
-        k="coverage_retention_days"
-        id="background-jobs.coverage_retention_days"
-        label={t('settings.coverage_retention_days', 'RF reception retention (days)')}
-        help={t('settings.coverage_retention_help')}
-        min={1}
-        max={90}
-        parse={(raw) => clampCoverageRetentionDays(raw)}
-      />
-    </SettingGroup>
-  );
-}
-
-/** Non-favorite telemetry retention (#6829): install-wide, admins only. */
-function TelemetryRetentionGroup() {
-  const { t } = useTranslation();
-  const s = useSettings();
-  return (
-    <SettingGroup title={t('settings.telemetry')}>
-      <AutoNumber
-        k="telemetryRetentionDays"
-        id="background-jobs.telemetryRetentionDays"
-        label={t('settings.telemetry_retention_days', 'Telemetry retention (days)')}
-        help={t('settings.telemetry_retention_help')}
-        min={TELEMETRY_RETENTION_DAYS_MIN}
-        max={TELEMETRY_RETENTION_DAYS_MAX}
-        parse={(raw) => clampTelemetryRetentionDays(raw)}
-        onSaved={s.setTelemetryRetentionDays}
-      />
-    </SettingGroup>
-  );
-}
-
-/** Phone (s13n7): Solar is a row that opens its own page. */
-function SolarLink() {
-  const { t } = useTranslation();
-  const s = useSettings();
-  return (
-    <SettingGroup>
-      <Link to="/server/background-jobs/solar" className={pages.linkRow}>
-        <span className={pages.infoText}>
-          <span className={pages.infoLabel}>{t('settings.solar_monitoring')}</span>
-        </span>
-        <span className={pages.infoHelp}>
-          {s.solarMonitoringEnabled ? t('workspace.server.on') : t('workspace.server.off')}
-        </span>
-        <UiIcon name="chevronRight" size={18} />
-      </Link>
-    </SettingGroup>
-  );
-}
-
 /**
  * Today's Solar Monitoring rows (SettingsTab, Open-Meteo since #6523): the
  * toggle, grid and refresh save as you go in today's stored format; the API
@@ -649,7 +530,7 @@ function SolarLink() {
  * `POST /api/solar/refresh`. Admins get today's free-tier warning, from one
  * read of `/api/solar/usage` (admin-only, no poll).
  */
-export function SolarRows() {
+function SolarRows() {
   const { t } = useTranslation();
   const s = useSettings();
   const { isAdmin } = useServerAccess();
@@ -786,5 +667,14 @@ export function SolarRows() {
           )
         }
       />
+  );
+}
+
+export function SolarGroup() {
+  const { t } = useTranslation();
+  return (
+    <SettingGroup title={t('settings.solar_monitoring')}>
+      <SolarRows />
+    </SettingGroup>
   );
 }

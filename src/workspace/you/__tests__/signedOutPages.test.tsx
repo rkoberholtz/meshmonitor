@@ -57,9 +57,9 @@ describe('the You sidebar avatar (U40)', () => {
 describe('/preferences/meshcore-messaging (U30)', () => {
   const where = () => screen.getByTestId('where').textContent;
 
-  it('an admin lands on Server › General, where MeshCore Messaging lives', async () => {
+  it('an admin lands on Global Settings › MeshCore, where MeshCore Messaging lives', async () => {
     renderPrefs('/preferences/meshcore-messaging');
-    await waitFor(() => expect(where()).toBe('/server/general'));
+    await waitFor(() => expect(where()).toBe('/server/meshcore'));
   });
 
   it.each([

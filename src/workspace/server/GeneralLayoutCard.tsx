@@ -1,29 +1,26 @@
 /**
- * Server › General, Layout and Sources cards (board r4-server-general; spec
+ * Global Settings › General, the Layout card (board r4-server-general; spec
  * §5.1, §7.2–7.3). Admins only, like the settings it writes:
  *
  * - Default layout for new users: `defaultLayout` (a user's own `layout`
  *   preference still wins).
  * - Offer Workspace to Classic users: `offerWorkspaceBanner` (the r3 banner).
  * - Who uses which: `GET /api/admin/layout-usage`.
- * - Default Meshtastic source: today's `defaultMeshtasticSourceId`, with
- *   today's label and options (the board's "Default device for guests"
- *   describes a different setting; D9b, Ruling V).
  *
  * Each control saves as it changes (`POST /api/settings`) and shows a Saved
  * tick once the server has it; a failed save leaves the old value and says so.
  * GeneralPage (Task 6.4) draws the page frame and the rest of General.
  */
-import { useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import apiService from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../components/ToastContainer';
 import { UiIcon } from '../../components/icons';
-import { useDashboardSources } from '../../hooks/useDashboardData';
 import { logger } from '../../utils/logger';
 import TwoLineRow from '../patterns/TwoLineRow';
+import { useReportSection } from '../settings/kit/pageSections';
 import { asLayout } from '../layout/resolveLayout';
 import { installSettingsQuery, useLayout } from '../layout/useLayout';
 import { useUserPreferences } from '../prefs/useUserPreferences';
@@ -48,7 +45,6 @@ function Cards() {
     queryFn: async () =>
       (await apiService.get<{ data?: { windowDays: number; classic: number; workspace: number } }>('/api/admin/layout-usage')).data,
   });
-  const { data: sources = [] } = useDashboardSources();
   const { prefs, isSuccess: prefsLoaded, isError: prefsError } = useUserPreferences();
   const { layout, setLayout } = useLayout();
   const [saved, setSaved] = useState<Record<string, boolean>>({});
@@ -100,26 +96,16 @@ function Cards() {
     </>
   );
 
-  // Today's choices for the default source (DefaultMeshtasticSourceSection).
-  const sourceId = settings.defaultMeshtasticSourceId?.trim() ?? '';
-  const tcp = sources.filter((s) => s.type === 'meshtastic_tcp');
-  const sourceOptions: Array<[string, string]> = [
-    ['', t('settings.default_source.automatic', 'Automatic (first started)')],
-    ...tcp.map((s): [string, string] => [
-      s.id,
-      s.enabled ? s.name : t('settings.default_source.disabled_option', '{{name}} (disabled)', { name: s.name }),
-    ]),
-  ];
-  if (sourceId && !tcp.some((s) => s.id === sourceId)) {
-    sourceOptions.push([sourceId, t('settings.default_source.missing_option', 'Unknown source ({{id}})', { id: sourceId })]);
-  }
+  const titleId = useId();
+  const sectionRef = useRef<HTMLElement>(null);
+  useReportSection(titleId, t('workspace.server.layout_group'), sectionRef);
 
   const offer = settings.offerWorkspaceBanner === 'true';
   const offerLabel = t('workspace.server.offer_banner');
 
   return (
-    <>
-      <h2 className={styles.groupTitle}>{t('workspace.server.layout_group')}</h2>
+    <section ref={sectionRef} tabIndex={-1} className={styles.section} role="group" aria-labelledby={titleId}>
+      <h2 className={styles.groupTitle} id={titleId}>{t('workspace.server.layout_group')}</h2>
       {settingsPending && <p role="status" className={styles.note}>{t('workspace.server.settings_loading')}</p>}
       {settingsError && <p role="alert" className={styles.note}>{t('workspace.server.settings_failed')}</p>}
       {prefsError && <p id="prefs-failed-note" role="alert" className={styles.note}>{t('workspace.server.prefs_failed')}</p>}
@@ -166,16 +152,6 @@ function Cards() {
           trailing={usage.data && t('workspace.server.usage_value', { classic: usage.data.classic, workspace: usage.data.workspace })}
         />
       </div>
-
-      <h2 className={styles.groupTitle}>{t('workspace.server.sources')}</h2>
-      <div className={styles.group}>
-        <TwoLineRow
-          data-testid="general-row"
-          title={t('settings.default_source.title', 'Default Meshtastic source')}
-          subtitle={t('settings.default_source.label', 'Source used when none is chosen')}
-          trailing={select('defaultMeshtasticSourceId', t('settings.default_source.title', 'Default Meshtastic source'), sourceId, sourceOptions)}
-        />
-      </div>
-    </>
+    </section>
   );
 }

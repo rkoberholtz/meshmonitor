@@ -11,7 +11,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { SERVER_SETTINGS } from '../../__fixtures__/server';
 import { grants, renderServer } from './serverHarness';
 
-const PATH = '/server/security';
+const PATH = '/server/privacy';
 const settingsWrites = (log: { writes: Array<{ path: string; body?: unknown }> }) => log.writes.filter((w) => w.path === '/api/settings').map((w) => w.body);
 const SUBS = ['Hide long names (short name and node ID stay)', 'Hide public keys', 'Round times down to the hour', 'Hide message text'];
 const sw = (name: string) => screen.getByRole('switch', { name });

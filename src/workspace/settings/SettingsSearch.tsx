@@ -40,7 +40,7 @@ import { appBasename } from '../../init';
 import { PREFERENCE_CATEGORIES } from '../routes';
 import { PREF_FIELDS, PREF_PAGE_LABELS } from '../you/preferences/prefFields';
 import { SERVER_FIELDS } from '../server/serverFields';
-import { SERVER_ALIASES, useServerAccess } from '../server/serverEntries';
+import { SERVER_ALIASES, serverPageLabelKey, useServerAccess } from '../server/serverEntries';
 import type { WorkspaceSource } from '../shell/useWorkspaceSources';
 import { SECTION_TO_CATEGORY, reticulumFacts, visibleCategories, type CategoryDef } from './categories';
 import { isMac, settingAnchor, useFieldRegistry } from './kit/useFieldRegistry';
@@ -247,10 +247,10 @@ export default function SettingsSearch({ sources, openId, phone, initialQuery, o
         rank: matchRank(label, tokens),
       }];
     });
-    // Server › General's rows (Task 6.4), behind the page's gates.
+    // The Global Settings rows, behind their pages' gates.
     const serverFields: Hit[] = SERVER_FIELDS.filter((f) => (f.gate === 'admin' ? isAdmin : canWriteServer)).flatMap((f) => {
       const label = t(f.labelKey, f.fallback ?? f.labelKey);
-      const page = t('workspace.server.general');
+      const page = t(serverPageLabelKey(f.page));
       if (!matchesQuery(`${label} ${page}`, tokens)) return [];
       return [{
         to: `/server/${f.page}#${settingAnchor(f.id)}`,

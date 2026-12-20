@@ -1,9 +1,9 @@
 /**
  * @vitest-environment jsdom
  *
- * Board r4-server-general: Server › General (the Layout and Sources cards of
- * Task 1.8, the Server sidebar and the rest of General of Task 6.4: the
- * default landing page, MeshCore messaging and the Reticulum cap, s13n5).
+ * Board r4-server-general: Global Settings › General (the Layout card of Task
+ * 1.8, the default landing page of Task 6.4), and the MeshCore and Reticulum
+ * rows that were on it and have pages of their own now.
  */
 import { describe, it, expect, vi } from 'vitest';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
@@ -17,6 +17,9 @@ import { expectBoard } from '../../test/boardChecks';
 import { SERVER_SETTINGS } from '../../__fixtures__/server';
 import GeneralLayoutCard from '../GeneralLayoutCard';
 import { grants, renderServer } from './serverHarness';
+
+/** The board's pages that were split by subject or renamed. */
+const STAGED = ['Notification services', 'Security & privacy', 'Backup & maintenance', 'Background jobs', 'Integrations'];
 
 /** `/api/settings` that keeps what is posted. */
 function settingsFixture(initial: Record<string, string> = {}) {
@@ -57,26 +60,18 @@ const settled = () =>
 
 const row = (title: string) => screen.getByText(title).closest('[data-testid="general-row"]') as HTMLElement;
 
-describe('r4-server-general (Layout and Sources cards)', () => {
+describe('r4-server-general (Layout card)', () => {
   it('r4-server-general shows the board', async () => {
     const { container } = renderServer('/server/general');
     await screen.findByText('Classic 9 · Workspace 4');
-    expectBoard('r4-server-general', container);
+    expectBoard('r4-server-general', container, { staged: STAGED });
   });
 
-  it('shows the stored values: default layout, banner offer, usage and the default source', async () => {
+  it('shows the stored values: default layout, banner offer and usage', async () => {
     renderCard();
     expect(await screen.findByRole('combobox', { name: 'Default layout for new users' })).toHaveDisplayValue('Classic');
     await waitFor(() => expect(screen.getByRole('switch', { name: 'Offer Workspace to Classic users' })).toBeChecked());
     expect(within(row('Who uses which')).getByText('Signed-in users, last 30 days')).toBeInTheDocument();
-    await waitFor(() =>
-      expect(screen.getByRole('combobox', { name: 'Default Meshtastic source' })).toHaveDisplayValue('Station G2'),
-    );
-    // Today's options: Automatic, then the Meshtastic TCP sources only.
-    const options = within(screen.getByRole('combobox', { name: 'Default Meshtastic source' }))
-      .getAllByRole('option')
-      .map((o) => o.textContent);
-    expect(options).toEqual(['Automatic (first started)', 'Station G2', 'Rooftop RAK']);
   });
 
   it('autosaves each control with a Saved tick', async () => {
@@ -92,22 +87,16 @@ describe('r4-server-general (Layout and Sources cards)', () => {
     fireEvent.click(offer);
     await waitFor(() => expect(within(row('Offer Workspace to Classic users')).getByText('Saved')).toBeInTheDocument());
 
-    const source = screen.getByRole('combobox', { name: 'Default Meshtastic source' });
-    await waitFor(() => expect(source).toHaveDisplayValue('Station G2'));
-    fireEvent.change(source, { target: { value: SOURCE_IDS.rak } });
-    await waitFor(() => expect(within(row('Default Meshtastic source')).getByText('Saved')).toBeInTheDocument());
-
     expect(s.posts).toEqual([
       { defaultLayout: 'workspace' },
       { offerWorkspaceBanner: 'false' },
-      { defaultMeshtasticSourceId: SOURCE_IDS.rak },
     ]);
   });
 
   it('the default layout waits for the admin\'s own choice to load', async () => {
     renderCard({ fixtures: { 'GET /api/user/preferences': () => new Response('{}', { status: 500 }) } });
     // The other controls work; this one stays off while the preference is unknown.
-    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Default Meshtastic source' })).toHaveDisplayValue('Station G2'));
+    await waitFor(() => expect(screen.getByRole('switch', { name: 'Offer Workspace to Classic users' })).toBeChecked());
     expect(await screen.findByText(/layout choice/)).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Default layout for new users' })).toBeDisabled();
   });
@@ -212,11 +201,11 @@ describe('r4-server-general (Layout and Sources cards)', () => {
 });
 
 describe('Server › General, the rest of the page (Task 6.4, s13n5)', () => {
-  it('draws, below the cards, the default landing page, MeshCore Messaging and the Reticulum cap', async () => {
+  it('is about the app only: Layout and Landing page', async () => {
     renderServer('/server/general');
     await screen.findByText('Classic 9 · Workspace 4');
     const titles = screen.getAllByRole('heading', { level: 2 }).filter((h) => !h.closest('aside')).map((h) => h.textContent);
-    expect(titles).toEqual(['Layout', 'Sources', 'Landing page', 'MeshCore Messaging', 'Reticulum Settings']);
+    expect(titles).toEqual(['Layout', 'Landing page']);
   });
 
   it('the default landing page saves as you go, with today\'s choices and the devices', async () => {
@@ -230,7 +219,7 @@ describe('Server › General, the rest of the page (Task 6.4, s13n5)', () => {
   });
 
   it('MeshCore Messaging: today\'s rows, the retry\'s Sends line, today\'s keys', async () => {
-    const { log } = renderServer('/server/general');
+    const { log } = renderServer('/server/meshcore');
     const retry = await screen.findByRole('switch', { name: 'Auto-retry automated MeshCore channel sends' });
     expect(screen.getByText(/hears no repeater in 30 s is sent once more/)).toBeInTheDocument();
     fireEvent.click(retry);
@@ -245,13 +234,13 @@ describe('Server › General, the rest of the page (Task 6.4, s13n5)', () => {
   });
 
   it('reads only \'1\' / \'true\' as on for the MeshCore keys, as today', async () => {
-    renderServer('/server/general', { settings: { ...SERVER_SETTINGS, meshcoreChannelRetryEnabled: 'yes', meshcoreCrossSourceHopResolution: 'true' } });
+    renderServer('/server/meshcore', { settings: { ...SERVER_SETTINGS, meshcoreChannelRetryEnabled: 'yes', meshcoreCrossSourceHopResolution: 'true' } });
     expect(await screen.findByRole('switch', { name: 'Auto-retry automated MeshCore channel sends' })).not.toBeChecked();
     expect(screen.getByRole('switch', { name: 'Use other sources to resolve unknown hops' })).toBeChecked();
   });
 
   it('the Reticulum cap saves on blur, 1–100000, and an unset cap reads as 2000', async () => {
-    const { log } = renderServer('/server/general', { settings: { ...SERVER_SETTINGS, reticulum_destinations_max: '' } });
+    const { log } = renderServer('/server/reticulum', { settings: { ...SERVER_SETTINGS, reticulum_destinations_max: '' } });
     const cap = await screen.findByLabelText('Destination retention cap');
     expect(cap).toHaveValue(2000);
     fireEvent.change(cap, { target: { value: '500' } });
@@ -259,20 +248,21 @@ describe('Server › General, the rest of the page (Task 6.4, s13n5)', () => {
     await waitFor(() => expect(log.writes).toContainEqual({ method: 'POST', path: '/api/settings', body: { reticulum_destinations_max: '500' } }));
   });
 
-  it('a non-admin settings writer gets only today\'s writer rows: MeshCore Messaging and the Reticulum cap', async () => {
-    renderServer('/server/general', { permissions: grants({ write: true }) });
-    await screen.findByRole('switch', { name: 'Auto-retry automated MeshCore channel sends' });
-    expect(screen.getAllByRole('heading', { level: 2 }).filter((h) => !h.closest('aside')).map((h) => h.textContent)).toEqual(['MeshCore Messaging', 'Reticulum Settings']);
-    expect(screen.queryByRole('combobox', { name: 'Default Landing Page' })).toBeNull();
+  it('a non-admin settings writer keeps today\'s writer rows, on MeshCore and Reticulum', async () => {
+    const { unmount } = renderServer('/server/meshcore', { permissions: grants({ write: true }) });
+    expect(await screen.findByRole('switch', { name: 'Auto-retry automated MeshCore channel sends' })).toBeEnabled();
+    unmount();
+    renderServer('/server/reticulum', { permissions: grants({ write: true }) });
+    expect(await screen.findByLabelText('Destination retention cap')).toBeEnabled();
   });
 
-  it('a settings viewer without write gets no access', async () => {
-    renderServer('/server/general', { permissions: grants({ read: true }) });
+  it('General is admins only: all of it is', async () => {
+    renderServer('/server/general', { permissions: grants({ write: true }) });
     expect(await screen.findByText("You don't have permission to do this")).toBeInTheDocument();
   });
 
   it('You › Preferences › MeshCore Messaging lands here', async () => {
     renderServer('/server/meshcore-messaging');
-    await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('/server/general'));
+    await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('/server/meshcore'));
   });
 });

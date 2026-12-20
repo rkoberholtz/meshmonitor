@@ -25,7 +25,7 @@ function To({ pathname }: { pathname: string }) {
 function MeshCoreMessaging() {
   const { ready, allows } = useServerAccess();
   if (!ready) return null;
-  return <Navigate replace to={allows('write') ? '/server/general' : '/preferences'} />;
+  return <Navigate replace to={allows('write') ? '/server/meshcore' : '/preferences'} />;
 }
 
 export function PreferencesRoutes() {

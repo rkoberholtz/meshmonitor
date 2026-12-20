@@ -26,7 +26,8 @@ describe('h4 server devices', () => {
   it('h4-server-devices shows the board', async () => {
     renderDevices();
     await screen.findByText('Test bench T-Beam');
-    expectBoard('h4-server-devices', document.body);
+    // The board's sidebar pages that were split by subject or renamed.
+    expectBoard('h4-server-devices', document.body, { staged: ['Notification services', 'Security & privacy', 'Backup & maintenance', 'Background jobs', 'Integrations'] });
   });
 
   it('lists every device in today\'s order, the disabled ones greyed, with today\'s status words', async () => {

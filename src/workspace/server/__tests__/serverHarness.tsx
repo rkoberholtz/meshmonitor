@@ -44,3 +44,18 @@ export function renderServer(route: string, { settings = SERVER_SETTINGS, fixtur
 export const grants = (settings: { read?: boolean; write?: boolean }, extra: Record<string, { read?: boolean; write?: boolean }> = {}) => ({
   bySource: { 'src-g2': { settings: { read: !!settings.read || !!settings.write, write: !!settings.write }, ...extra } },
 });
+
+/**
+ * The settings of these pages drawn as one, for a board that shows them on one
+ * page (its pages were split by subject): each is rendered and waited for in turn.
+ */
+export async function renderPages(pages: Array<[route: string, ready: () => Promise<unknown>]>, opts: ServerRenderOptions = {}): Promise<HTMLElement> {
+  const all = document.createElement('div');
+  for (const [route, ready] of pages) {
+    const { container, unmount } = renderServer(route, opts);
+    await ready();
+    all.append(container.cloneNode(true));
+    unmount();
+  }
+  return all;
+}

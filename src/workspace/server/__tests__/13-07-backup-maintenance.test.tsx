@@ -7,10 +7,12 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { MAINTENANCE_STATUS } from '../../__fixtures__/server';
 import { expectBoard } from '../../test/boardChecks';
-import { grants, renderServer } from './serverHarness';
+import { grants, renderPages, renderServer } from './serverHarness';
 
 const PATH = '/server/backup';
+const STORAGE = '/server/storage';
 const urls = () => vi.mocked(fetch).mock.calls.map(([u]) => String(u));
 
 describe('13-07 / 13-24 backup & maintenance', () => {
@@ -18,29 +20,33 @@ describe('13-07 / 13-24 backup & maintenance', () => {
     ['13-07-backup-maintenance', false],
     ['13-24-backup-maintenance', true],
   ])('%s shows the board', async (board, phone) => {
-    const { container } = renderServer(PATH, { phone });
-    await screen.findAllByTestId('system-backup');
-    await screen.findByRole('button', { name: /Restart Container/ });
-    // Desktop draws the six retention rows; phone a Retention row to their page (s13n7).
-    if (phone) await screen.findByRole('link', { name: /Retention/ });
-    else await screen.findByLabelText('Message Retention');
-    expectBoard(board, container);
+    const all = await renderPages(
+      [
+        [PATH, async () => { await screen.findAllByTestId('system-backup'); await screen.findByRole('button', { name: /Restart Container/ }); }],
+        [STORAGE, async () => { await screen.findByLabelText('Message Retention'); await screen.findByRole('button', { name: /Run Maintenance Now/ }); }],
+      ],
+      { phone },
+    );
+    expectBoard(board, all);
   });
 
-  it('on phone Retention is a page of its own with the six rows, saved as you go (s13n7)', async () => {
-    const { log } = renderServer(PATH, { phone: true });
-    const link = await screen.findByRole('link', { name: /Retention.*Messages 90 days · 6 kinds/ });
-    expect(screen.queryByLabelText('Message Retention')).toBeNull();
-    fireEvent.click(link);
-    await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('/server/backup/retention'));
+  it('Storage & cleanup holds every "how long to keep" setting, on phone too', async () => {
+    renderServer(STORAGE, { phone: true });
+    await screen.findByLabelText('Message Retention');
+    const keep = within(screen.getByRole('group', { name: 'How long to keep data' }));
+    const ids = Array.from(screen.getByRole('group', { name: 'How long to keep data' }).querySelectorAll('[data-setting-id]'), (el) => el.getAttribute('data-setting-id'));
+    expect(ids).toEqual([
+      'background-jobs.telemetryRetentionDays', 'background-jobs.coverage_retention_days', 'backup.messageRetentionDays', 'backup.tracerouteRetentionDays',
+      'backup.routeSegmentRetentionDays', 'backup.neighborInfoRetentionDays', 'backup.auditLogRetentionDays', 'backup.meshcoreCliHistoryRetentionDays',
+    ]);
+    expect(keep.queryByText(/Automatic maintenance is off/)).toBeNull();
+  });
+
+  it('with automatic maintenance off the periods stay (Run now uses them) and say so', async () => {
+    renderServer(STORAGE, { fixtures: { 'GET /api/maintenance/status': () => ({ ...MAINTENANCE_STATUS, enabled: false }) } });
     const messages = await screen.findByLabelText('Message Retention');
-    expect(screen.getByLabelText('MeshCore CLI History Retention')).toHaveValue(30);
-    expect(screen.getAllByRole('link', { name: /Backup & maintenance/ }).some((a) => a.getAttribute('href') === '/server/backup')).toBe(true);
-    // One status read for the page and its sub-page (shared).
-    expect(log.reads.filter((r) => r === '/api/maintenance/status')).toHaveLength(1);
-    fireEvent.change(messages, { target: { value: '45' } });
-    fireEvent.blur(messages);
-    await waitFor(() => expect(log.writes).toContainEqual({ method: 'POST', path: '/api/settings', body: { messageRetentionDays: '45' } }));
+    expect(await screen.findByText(/Automatic maintenance is off/)).toBeInTheDocument();
+    expect(messages).toBeEnabled();
   });
 
   it('Create writes once and reads the list again', async () => {
@@ -99,7 +105,7 @@ describe('13-07 / 13-24 backup & maintenance', () => {
   });
 
   it('retention saves on blur as today\'s key, and Run now runs once with no confirm (today has none)', async () => {
-    const { log } = renderServer(PATH);
+    const { log } = renderServer('/server/storage');
     const messages = await screen.findByLabelText('Message Retention');
     expect(messages).toHaveValue(90);
     fireEvent.change(messages, { target: { value: '60' } });
@@ -140,18 +146,23 @@ describe('13-07 / 13-24 backup & maintenance', () => {
     expect(urls().some((u) => /\/api\/(system|maintenance)\//.test(u))).toBe(false);
   });
 
-  it('the phone Retention page is admins only too', async () => {
-    renderServer('/server/backup/retention', { phone: true, permissions: grants({ write: true }) });
-    expect(await screen.findByText("You don't have permission to do this")).toBeInTheDocument();
+  it('a settings writer sees what telemetry and receptions are kept for, view only, and no maintenance', async () => {
+    renderServer(STORAGE, { permissions: grants({ write: true }) });
+    expect(await screen.findByLabelText('RF reception retention (days)')).toBeDisabled();
+    expect(screen.getByLabelText('Telemetry retention (days)')).toBeDisabled();
     expect(screen.queryByLabelText('Message Retention')).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Database Maintenance' })).toBeNull();
+    await new Promise((r) => setTimeout(r, 30));
+    expect(urls().some((u) => u.includes('/api/maintenance/'))).toBe(false);
   });
 
-  it('reads once on open: no poll', async () => {
-    const { log } = renderServer(PATH);
-    await screen.findAllByTestId('system-backup');
+  it.each([
+    [PATH, ['/api/system/backup/list', '/api/system/backup/settings']],
+    [STORAGE, ['/api/maintenance/status', '/api/maintenance/size']],
+  ])('%s reads once on open: no poll', async (route, paths) => {
+    const { log } = renderServer(route);
+    await waitFor(() => expect(paths.every((p) => log.reads.includes(p))).toBe(true));
     await new Promise((r) => setTimeout(r, 100));
-    for (const path of ['/api/maintenance/status', '/api/maintenance/size', '/api/system/backup/list', '/api/system/backup/settings']) {
-      expect(log.reads.filter((r) => r === path)).toHaveLength(1);
-    }
+    for (const path of paths) expect(log.reads.filter((r) => r === path)).toHaveLength(1);
   });
 });

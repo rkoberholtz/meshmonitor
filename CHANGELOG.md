@@ -17,6 +17,7 @@ Changes in this fork, on top of upstream 4.18.4-rc1.
 - Workspace: the map's node list stands beside the map, and its layer groups fold and show what is on.
 - Workspace: with the labelled menu, the all-devices pages list every device as a card, with the pages along the top.
 - Workspace: a labelled main menu in place of the icon rail, on by default in this fork. You › Layout › Navigation brings the icons back. On a tablet held upright it is slim, with the names under the icons.
+- Workspace: Global Settings pages are organized by subject. General holds only the layout and landing page; Meshtastic, MeshCore and Reticulum have pages of their own; every "how long to keep" setting is on Storage & cleanup. Integrations, Background jobs and Security & privacy are gone; their old addresses lead to the new pages. No setting, value or permission changed.
 - Workspace: the Global Settings list shows the open page's sections under it. Press one to jump to it, or the arrow to fold them away.
 - Workspace: every Global Settings page is one column. A channel key's or embed profile's form takes the list's place while it is open.
 - Workspace: with the labelled menu, Automation Engine, Users and Audit Log are in Global Settings, Overview is at the top of the menu, and the device list opens at its button.
