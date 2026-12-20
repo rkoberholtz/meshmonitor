@@ -55,7 +55,9 @@ describe('12-06-device-index', () => {
     expect(back).toHaveAttribute('href', g2);
     expect(back).toHaveTextContent('Station G2');
     expect(back).toHaveTextContent('Settings');
-    expect(await within(side).findByRole('link', { name: 'Device' })).toHaveAttribute('aria-current', 'page');
+    expect(await within(side).findByRole('link', { name: 'Device, all pages' })).toHaveAttribute('aria-current', 'page');
+    // The group's page of the same name is a link of its own, and not the open one.
+    expect(within(side).getByRole('link', { name: 'Device' })).not.toHaveAttribute('aria-current');
   });
 
   it('an open child is listed under its parent', async () => {

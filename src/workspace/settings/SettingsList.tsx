@@ -2,8 +2,9 @@
  * A device's settings list (boards b-set-p1-list, 12-06, b-set-d2; note
  * s12n0): PINNED (the user's pins, Task 5.4 adds pinning), ON THE RADIO
  * (Identity, LoRa, Channels, Security, then Device ›, Modules › and
- * Maintenance ›, with the open child listed under its parent) and IN
- * MESHMONITOR. A group the viewer may only look at says "View only".
+ * Maintenance ›) and IN MESHMONITOR. The sidebar lists what each group holds
+ * under it; of the modules, the ones that are on, changed or open, and the
+ * group's own page has them all. A group the viewer may only look at says "View only".
  *
  * Its search field (Task 5.4) filters this list to the device's categories
  * that match (label and today's section keywords) and offers "Search
@@ -32,7 +33,6 @@ import { isMac } from './kit/useFieldRegistry';
 import { usePins } from './usePins';
 import {
   GROUPS,
-  categoryById,
   categoryIndex,
   readOnlyFor,
   reticulumFacts,
@@ -43,7 +43,7 @@ import { useVisibleCategories } from './useVisibleCategories';
 import TargetPickerTrigger from './remote/TargetPickerTrigger';
 import { meshcoreCategoryKeywords } from '../meshcore/settings/meshcoreSearch';
 import { useRemoteEntry } from './remote/remoteTargetStore';
-import { useDirtyCategories } from './dirtyCategoriesStore';
+import { useCategoryEdits, useModuleStates } from './settingsListStore';
 import styles from './SettingsList.module.css';
 
 const ICONS: Record<string, UiIconName> = {
@@ -98,8 +98,14 @@ interface Row {
   child?: boolean;
   /** The viewer may only look (shown per row when its group is mixed). */
   readOnly: boolean;
-  /** Holds queued radio edits: drawn as a dot after the label. */
-  dirty?: boolean;
+  /** Queued radio edits it holds: "2 edits" after the label. */
+  edits?: number;
+  /** A group in the sidebar: the heading of the rows after it, and the link to its own page. */
+  heading?: boolean;
+  /** Read out instead of the label, where a page under the group has the group's own name. */
+  name?: string;
+  /** A module's On or Off, or how many of the group's are on. */
+  state?: string;
   /** A remote category's last Send to node. */
   status?: { text: string; tone: string };
   /** What the page holds now (a MeshCore device's list page, 8-22). */
@@ -155,13 +161,13 @@ export default function SettingsList({ sourceId, sourceName, sourceType, variant
   const base = `${device}/settings`;
   const rest = pathname.startsWith(`${base}/`) ? pathname.slice(base.length + 1) : '';
   const open = resolveSettingsPath(rest);
-  const openGroup = open.group ?? (open.categoryId ? categoryById(open.categoryId)?.group : undefined);
   // This device's definition of an id (a MeshCore page may share a Meshtastic page's id).
   const visible = new Map(categories.map((c) => [c.id, c]));
   // A MeshCore device has no groups: its `maintenance` page reads as Meshtastic's group name.
   const openId = open.categoryId ?? (meshcore ? open.group : undefined);
   const canRemote = hasPermission('remote_admin', 'write', { sourceId });
-  const dirty = useDirtyCategories(sourceId);
+  const edits = useCategoryEdits(sourceId);
+  const moduleStates = useModuleStates(sourceId);
 
   const row = (c: CategoryDef, tone: Row['tone'], child = false): Row => ({
     key: c.id,
@@ -176,7 +182,8 @@ export default function SettingsList({ sourceId, sourceName, sourceType, variant
     status: remote.sent[c.id] ? { text: t(SENT[remote.sent[c.id]]), tone: remote.sent[c.id] } : undefined,
     summary: meshcore && !remote.node ? remote.device?.summaries[c.id] : undefined,
     tag: reticulum && c.id === 'rnode' ? t('workspace.reticulum.settings.own_mode') : undefined,
-    dirty: dirty.has(c.id),
+    edits: edits.get(c.id),
+    state: child && moduleStates.has(c.id) ? t(moduleStates.get(c.id) ? 'workspace.settings.tag_on' : 'workspace.settings.tag_off') : undefined,
   });
 
   const pinned: Row[] = pins
@@ -189,21 +196,30 @@ export default function SettingsList({ sourceId, sourceName, sourceType, variant
   for (const g of GROUPS) {
     const children = categories.filter((c) => c.group === g);
     if (children.length === 0) continue;
-    const openChild = children.find((c) => c.id === open.categoryId);
-    const listedChild = variant === 'sidebar' && openGroup === g ? openChild : undefined;
+    const inSidebar = variant === 'sidebar';
+    const listed = !inSidebar
+      ? []
+      : g === 'modules'
+        ? children.filter((c) => moduleStates.get(c.id) || edits.has(c.id) || c.id === open.categoryId)
+        : children;
+    const label = t(`workspace.settings.group.${g}`);
+    const on = children.filter((c) => moduleStates.get(c.id)).length;
     radio.push({
       key: g,
       to: `${base}/${g}`,
-      label: t(`workspace.settings.group.${g}`),
+      label,
       icon: ICONS[g],
       tone: 'device',
       active: open.group === g,
       chevron: true,
       readOnly: children.every((c) => readOnlyFor(c, hasPermission, sourceId)),
-      // A queued child not listed under the group shows its dot here.
-      dirty: children.some((c) => c !== listedChild && dirty.has(c.id)),
+      heading: inSidebar,
+      name: listed.some((c) => t(c.labelKey) === label) ? t('workspace.settings.group_all', { name: label }) : undefined,
+      state: g === 'modules' && inSidebar && moduleStates.size > 0 ? t('workspace.settings.modules_on', { count: on }) : undefined,
+      // The edits of a child not listed under the group count here.
+      edits: children.filter((c) => !listed.includes(c)).reduce((n, c) => n + (edits.get(c.id) ?? 0), 0) || undefined,
     });
-    if (listedChild) radio.push(row(listedChild, 'device', true));
+    radio.push(...listed.map((c) => row(c, 'device', true)));
   }
   const meshmonitor: Row[] = [
     ...categories.filter((c) => c.scope === 'meshmonitor').map((c) => row(c, 'meshmonitor')),
@@ -352,6 +368,8 @@ function Section({ title, rows, sidebar, count, note, onNavigate }: { title: str
               to={r.to}
               className={styles.row}
               data-child={r.child || undefined}
+              data-heading={r.heading || undefined}
+              aria-label={r.name}
               aria-current={r.active ? 'page' : undefined}
               onClick={() => {
                 // The open category has no new hash for the shell's bridge to see; SectionNav still wants one to scroll back.
@@ -366,7 +384,8 @@ function Section({ title, rows, sidebar, count, note, onNavigate }: { title: str
               )}
               {sidebar && r.tone === 'pin' && <UiIcon name="favorite" size={14} />}
               <span className={styles.label}>{r.label}</span>
-              {r.dirty && <span className={styles.dirtyDot} role="img" aria-label={t('workspace.settings.unsaved_changes')} />}
+              {r.edits && <span className={styles.edits}>{t('workspace.settings.edit_count', { count: r.edits })}</span>}
+              {r.state && <span className={styles.state}>{r.state}</span>}
               {r.tag && <span className={styles.tag}>{r.tag}</span>}
               {r.summary && !sidebar && <span className={styles.summary}>{r.summary}</span>}
               {r.status && <span className={styles.status} data-tone={r.status.tone}>{r.status.text}</span>}

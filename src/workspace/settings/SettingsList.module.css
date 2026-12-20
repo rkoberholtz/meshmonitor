@@ -255,10 +255,6 @@
   font-weight: 600;
 }
 
-.row[data-child] {
-  padding-left: 26px;
-}
-
 .label {
   flex: 1;
   min-width: 0;
@@ -417,10 +413,33 @@
 }
 
 /* A category with queued radio edits, in the save bar's warning tone. */
-.dirtyDot {
+.edits,
+.state {
   flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-warning);
+  font-size: 12px;
+}
+
+.edits {
+  padding: 1px 6px;
+  border: 1px solid currentcolor;
+  border-radius: 6px;
+  font-weight: 600;
+  color: var(--ws-warning-text);
+}
+
+.state {
+  color: var(--color-text-subtle);
+}
+
+.row[aria-current='page'] .edits,
+.row[aria-current='page'] .state {
+  color: inherit;
+}
+
+/* Sidebar: a group is the heading of its own rows, and still opens its page. */
+.row[data-heading] {
+  margin-top: 10px;
+  color: var(--color-text-subtle);
+  font-size: 13px;
+  font-weight: 700;
 }
