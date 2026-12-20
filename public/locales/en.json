@@ -9560,6 +9560,7 @@
   "workspace.server.usage_hint": "Signed-in users, last {{days}} days",
   "workspace.server.usage_value": "Classic {{classic}} · Workspace {{workspace}}",
   "workspace.server.sources": "Sources",
+  "workspace.server.page_sections": "Sections of {{name}}",
   "workspace.server.group.basics": "Basics",
   "workspace.server.group.manage": "Automation & access",
   "workspace.server.group.mesh": "Mesh & map",
