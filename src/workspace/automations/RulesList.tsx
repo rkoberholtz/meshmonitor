@@ -27,6 +27,7 @@ import DeviceTag from '../patterns/DeviceTag';
 import { useShellDevices } from '../shell/shellDevices';
 import { useIsPhone } from '../shell/useIsPhone';
 import ToolHead from '../meshcore/ToolHead';
+import { useInstallToolBack } from '../server/serverEntries';
 import { ENGINE, ENGINE_NEW, ENGINE_TEMPLATES, readRule, ruleUrl, rulesQuery } from './engineRules';
 import { readGraph, ruleSends, triggerChip, triggerOf, variablesQuery } from './rules';
 import { useRuleActions } from './ruleActions';
@@ -47,6 +48,7 @@ export default function RulesList() {
 function Engine({ variables }: { variables: boolean }) {
   const { t } = useTranslation();
   const isPhone = useIsPhone();
+  const back = useInstallToolBack();
   const { hasPermission, authStatus } = useAuth();
   const canRead = hasPermission('automations', 'read');
   const canWrite = hasPermission('automations', 'write');
@@ -83,7 +85,7 @@ function Engine({ variables }: { variables: boolean }) {
       <ToolHead
         title={t('workspace.meshcore.auto.title')}
         subtitle={t('workspace.rules.subtitle')}
-        back={{ label: t('workspace.shell.overview'), to: '/overview' }}
+        back={back}
         actions={<>{templates}{newRule}</>}
         phoneActions={canWrite ? (
           <Link className={styles.iconButton} to={ENGINE_NEW} title={t('workspace.rules.new')}>

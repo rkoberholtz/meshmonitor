@@ -19,6 +19,7 @@ import { useAuditLog, type AuditLogEntry } from '../../../components/useAuditLog
 import { useIsPhone } from '../../shell/useIsPhone';
 import Sheet from '../../patterns/Sheet';
 import bar from '../../patterns/PhoneBar.module.css';
+import { useInstallToolBack } from '../../server/serverEntries';
 import StateView from '../../patterns/StateView';
 import TwoLineRow from '../../patterns/TwoLineRow';
 import AuditEntrySheet, { EntryDetails } from './AuditEntrySheet';
@@ -47,14 +48,15 @@ export default function AuditPage() {
   return <AuditLog />;
 }
 
-/** The phone page's header: Back to Overview, the title and an optional end slot. */
+/** The phone page's header: Back, the title and an optional end slot. */
 function PhoneHead({ end }: { end?: ReactNode }) {
   const { t } = useTranslation();
+  const back = useInstallToolBack();
   return (
     <header className={`${bar.bar} ${styles.phoneHead}`}>
-      <Link to="/overview" className={`${bar.back} ${styles.back}`}>
+      <Link to={back.to} className={`${bar.back} ${styles.back}`}>
         <UiIcon name="back" size={20} />
-        <span className={bar.label}>{t('workspace.shell.overview')}</span>
+        <span className={bar.label}>{back.label}</span>
       </Link>
       <h1 className={`${bar.title} ${styles.phoneTitle}`}>{t('audit.title')}</h1>
       {end && <span className={bar.end}>{end}</span>}

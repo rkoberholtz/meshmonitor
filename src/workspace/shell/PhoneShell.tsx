@@ -214,7 +214,7 @@ export default function PhoneShell({ sources, openId, home, mode, phone, childre
           onClose={() => setSwitcherOpen(false)}
           sources={sources}
           openId={openId}
-          overviewActive={mode === 'overview'}
+          overviewActive={pageTabs ? null : mode === 'overview'}
         />
         )}
       </div>

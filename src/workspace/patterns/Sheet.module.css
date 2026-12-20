@@ -46,6 +46,15 @@
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) 0;
 }
 
+.sheet[data-side='left'] {
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(420px, 100vw);
+  border-left: 0;
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+
 .handle {
   flex: none;
   align-self: center;

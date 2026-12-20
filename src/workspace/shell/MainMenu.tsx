@@ -1,15 +1,18 @@
 /**
  * The labelled main menu (`workspace.navigation` = `menu`), in the device
- * rail's place from 1024 px: the open device and a switcher, message search,
+ * rail's place: the Overview, the open device and a switcher, message search,
  * every page of that device by name in groups, then the account. Channels and
  * Messages open their list in a pane beside it (ListPane).
  *
  * Without an open device it lists the all-devices pages. MeshCore, Reticulum
  * and region-feed devices bring their own list (tools, channels, contacts),
  * the same one the sidebar shows.
+ *
+ * At 768–1023 px (a tablet held upright) it is slim: the name sits under the
+ * icon, and an item whose page has a list opens that list over the page.
  */
-import { lazy, Suspense, useState } from 'react';
-import { Link, NavLink, matchPath, useLocation } from 'react-router-dom';
+import { createContext, lazy, Suspense, useContext, useState, type MouseEvent } from 'react';
+import { Link, matchPath, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import { UiIcon, type UiIconName } from '../../components/icons';
@@ -19,6 +22,7 @@ import { isMeshCoreMqttFedSourceType } from '../../utils/meshcoreSourceTypes';
 import { SignInDialog } from '../auth/SignInCard';
 import { deviceFill } from '../patterns/deviceFill';
 import { useOverviewTools } from '../overview/overviewTools';
+import { isInstallToolPath } from '../server/serverEntries';
 import { isMac } from '../settings/kit/useFieldRegistry';
 import { useDeviceTools } from '../tools/deviceTools';
 import DeviceSwitcherSheet from './DeviceSwitcherSheet';
@@ -41,7 +45,19 @@ interface Item {
   unread?: number;
   /** Further paths this item is the current place on. */
   alsoOn?: string[];
+  /** Its page has a list, which the slim menu opens over the page. */
+  list?: boolean;
 }
+
+export interface SlimMenu {
+  /** The list is open now. */
+  open: boolean;
+  /** An item with a list was pressed; `here` when its page is already the open one. */
+  onList(e: MouseEvent<HTMLElement>, here: boolean): void;
+}
+
+/** Null on the full menu. */
+const SlimContext = createContext<SlimMenu | null>(null);
 
 interface MainMenuProps {
   sources: WorkspaceSource[];
@@ -49,22 +65,29 @@ interface MainMenuProps {
   source: WorkspaceSource | null;
   openId: string | null;
   onSearch: (() => void) | null;
+  slim?: SlimMenu | null;
 }
 
 const sum = (counts: Record<string, number> | undefined) => Object.values(counts ?? {}).reduce((a, n) => a + n, 0);
 
-export default function MainMenu({ sources, source, openId, onSearch }: MainMenuProps) {
+export default function MainMenu({ sources, source, openId, onSearch, slim = null }: MainMenuProps) {
   const { t } = useTranslation();
-  const { pathname } = useLocation();
-  const { install } = useOverviewTools();
   const [switching, setSwitching] = useState(false);
   const [mac] = useState(isMac);
-  const name = source?.name ?? t('workspace.shell.overview');
+  const name = source?.name ?? t('workspace.shell.devices');
   // Unread on the devices you are not looking at; the open one's is on its own rows.
   const elsewhere = sources.filter((s) => s.status !== 'disabled' && s.id !== source?.id).reduce((a, s) => a + s.unread, 0);
 
   return (
-    <nav className={styles.menu} aria-label={t('workspace.menu.label')}>
+    <SlimContext.Provider value={slim}>
+    <nav className={styles.menu} data-slim={slim ? '' : undefined} aria-label={t('workspace.menu.label')}>
+      {/* Above the device: it spans them all. Without one, the pages below are the Overview's own. */}
+      {source && (
+        <Link to="/overview" className={`${slim ? styles.slimRow : frame.row} ${styles.overview}`}>
+          <UiIcon name="globe" size={slim ? 20 : 18} />
+          <span className={slim ? styles.slimLabel : frame.label}>{t('workspace.shell.overview')}</span>
+        </Link>
+      )}
       <button
         type="button"
         className={styles.switcher}
@@ -77,30 +100,26 @@ export default function MainMenu({ sources, source, openId, onSearch }: MainMenu
         ) : (
           <span className={`${styles.square} ${styles.plain}`} aria-hidden="true"><UiIcon name="dashboard" size={18} /></span>
         )}
-        <span className={styles.switcherName} title={name}>{name}</span>
+        {!slim && <span className={styles.switcherName} title={name}>{name}</span>}
         {elsewhere > 0 && <Badge count={elsewhere} />}
-        <UiIcon name="chevronDown" size={18} />
+        <UiIcon name="chevronDown" size={slim ? 14 : 18} />
       </button>
-      <DeviceSwitcherSheet open={switching} onClose={() => setSwitching(false)} sources={sources} openId={openId} overviewActive={!source} />
-      {source ? <div className={styles.status}><DeviceTools source={source} /></div> : <p className={styles.summary}>{overviewStatus(t, sources)}</p>}
+      <DeviceSwitcherSheet open={switching} onClose={() => setSwitching(false)} sources={sources} openId={openId} overviewActive={null} side="left" />
+      {source ? <div className={styles.status}><DeviceTools source={source} dotOnly={!!slim} /></div> : !slim && <p className={styles.summary}>{overviewStatus(t, sources)}</p>}
 
       <div className={styles.body}>
         {onSearch && (
-          <button type="button" className={frame.search} onClick={onSearch}>
-            <UiIcon name="search" size={16} />
-            <span className={frame.label}>{t('search.title')}</span>
-            <kbd className={frame.kbd}>{t(mac ? 'workspace.search.shortcut_mac' : 'workspace.search.shortcut_other')}</kbd>
+          <button type="button" className={slim ? `${styles.slimRow} ${styles.slimButton}` : frame.search} aria-label={slim ? t('search.title') : undefined} onClick={onSearch}>
+            <UiIcon name="search" size={slim ? 20 : 16} />
+            <span className={slim ? styles.slimLabel : frame.label}>{t(slim ? 'common.search' : 'search.title')}</span>
+            {!slim && <kbd className={frame.kbd}>{t(mac ? 'workspace.search.shortcut_mac' : 'workspace.search.shortcut_other')}</kbd>}
           </button>
         )}
         {source ? <DeviceItems key={source.id} source={source} /> : <OverviewItems />}
-        <Group
-          title={t('workspace.overview.this_meshmonitor')}
-          items={install.map((tool) => ({ ...tool, alsoOn: [`${tool.to}/*`, `${tool.to.replace('/overview', '')}/*`] }))}
-          pathname={pathname}
-        />
       </div>
       <Account />
     </nav>
+    </SlimContext.Provider>
   );
 }
 
@@ -110,8 +129,14 @@ function DeviceItems({ source }: { source: WorkspaceSource }) {
   const tab = useDeviceTab(source);
   const tools = useDeviceTools(source.id, source.type);
   const { data: unread } = useOpenDeviceUnread(source.id);
+  const slim = useContext(SlimContext);
 
   if (!isMeshtasticFamily(source.type)) {
+    // Its own list holds full rows, so the slim menu opens it over the page.
+    if (slim) {
+      const base = `/source/${encodeURIComponent(source.id)}`;
+      return <Group title={source.name} pathname={pathname} items={[{ key: 'pages', to: base, label: t('workspace.menu.pages'), icon: 'menu', alsoOn: [`${base}/*`], list: true }]} />;
+    }
     const Own = source.type === 'meshcore' ? MeshCoreSidebar : isMeshCoreMqttFedSourceType(source.type) ? RegionFeedSidebar : ReticulumSidebar;
     return <Suspense fallback={null}><Own source={source} /></Suspense>;
   }
@@ -126,8 +151,8 @@ function DeviceItems({ source }: { source: WorkspaceSource }) {
         items={[
           { key: 'map', to: tab('map'), label: mapNav(t).label, icon: 'map' },
           { key: 'nodes', to: tab('nodes'), label: t('nodes.title'), icon: 'radioSignal', alsoOn: [at('node/*')] },
-          { key: 'channels', to: tab('channels'), label: t('channels.title'), icon: 'channels', unread: sum(unread?.channels), alsoOn: [at('channel/*')] },
-          { key: 'dms', to: tab('dms'), label: t('workspace.menu.messages'), icon: 'messages', unread: sum(unread?.directMessages), alsoOn: [at('dm/*')] },
+          { key: 'channels', to: tab('channels'), label: t('channels.title'), icon: 'channels', unread: sum(unread?.channels), alsoOn: [at('channel/*')], list: true },
+          { key: 'dms', to: tab('dms'), label: t('workspace.menu.messages'), icon: 'messages', unread: sum(unread?.directMessages), alsoOn: [at('dm/*')], list: true },
           { key: 'dashboard', to: tab('dashboard'), label: t('nav.dashboard'), icon: 'dashboard' },
           ...toolItems.filter((i) => i.key !== 'security'),
         ]}
@@ -136,7 +161,7 @@ function DeviceItems({ source }: { source: WorkspaceSource }) {
         title={t('workspace.menu.configure')}
         pathname={pathname}
         items={[
-          { key: 'config', to: tab('config'), label: deviceConfigurationNav(t).label, icon: 'configuration', alsoOn: [at('settings/*')] },
+          { key: 'config', to: tab('config'), label: deviceConfigurationNav(t).label, icon: 'configuration', alsoOn: [at('settings/*')], list: true },
           { key: 'automation', to: tab('automation'), label: t('nav.automation'), icon: 'bot', alsoOn: [at('automation/*')] },
           ...toolItems.filter((i) => i.key === 'security'),
         ]}
@@ -164,11 +189,12 @@ function OverviewItems() {
 
 function Group({ title, items, pathname }: { title: string; items: Item[]; pathname: string }) {
   const { t } = useTranslation();
+  const slim = useContext(SlimContext);
   const shown = items.filter((i): i is Item & { to: string } => i.to !== null);
   if (shown.length === 0) return null;
   return (
     <section className={styles.group}>
-      <h2 className={styles.groupTitle}>{title}</h2>
+      {!slim && <h2 className={styles.groupTitle}>{title}</h2>}
       <ul className={frame.list} aria-label={title}>
         {shown.map((i) => {
           const on = [i.to, ...(i.alsoOn ?? [])].some((p) => matchPath(p, pathname));
@@ -177,12 +203,13 @@ function Group({ title, items, pathname }: { title: string; items: Item[]; pathn
             <li key={i.key}>
               <Link
                 to={i.to}
-                className={`${frame.row} ${on ? frame.on : ''}`}
+                className={`${slim ? styles.slimRow : frame.row} ${on ? (slim ? styles.slimOn : frame.on) : ''}`}
                 aria-current={on ? 'page' : undefined}
+                {...(slim && i.list && { 'aria-expanded': on && slim.open, onClick: (e: MouseEvent<HTMLElement>) => slim.onList(e, on) })}
                 aria-label={unread > 0 ? t('workspace.shell.device_unread', { name: i.label, count: unread }) : undefined}
               >
-                <UiIcon name={i.icon} size={18} />
-                <span className={frame.label}>{i.label}</span>
+                <UiIcon name={i.icon} size={slim ? 20 : 18} />
+                <span className={slim ? styles.slimLabel : frame.label}>{i.label}</span>
                 {unread > 0 && <Badge count={unread} />}
               </Link>
             </li>
@@ -197,38 +224,47 @@ export function Badge({ count }: { count: number }) {
   return <span className={styles.badge} aria-hidden="true">{count > 99 ? '99+' : count}</span>;
 }
 
-/** The viewer's account (or Login) and, for admins, Global Settings. */
+/** The viewer's account (or Login) and, for whoever can open something there, Global Settings. */
 export function Account() {
   const { t } = useTranslation();
   const { authStatus } = useAuth();
   const [loginOpen, setLoginOpen] = useState(false);
   const user = authStatus?.authenticated ? authStatus.user : null;
+  const { install } = useOverviewTools();
+  const { pathname } = useLocation();
+  const slim = useContext(SlimContext);
   const settings = globalSettingsNav(t);
-  const rowClass = ({ isActive }: { isActive: boolean }) => `${frame.row} ${isActive ? frame.on : ''}`;
-  if (!user) {
-    return (
-      <div className={styles.foot}>
-        <button type="button" className={`${frame.row} ${frame.groupToggle}`} onClick={() => setLoginOpen(true)}>
-          <UiIcon name="user" size={18} />
-          <span className={frame.label}>{t('auth.login')}</span>
-        </button>
-        <SignInDialog open={loginOpen} onClose={() => setLoginOpen(false)} />
-      </div>
-    );
-  }
-  const name = user.displayName || user.username;
+  const row = slim ? styles.slimRow : frame.row;
+  const label = slim ? styles.slimLabel : frame.label;
+  const name = user ? user.displayName || user.username : '';
+  const link = (to: string, on: boolean) => ({
+    to,
+    className: `${row} ${on ? (slim ? styles.slimOn : frame.on) : ''}`,
+    'aria-current': on ? ('page' as const) : undefined,
+    ...(slim && { 'aria-expanded': on && slim.open, onClick: (e: MouseEvent<HTMLElement>) => slim.onList(e, on) }),
+  });
   return (
     <div className={styles.foot}>
-      {user.isAdmin && (
-        <NavLink to="/server" className={rowClass}>
-          <UiIcon name={settings.icon} size={18} />
-          <span className={frame.label}>{settings.label}</span>
-        </NavLink>
+      {(user?.isAdmin || install.length > 0) && (
+        <Link {...link('/server', !!matchPath('/server/*', pathname) || isInstallToolPath(pathname))}>
+          <UiIcon name={settings.icon} size={slim ? 20 : 18} />
+          <span className={label}>{settings.label}</span>
+        </Link>
       )}
-      <NavLink to="/you" className={rowClass} aria-label={`${t('workspace.shell.your_account')}: ${name}`}>
-        <span className={styles.avatar} aria-hidden="true">{abbrevOf(name)}</span>
-        <span className={frame.label} title={name}>{name}</span>
-      </NavLink>
+      {user ? (
+        <Link {...link('/you', !!matchPath('/you/*', pathname) || !!matchPath('/preferences/*', pathname))} aria-label={`${t('workspace.shell.your_account')}: ${name}`}>
+          <span className={styles.avatar} aria-hidden="true">{abbrevOf(name)}</span>
+          <span className={label} title={name}>{name}</span>
+        </Link>
+      ) : (
+        <>
+          <button type="button" className={`${row} ${slim ? styles.slimButton : frame.groupToggle}`} onClick={() => setLoginOpen(true)}>
+            <UiIcon name="user" size={slim ? 20 : 18} />
+            <span className={label}>{t('auth.login')}</span>
+          </button>
+          <SignInDialog open={loginOpen} onClose={() => setLoginOpen(false)} />
+        </>
+      )}
     </div>
   );
 }

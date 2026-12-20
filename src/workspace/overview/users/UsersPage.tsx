@@ -26,6 +26,7 @@ import { useIsPhone } from '../../shell/useIsPhone';
 import ConfirmSheet from '../../patterns/ConfirmSheet';
 import Sheet from '../../patterns/Sheet';
 import bar from '../../patterns/PhoneBar.module.css';
+import { useInstallToolBack } from '../../server/serverEntries';
 import StateView from '../../patterns/StateView';
 import ManageUser from './ManageUser';
 import PermissionMatrix from './PermissionMatrix';
@@ -55,14 +56,15 @@ export default function UsersPage() {
   return <UsersAdmin me={authStatus.user.id} />;
 }
 
-/** The phone page's header: Back to Overview and the title. */
+/** The phone page's header: Back and the title. */
 function PhoneHead() {
   const { t } = useTranslation();
+  const back = useInstallToolBack();
   return (
     <header className={`${bar.bar} ${styles.phoneHead}`}>
-      <Link to="/overview" className={`${bar.back} ${styles.back}`}>
+      <Link to={back.to} className={`${bar.back} ${styles.back}`}>
         <UiIcon name="back" size={20} />
-        <span className={bar.label}>{t('workspace.shell.overview')}</span>
+        <span className={bar.label}>{back.label}</span>
       </Link>
       <h1 className={`${bar.title} ${styles.phoneTitle}`}>{t('users.title')}</h1>
     </header>

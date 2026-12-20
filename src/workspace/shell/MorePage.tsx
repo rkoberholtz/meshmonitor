@@ -70,16 +70,15 @@ export default function MorePage() {
       )}
       {device && <DeviceGroups key={device.id} device={device} />}
       <Group title={t('workspace.menu.all_devices')} rows={devices} />
-      <Group title={t('workspace.overview.this_meshmonitor')} rows={install} />
       <Group
         title={t('workspace.you.account')}
         rows={[
           ...(user
             ? [
                 { key: 'you', to: '/you', icon: 'user' as const, label: t('workspace.shell.your_account') },
-                ...(user.isAdmin ? [{ key: 'server', to: '/server', icon: settings.icon, label: settings.label }] : []),
               ]
             : [{ key: 'login', onClick: () => setLoginOpen(true), icon: 'user' as const, label: t('auth.login') }]),
+          ...(user?.isAdmin || install.length > 0 ? [{ key: 'server', to: '/server', icon: settings.icon, label: settings.label }] : []),
           { key: 'settings-search', onClick: openSettingsSearch && (() => openSettingsSearch()), icon: 'search', label: t('workspace.more.find_setting') },
         ]}
       />

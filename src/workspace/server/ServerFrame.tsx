@@ -10,6 +10,7 @@ import type { UiIconName } from '../../components/icons';
 import StateView from '../patterns/StateView';
 import YouPageFrame from '../you/YouPageFrame';
 import PrefsFrame from '../you/preferences/PrefsFrame';
+import { PageSectionsContext } from '../settings/kit/pageSections';
 import { useServerAccess, type ServerGate } from './serverEntries';
 
 export interface ServerFrameProps {
@@ -40,5 +41,9 @@ export default function ServerFrame({ gate, back, ...props }: ServerFrameProps) 
       </YouPageFrame>
     );
   }
-  return <PrefsFrame {...props} back={way} />;
+  return (
+    <PageSectionsContext.Provider value>
+      <PrefsFrame {...props} back={way} />
+    </PageSectionsContext.Provider>
+  );
 }

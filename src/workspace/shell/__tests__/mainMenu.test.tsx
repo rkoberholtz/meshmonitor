@@ -2,8 +2,8 @@
  * @vitest-environment jsdom
  *
  * The labelled main menu (`workspace.navigation` = `menu`): it replaces the
- * rail on a full desktop only, names every page, and opens a list beside it
- * only where the page has one.
+ * rail, names every page, and opens a list beside it only where the page has
+ * one. At 768–1023 px it is slim, and the list opens over the page.
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -14,6 +14,7 @@ import { SOURCE_IDS } from '../../__fixtures__/athens';
 import { prefsFixture } from '../../__fixtures__/prefsFixture';
 import { ToastProvider } from '../../../components/ToastContainer';
 import LayoutPage from '../../you/LayoutPage';
+import { DEFAULT_NAV_STYLE, setDefaultNavStyleForTests } from '../navStyleDefault';
 import WorkspaceShell from '../WorkspaceShell';
 import { listFor } from '../deviceTabs';
 
@@ -100,13 +101,14 @@ describe('the labelled main menu', () => {
     expect(/\.barred \{([^}]*)\}/.exec(css)?.[1]).toContain('padding-top: var(--app-header-height)');
   });
 
-  it('names the current page on More, and opens others from it', async () => {
+  it('names the current page on More, and opens others from it, without the install-wide tools', async () => {
     renderMenu('/reports/solar');
     const bar = await screen.findByRole('navigation', { name: 'All devices' });
     expect(within(bar).queryByRole('link', { current: 'page' })).toBeNull();
     fireEvent.click(within(bar).getByRole('button', { name: 'Analysis & Reports' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Users' }));
-    expect(await within(bar).findByRole('button', { name: 'Users' })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Users' })).toBeNull();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Dashboard' }));
+    expect(await within(bar).findByRole('button', { name: 'Dashboard' })).toBeInTheDocument();
   });
 
   it('keeps device management from viewers who are not admins', async () => {
@@ -135,10 +137,88 @@ describe('the labelled main menu', () => {
   });
 
   it.each([
-    ['without the preference', { prefs: {} }],
-    ['at 768–1023 px', { width: 900 }],
-  ])('keeps the rail %s', async (_name, opts) => {
-    renderMenu(`${G2}/nodes`, opts);
+    ['/overview/automations', 'Automation Engine'],
+    ['/automations/r1', 'Automation Engine'],
+    ['/overview/users', 'Users'],
+    ['/users', 'Users'],
+    ['/overview/audit', 'Audit Log'],
+  ])('keeps %s in Global Settings, beside the device’s menu', async (route, name) => {
+    localStorage.setItem('mm.workspace.lastDevice', SOURCE_IDS.g2);
+    renderMenu(route);
+    const nav = await menu();
+    expect(within(nav).getByRole('button', { name: /^Station G2, switch device/ })).toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: 'Global Settings' })).toHaveAttribute('aria-current', 'page');
+    expect(within(nav).queryByRole('link', { name })).toBeNull();
+    const list = await screen.findByRole('complementary', { name: 'Global Settings' });
+    expect(within(list).getAllByRole('link', { current: 'page' }).map((a) => a.textContent)).toEqual([name]);
+  });
+
+  it('offers Global Settings to a viewer who can only open one of its tools', async () => {
+    renderMenu('/overview/automations', { permissions: { isAdmin: false, global: { automations: { read: true, write: false } } } } as RenderWorkspaceOptions);
+    expect(within(await menu()).getByRole('link', { name: 'Global Settings' })).toBeInTheDocument();
+    const list = await screen.findByRole('complementary', { name: 'Global Settings' });
+    expect(within(list).getAllByRole('link').map((a) => a.textContent)).toEqual(['Automation Engine']);
+  });
+
+  it('opens the device list at its own side, devices only, with the Overview above it in the menu', async () => {
+    renderMenu(`${G2}/nodes`);
+    const overview = within(await menu()).getByRole('link', { name: 'Overview' });
+    const button = within(await menu()).getByRole('button', { name: /switch device/ });
+    expect(overview).toHaveAttribute('href', '/overview');
+    expect(overview.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(button);
+    const list = await screen.findByRole('dialog', { name: 'Devices' });
+    expect(list).toHaveAttribute('data-side', 'left');
+    expect(within(list).queryByRole('link', { name: /^Overview/ })).toBeNull();
+  });
+
+  it('is slim at 768–1023 px, and an item with a list opens it over the page', async () => {
+    renderMenu(`${G2}/nodes`, { width: 820 });
+    const nav = await menu();
+    expect(rail()).toBeNull();
+    expect(nav).toHaveAttribute('data-slim');
+    expect(within(nav).getByText('Dashboard')).toBeInTheDocument();
+    expect(screen.queryByRole('complementary')).toBeNull();
+    const channels = within(nav).getByRole('link', { name: /^Channels/ });
+    fireEvent.click(channels);
+    expect(await screen.findByRole('complementary', { name: 'Channels' })).toBeInTheDocument();
+    expect(channels).toHaveAttribute('aria-expanded', 'true');
+    // Pressed again it closes, and Escape closes it too, back to the item.
+    fireEvent.click(channels);
+    expect(screen.queryByRole('complementary')).toBeNull();
+    fireEvent.click(channels);
+    expect(await screen.findByRole('complementary', { name: 'Channels' })).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('complementary')).toBeNull();
+    expect(channels).toHaveFocus();
+    // A page without a list closes it.
+    fireEvent.click(channels);
+    fireEvent.click(within(nav).getByRole('link', { name: 'Dashboard' }));
+    await waitFor(() => expect(screen.queryByRole('complementary')).toBeNull());
+  });
+
+  it('slim: opens a MeshCore device’s own list', async () => {
+    renderMenu(`/source/${SOURCE_IDS.heltec}`, { width: 820 });
+    fireEvent.click(within(await menu()).getByRole('link', { name: 'Pages' }));
+    expect(await screen.findByRole('complementary')).toBeInTheDocument();
+  });
+
+  it('slim: lists the all-devices pages on the Overview', async () => {
+    renderMenu('/overview/packets', { width: 820 });
+    const nav = await menu();
+    expect(within(nav).getByRole('link', { name: 'Unified Packets' })).toHaveAttribute('aria-current', 'page');
+    expect(within(nav).getByRole('button', { name: /^Devices, switch device/ })).toBeInTheDocument();
+  });
+
+  it('is what a viewer who never chose gets', async () => {
+    setDefaultNavStyleForTests(DEFAULT_NAV_STYLE);
+    renderMenu(`${G2}/nodes`, { prefs: {} });
+    expect(await menu()).toBeInTheDocument();
+    expect(rail()).toBeNull();
+  });
+
+  it('gives way to the rail for whoever chose the device icons', async () => {
+    renderMenu(`${G2}/nodes`, { prefs: { 'workspace.navigation': 'icons' } });
     expect(await screen.findByRole('navigation', { name: 'Devices' })).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull();
   });

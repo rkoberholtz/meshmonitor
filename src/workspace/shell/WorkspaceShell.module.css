@@ -77,7 +77,7 @@
   position: fixed;
   inset: 0 0 0 var(--ws-rail-width);
   background: color-mix(in srgb, var(--color-bg-sunken) 60%, transparent);
-  z-index: 19;
+  z-index: calc(var(--ws-drawer-z, 20) - 1);
 }
 
 .drawerButton {

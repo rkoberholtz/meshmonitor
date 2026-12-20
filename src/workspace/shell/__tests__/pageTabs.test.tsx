@@ -133,7 +133,8 @@ describe('More', () => {
     expect(within(monitor).getByRole('link', { name: /Activity/ })).toHaveAttribute('href', `${G2}/activity`);
     const configure = screen.getByRole('region', { name: 'Configure' });
     for (const name of ['Automation', 'Security']) expect(within(configure).getByRole('link', { name })).toBeInTheDocument();
-    expect(within(screen.getByRole('region', { name: 'This MeshMonitor' })).getByRole('link', { name: 'Users' })).toBeInTheDocument();
+    // Automation Engine, Users and Audit Log are in Global Settings.
+    expect(screen.queryByRole('link', { name: 'Users' })).toBeNull();
     expect(within(screen.getByRole('region', { name: 'Account' })).getByRole('link', { name: 'Global Settings' })).toHaveAttribute('href', '/server');
     expect(current(await tabs())).toEqual(['More']);
     // No device is open here, yet its channel unread stays on the tab.

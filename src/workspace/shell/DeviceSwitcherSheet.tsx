@@ -2,13 +2,14 @@
  * The phone device switcher (board c-home-e2-switcher): Overview first (note
  * ds3), then the readable devices in Server › Devices order with their state
  * and unread (disabled ones drop out, note ds6), then Add device for admins.
- * On desktop the rail is the switcher.
+ * On desktop the rail is the switcher, or the labelled menu's button, which
+ * opens this at its own (left) side.
  */
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import { UiIcon } from '../../components/icons';
-import Sheet from '../patterns/Sheet';
+import Sheet, { type SheetProps } from '../patterns/Sheet';
 import TwoLineRow from '../patterns/TwoLineRow';
 import { deviceSquarePath, isReceiveOnly, statusLabel } from './deviceTabs';
 import { useMqttSendingIds } from './useMqttSendingIds';
@@ -21,7 +22,9 @@ interface DeviceSwitcherSheetProps {
   onClose(): void;
   sources: WorkspaceSource[];
   openId: string | null;
-  overviewActive: boolean;
+  /** Null leaves Overview out: the labelled menu and the phone's More page list it themselves. */
+  overviewActive: boolean | null;
+  side?: SheetProps['side'];
 }
 
 const TYPE_KEYS: Record<string, string> = {
@@ -35,7 +38,7 @@ const TYPE_KEYS: Record<string, string> = {
   mqtt_bridge: 'mqtt_bridge',
 };
 
-export default function DeviceSwitcherSheet({ open, onClose, sources, openId, overviewActive }: DeviceSwitcherSheetProps) {
+export default function DeviceSwitcherSheet({ open, onClose, sources, openId, overviewActive, side }: DeviceSwitcherSheetProps) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const { authStatus } = useAuth();
@@ -50,8 +53,8 @@ export default function DeviceSwitcherSheet({ open, onClose, sources, openId, ov
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title={t('workspace.shell.devices')}>
-      <TwoLineRow
+    <Sheet open={open} onClose={onClose} side={side} title={t('workspace.shell.devices')}>
+      {overviewActive !== null && <TwoLineRow
         to="/overview"
         onClick={onClose}
         active={overviewActive}
@@ -59,8 +62,8 @@ export default function DeviceSwitcherSheet({ open, onClose, sources, openId, ov
         title={t('workspace.shell.overview')}
         subtitle={t('workspace.switcher.overview_subtitle')}
         trailing={<UiIcon name="chevronRight" size={18} />}
-      />
-      <h3 className={styles.label}>{t('workspace.shell.devices')}</h3>
+      />}
+      {overviewActive !== null && <h3 className={styles.label}>{t('workspace.shell.devices')}</h3>}
       <div className={styles.devices}>
         {sources
           .filter((s) => s.status !== 'disabled')

@@ -30,10 +30,11 @@ if (typeof window !== 'undefined') {
 // cost ~130 ms per file for nothing. The top-level await finishes before any
 // test in the file runs, so the matchers are registered in time.
 if (typeof window !== 'undefined') {
-  const [{ cleanup }, matchers, { resetVectorSupportForTests, setVectorRenderingForTests }] = await Promise.all([
+  const [{ cleanup }, matchers, { resetVectorSupportForTests, setVectorRenderingForTests }, { setDefaultNavStyleForTests }] = await Promise.all([
     import('@testing-library/react'),
     import('@testing-library/jest-dom/matchers'),
     import('../components/map/vectorSupport'),
+    import('../workspace/shell/navStyleDefault'),
   ]);
 
   // Extends Vitest's expect method with methods from react-testing-library
@@ -51,6 +52,8 @@ if (typeof window !== 'undefined') {
   beforeEach(() => {
     resetVectorSupportForTests();
     setVectorRenderingForTests(true);
+    // The Workspace suites were written for the device icons; a test of the labelled menu asks for it.
+    setDefaultNavStyleForTests('icons');
   });
 
   // Runs a cleanup after each test case (e.g., clearing jsdom)

@@ -26,7 +26,6 @@ import StateView from '../patterns/StateView';
 import SettingGroup from '../settings/kit/SettingGroup';
 import SettingRow from '../settings/kit/SettingRow';
 import { SavedLine } from '../settings/categories/autosave';
-import { useIsPhone } from '../shell/useIsPhone';
 import ServerFrame from './ServerFrame';
 import SaveField from './SaveField';
 import pages from '../settings/categories/SettingsPages.module.css';
@@ -44,7 +43,6 @@ const VAPID_KEY = ['workspace', 'vapidStatus'];
 
 export default function NotificationServicesPage() {
   const { t } = useTranslation();
-  const isPhone = useIsPhone();
   return (
     <ServerFrame
       categoryId="notification-services"
@@ -53,24 +51,18 @@ export default function NotificationServicesPage() {
       icon="notifications"
       gate="admin"
     >
-      <div className={prefs.columns} data-phone={isPhone || undefined}>
-        <div className={prefs.column}>
-          <AppriseGroup />
-          <SettingGroup title={t('workspace.server.links_in_notifications')}>
-            <SaveField
-              k="externalUrl"
-              id="notification-services.externalUrl"
-              type="url"
-              label={t('settings.external_url_label', 'External URL')}
-              help={t('settings.external_url_description')}
-              placeholder="https://mesh.example.com"
-            />
-          </SettingGroup>
-        </div>
-        <div className={prefs.column}>
-          <VapidGroup />
-        </div>
-      </div>
+      <AppriseGroup />
+      <SettingGroup title={t('workspace.server.links_in_notifications')}>
+        <SaveField
+          k="externalUrl"
+          id="notification-services.externalUrl"
+          type="url"
+          label={t('settings.external_url_label', 'External URL')}
+          help={t('settings.external_url_description')}
+          placeholder="https://mesh.example.com"
+        />
+      </SettingGroup>
+      <VapidGroup />
     </ServerFrame>
   );
 }

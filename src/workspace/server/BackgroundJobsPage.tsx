@@ -65,7 +65,6 @@ import { useServerAccess } from './serverEntries';
 import { StatusNumber, StatusSelect, StatusText, StatusToggle } from './statusRows';
 import { useStatusSetting } from './useStatusSetting';
 import pages from '../settings/categories/SettingsPages.module.css';
-import prefs from '../you/preferences/Preferences.module.css';
 import styles from './Server.module.css';
 
 const PE_KEY = ['workspace', 'positionEstimation', 'status'];
@@ -175,21 +174,16 @@ export default function BackgroundJobsPage() {
           <SolarLink />
         </>
       ) : (
-        // Two columns: today's rows and their help need the width a third column would take (13-10 draws three).
-        <div className={prefs.columns}>
-          <div className={prefs.column}>
-            <PositionEstimationGroup />
-            <CoverageGroup />
-            <TelemetryRetentionGroup />
-            <SettingGroup title={t('settings.solar_monitoring')}>
-              <SolarRows />
-            </SettingGroup>
-          </div>
-          <div className={prefs.column}>
-            <AutoEnrichmentGroup />
-            <MeshIssuesGroup />
-          </div>
-        </div>
+        <>
+          <PositionEstimationGroup />
+          <CoverageGroup />
+          <TelemetryRetentionGroup />
+          <SettingGroup title={t('settings.solar_monitoring')}>
+            <SolarRows />
+          </SettingGroup>
+          <AutoEnrichmentGroup />
+          <MeshIssuesGroup />
+        </>
       )}
     </ServerFrame>
   );

@@ -11,15 +11,19 @@ Changes in this fork, on top of upstream 4.18.4-rc1.
 ### Added
 - Workspace: the device settings list shows what each group holds, which modules are on, and how many edits are waiting. Reload and Import or export are at the top.
 - Workspace: with the labelled menu, phones get tabs for Map, Channels, Messages, Dashboard and More, and a channel picker in the channel title.
-- Workspace: Global Settings has one name, its pages in four groups, a Find a setting button, and live examples of the time and date formats.
+- Workspace: Global Settings has one name, its pages in groups, a Find a setting button, and live examples of the time and date formats.
 - Workspace: the built-in automations stay listed beside the open one, with On or Off for each and a Tokens button.
 - Workspace: the Security page lists every finding as its own row.
 - Workspace: the map's node list stands beside the map, and its layer groups fold and show what is on.
 - Workspace: with the labelled menu, the all-devices pages list every device as a card, with the pages along the top.
-- Workspace: an optional labelled main menu in place of the icon rail. Turn it on under You › Layout.
+- Workspace: a labelled main menu in place of the icon rail, on by default in this fork. You › Layout › Navigation brings the icons back. On a tablet held upright it is slim, with the names under the icons.
+- Workspace: the Global Settings list shows the open page's sections under it. Press one to jump to it, or the arrow to fold them away.
+- Workspace: every Global Settings page is one column. A channel key's or embed profile's form takes the list's place while it is open.
+- Workspace: with the labelled menu, Automation Engine, Users and Audit Log are in Global Settings, Overview is at the top of the menu, and the device list opens at its button.
 - This fork's own container image, `ghcr.io/rkoberholtz/meshmonitor`, for amd64 and arm64. The in-app update check is off by default in it, because that check follows upstream's releases.
 
 ### Fixed
+- Workspace: on narrow windows, the open sidebar is no longer behind the map.
 - Workspace: text on a hovered row stays readable in every theme.
 - Workspace: coloured text, and text on coloured badges, buttons and device squares, is readable in all 15 themes.
 - Muted and faint text is readable in all 15 themes.

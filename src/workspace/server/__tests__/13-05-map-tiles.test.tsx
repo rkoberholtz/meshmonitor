@@ -218,7 +218,7 @@ describe('13-05 / 13-22 map & tiles', () => {
   it('a non-admin settings writer keeps the tile servers, layers and styles (6.3 I1), without the admin keys', async () => {
     renderServer(PATH, { permissions: grants({ write: true }) });
     await screen.findByDisplayValue('Athens dark (vector)');
-    expect(screen.getByText('Custom Tile Servers')).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Custom Tile Servers' })).toBeInTheDocument();
     expect(screen.queryByText('Keys and defaults')).toBeNull();
     expect(screen.queryByLabelText('Carto Basemap API Key')).toBeNull();
   });

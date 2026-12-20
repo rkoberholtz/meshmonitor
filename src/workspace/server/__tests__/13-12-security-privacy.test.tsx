@@ -78,7 +78,7 @@ describe('13-12 / 13-28 security & privacy', () => {
   it('a settings writer who is not an admin sees today\'s writer part (the hosted documents) and the read-only Privacy rows', async () => {
     renderServer(PATH, { permissions: grants({ write: true }) });
     await screen.findByText('Privacy Policy');
-    expect(screen.getByText('Documents hosted here')).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Documents hosted here' })).toBeInTheDocument();
     expect(screen.queryByText('Reliable PKI (default for every source)')).toBeNull();
     expect(screen.queryByLabelText('Admin command attempts')).toBeNull();
     expect(screen.getByRole('button', { name: 'Edit Privacy Policy' })).toBeEnabled();

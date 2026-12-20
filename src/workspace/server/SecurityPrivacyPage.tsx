@@ -47,7 +47,6 @@ import { useIsPhone } from '../shell/useIsPhone';
 import ServerFrame from './ServerFrame';
 import { useServerAccess } from './serverEntries';
 import pages from '../settings/categories/SettingsPages.module.css';
-import prefs from '../you/preferences/Preferences.module.css';
 import styles from './Server.module.css';
 
 type ReliableMode = 'off' | 'asNeeded' | 'avoid';
@@ -55,21 +54,16 @@ const parseReliable = (v?: string): ReliableMode => (v === 'asNeeded' || v === '
 
 export default function SecurityPrivacyPage() {
   const { t } = useTranslation();
-  const isPhone = useIsPhone();
   const { isAdmin } = useServerAccess();
   return (
     <ServerFrame categoryId="security" title={t('workspace.server.nav.security')} scope={t('workspace.server.security_scope')} icon="security" gate="read">
       {isAdmin ? (
-        <div className={prefs.columns} data-phone={isPhone || undefined}>
-          <div className={prefs.column}>
-            <SourcesGroup />
-            <EncryptionGroup />
-          </div>
-          <div className={prefs.column}>
-            <PrivacyGroup />
-            <DocumentsGroup />
-          </div>
-        </div>
+        <>
+          <SourcesGroup />
+          <EncryptionGroup />
+          <PrivacyGroup />
+          <DocumentsGroup />
+        </>
       ) : (
         <>
           {/* Privacy keys are admin-only on the server (GLOBAL_ONLY_SETTINGS_KEYS): a reader sees them, none can save. */}

@@ -44,7 +44,6 @@ import Field from './Field';
 import ServerFrame from './ServerFrame';
 import RowSwitch from './RowSwitch';
 import pages from '../settings/categories/SettingsPages.module.css';
-import prefs from '../you/preferences/Preferences.module.css';
 import styles from './Server.module.css';
 
 type Db = ReturnType<typeof useChannelDatabase>;
@@ -81,7 +80,6 @@ export default function ChannelDatabasePage() {
 
 function ChannelDatabaseBody() {
   const { t } = useTranslation();
-  const isPhone = useIsPhone();
   // The frame opens only for admins.
   const db = useChannelDatabase(true);
   const [importingMeshCore, setImportingMeshCore] = useState(false);
@@ -160,14 +158,8 @@ function ChannelDatabaseBody() {
 
   return (
     <>
-      {isPhone ? (
-        form || list
-      ) : (
-        <div className={prefs.columns}>
-          <div className={prefs.column}>{list}</div>
-          <div className={prefs.column}>{form}</div>
-        </div>
-      )}
+      {/* One column: the key's form takes the list's place until it is saved or cancelled. */}
+      {form || list}
       <ConfirmSheet
         open={db.showDeleteConfirm !== null}
         title={t('channel_database.confirm_delete')}

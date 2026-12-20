@@ -32,7 +32,7 @@
  * it from UserMenu over every page): Task 6.1's form in a sheet that cannot
  * be dismissed, except on `/you/password`, which draws the same form itself.
  */
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import type { ComposeDraftStore } from '../../contexts/composeDraftStore';
 import { matchPath, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -57,6 +57,7 @@ import Sheet from '../patterns/Sheet';
 import accountStyles from '../you/YouAccount.module.css';
 import NewsAutoOpen from './NewsAutoOpen';
 import PhoneShell from './PhoneShell';
+import { isInstallToolPath } from '../server/serverEntries';
 import OverviewSidebar from '../overview/OverviewSidebar';
 import FirstRun from '../devices/FirstRun';
 import ConfigBanner from '../patterns/ConfigBanner';
@@ -74,15 +75,18 @@ const MENU = 232;
 const PANE = 248;
 /** Its device cards, on the all-devices pages. */
 const CARDS = 300;
+/** The menu at 768–1023 px, names under the icons. */
+const SLIM = 96;
 
-function modeOf(pathname: string, sourceType: string | undefined): SidebarMode {
+function modeOf(pathname: string, sourceType: string | undefined, navMenu: boolean): SidebarMode {
   if (matchPath('/source/:id/settings/*', pathname) && !['meshcore', 'reticulum'].includes(sourceType ?? '') && !isMeshCoreMqttFedSourceType(sourceType)) {
     return 'settings';
   }
   // A MeshCore device's settings, its remote targets' too (Tasks 7.3, 7.4), and a Reticulum device's (Task 7.6).
   if ((sourceType === 'meshcore' || sourceType === 'reticulum') && matchPath('/source/:id/settings/*', pathname)) return 'settings';
   if (pathname.startsWith('/source/')) return 'device';
-  if (/^\/server(\/|$)/.test(pathname)) return 'server';
+  // The labelled menu keeps the install-wide tools in Global Settings (useServerGroups).
+  if (/^\/server(\/|$)/.test(pathname) || (navMenu && isInstallToolPath(pathname))) return 'server';
   if (/^\/(you|preferences)(\/|$)/.test(pathname)) return 'you';
   return 'overview';
 }
@@ -149,7 +153,8 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
   const [lastId, setLastId] = useState<string | null>(readLastDevice);
 
   const source = sources.find((s) => s.id === openId);
-  const mode = modeOf(location.pathname, source?.type);
+  const navMenu = useNavStyle() === 'menu';
+  const mode = modeOf(location.pathname, source?.type, navMenu);
   // A last-open device that was disabled since is not a Home to offer.
   const lastEnabled = sources.find((s) => s.id === lastId)?.status === 'disabled' ? null : lastId;
   const home = sources.find((s) => s.id === (openId ?? lastEnabled)) ?? null;
@@ -250,10 +255,19 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
   useHashChangeOnNavigate(location.hash);
   useLeaveRemovedSource(openId);
   // Any navigation closes the drawer, and so does Esc.
-  useEffect(() => setDrawerOpen(false), [location.pathname]);
+  // A press on a slim menu item opens its list with the page instead; the page's own redirect keeps it.
+  const listNext = useRef(false);
+  const navType = useNavigationType();
+  useEffect(() => {
+    if (navType === 'REPLACE') return;
+    setDrawerOpen(listNext.current);
+    listNext.current = false;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- #6365 only a move to another page closes it
+  }, [location.pathname]);
+  const openerRef = useRef<HTMLElement | null>(null);
   const closeDrawer = (refocus: boolean) => {
     setDrawerOpen(false);
-    if (refocus) toggleRef.current?.focus();
+    if (refocus) (toggleRef.current ?? openerRef.current)?.focus();
   };
   useEffect(() => {
     if (!drawerOpen) return;
@@ -284,17 +298,35 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
     </Sheet>
   );
 
-  // The labelled menu needs the width of a full desktop, and something to list.
-  const menu = useNavStyle() === 'menu' && !isPhone && !narrow && !firstRun;
+  // The labelled menu needs something to list.
+  const menu = navMenu && !isPhone && !firstRun;
+  // Held upright, a tablet has no room for the full menu: names under icons, and the lists over the page.
+  const slim = menu && narrow;
+  const slimMenu = slim
+    ? {
+        open: drawerOpen,
+        onList: (e: MouseEvent<HTMLElement>, here: boolean) => {
+          openerRef.current = e.currentTarget;
+          if (!here) {
+            listNext.current = true;
+            return;
+          }
+          e.preventDefault();
+          if (drawerOpen) closeDrawer(true);
+          else setDrawerOpen(true);
+        },
+      }
+    : null;
   const onDevicePage = mode === 'device' || mode === 'settings';
   const list = mode === 'device' && source && isMeshtasticFamily(source.type) ? listFor(location.pathname) : null;
-  const showSidebar = !isPhone && !firstRun && (menu ? mode !== 'overview' && mode !== 'device' : !narrow || drawerOpen);
+  const showSidebar = !isPhone && !firstRun && (menu && !slim ? mode !== 'overview' && mode !== 'device' : (!narrow || drawerOpen) && !(slim && (list || mode === 'overview')));
   // The rail grows by the left inset (a landscape cutout, #6804), so the frame does too.
-  const devicesPage = menu && mode === 'overview';
-  const menuWidth = devicesPage ? CARDS : MENU;
-  const width = menu ? menuWidth + (showSidebar || list ? PANE : 0) : narrow ? RAIL : RAIL + SIDEBAR;
+  const devicesPage = menu && !slim && mode === 'overview';
+  const menuWidth = slim ? SLIM : devicesPage ? CARDS : MENU;
+  const width = slim ? SLIM : menu ? menuWidth + (showSidebar || list ? PANE : 0) : narrow ? RAIL : RAIL + SIDEBAR;
   const frame = {
     '--ws-frame-width': `calc(${width}px + env(safe-area-inset-left, 0px))`,
+    ...(narrow && drawerOpen && { '--ws-drawer-z': 1101 }),
     ...(menu && { '--ws-rail-width': `calc(${menuWidth}px + env(safe-area-inset-left, 0px))`, '--ws-sidebar-width': `${PANE}px` }),
   } as CSSProperties;
 
@@ -304,7 +336,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
       <div className={styles.shell} data-workspace-shell="" style={isPhone ? undefined : frame}>
         {devicesPage && <DevicesMenu sources={sources} />}
         {menu && !devicesPage && (
-          <MainMenu sources={sources} source={(onDevicePage ? source : home) ?? null} openId={openId} onSearch={openSearch} />
+          <MainMenu sources={sources} source={(onDevicePage ? source : mode === 'overview' ? null : home) ?? null} openId={openId} onSearch={openSearch} slim={slimMenu} />
         )}
         {!isPhone && !menu && (
           <DeviceRail
@@ -332,7 +364,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
           />
         )}
         <div id="ws-drawer" style={{ display: 'contents' }}>
-        {menu && list && source && <ListPane kind={list} source={source} />}
+        {menu && list && source && (!slim || drawerOpen) && <ListPane kind={list} source={source} />}
         {showSidebar && mode === 'overview' && <OverviewSidebar sources={sources} onNavigate={() => setDrawerOpen(false)} />}
         {showSidebar && mode === 'you' && <YouSidebar onNavigate={() => setDrawerOpen(false)} />}
         {showSidebar && mode === 'server' && <ServerSidebar onNavigate={() => setDrawerOpen(false)} />}

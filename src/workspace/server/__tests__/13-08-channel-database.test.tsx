@@ -22,9 +22,16 @@ describe('13-08 / 13-17 channel database', () => {
   it('13-08-channel-database shows the board', async () => {
     const { container } = renderServer(PATH);
     await decryptAthensOps();
+    // The board draws the list and the form side by side; here the form takes the list's place.
+    const seen = document.createElement('div');
+    seen.append(container.cloneNode(true));
     fireEvent.click(screen.getByRole('button', { name: 'Add Channel' }));
     await screen.findByRole('radiogroup', { name: 'Protocol' });
-    expectBoard('13-08-channel-database', container);
+    expect(screen.queryAllByTestId('channel-db-row')).toHaveLength(0);
+    seen.append(container.cloneNode(true));
+    expectBoard('13-08-channel-database', seen);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect((await screen.findAllByTestId('channel-db-row')).length).toBeGreaterThan(0);
   });
 
   it('13-17-channel-database shows the board', async () => {

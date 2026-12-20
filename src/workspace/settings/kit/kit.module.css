@@ -1,6 +1,9 @@
 /* The settings row kit (Task 5.2; b-set-d1 / b-set-p2 row pattern). */
 .group {
   margin: 0 0 24px;
+  /* Reached from the list beside the page (pageSections); it is not a control, so no ring. */
+  scroll-margin-top: calc(16px + var(--app-header-height, 0px));
+  outline: none;
 }
 
 .groupTitle {
