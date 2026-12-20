@@ -464,3 +464,10 @@ button.chip:hover {
   background: var(--color-bg-raised);
   color: var(--color-text-subtle);
 }
+
+@media (max-width: 767px) {
+  .ellipsis {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

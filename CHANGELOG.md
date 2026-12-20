@@ -35,6 +35,8 @@ Changes in this fork, on top of upstream 4.18.4-rc1.
 - Workspace: the Automation pages' save bar sits at the bottom edge of the page.
 - Workspace: with the icon rail, a MeshCore device's advert buttons are on its settings pages too.
 - Workspace: a Reticulum page's title starts where every other page's does; the status line is under the page.
+- Workspace: on phones, long names and details in node lists and conversation titles go on to a second line instead of being cut off.
+- Workspace: on phones, the Message anyway button no longer covers its warning, and the Traceroute picker stays inside its card.
 - The account initials and Classic's sort controls are readable in the light theme.
 - Workspace: on phones, the MeshCore Packet Monitor lists the sender and its details on separate lines.
 - Workspace: the MeshCore channel settings list uses the page's width instead of being squeezed beside an empty column.

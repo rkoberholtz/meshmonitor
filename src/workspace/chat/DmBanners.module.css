@@ -61,3 +61,15 @@
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
+
+/* Phone: a banner's button goes under its words, not over them. */
+@media (max-width: 767px) {
+  .banner {
+    flex-wrap: wrap;
+  }
+
+  .text {
+    flex-basis: calc(100% - 30px);
+    overflow-wrap: anywhere;
+  }
+}

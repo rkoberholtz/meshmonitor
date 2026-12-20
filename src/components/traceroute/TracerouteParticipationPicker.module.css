@@ -10,6 +10,7 @@
  */
 
 .row {
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -24,6 +25,7 @@
 }
 
 .select {
+  min-width: 0;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
