@@ -14,10 +14,11 @@
 
 Most of it is in the **Workspace** layout (You › Layout). [See every difference from upstream](https://github.com/rkoberholtz/meshmonitor/compare/main...develop).
 
-**Finding your way around**, with **Labelled menu** (**Page tabs** on a phone) chosen under You › Layout › Navigation. It is off by default:
+**Finding your way around.** This is on by default here; You › Layout › Navigation brings back upstream's device icons (the Home tab on a phone):
 
-- **Labelled main menu:** every page has its name in one menu, in place of the icon rail and the mixed sidebar. MeshCore and Reticulum devices use the new frame but keep their own page lists inside it.
+- **Labelled main menu:** every page has its name in one menu, in place of the icon rail and the mixed sidebar. On a tablet held upright it is slim, with the names under the icons. MeshCore and Reticulum devices use the new frame but keep their own page lists inside it.
 - **Device cards:** the all-devices pages list each device with its state, active nodes and unread count, with the pages along the top.
+- **One place for the whole install:** Automation Engine, Users and Audit Log are in Global Settings.
 - **Page tabs on phones:** Map, Channels, Messages, Dashboard and More. Tap a channel's name to switch channel.
 
 **Redesigned Workspace pages**
@@ -26,7 +27,7 @@ Most of it is in the **Workspace** layout (You › Layout). [See every differenc
 - **Security:** one row for every node that needs a look, with its problem and actions, and a filter by issue.
 - **Device setup:** the settings list shows what each group holds, which modules are on, and how many edits are waiting. Reload and Import or export are at the top.
 - **Automation:** all the built-in automations stay listed beside the open one, with On or Off for each. A Tokens button lists what a message can contain.
-- **Global Settings:** one name instead of two, four groups, a Find a setting button, and live examples of the time and date formats.
+- **Global Settings:** one name instead of two, grouped pages, a Find a setting button, and live examples of the time and date formats.
 
 **Readable in every theme**
 
@@ -35,7 +36,7 @@ Most of it is in the **Workspace** layout (You › Layout). [See every differenc
 
 ### Before and after
 
-Sample data. The dark "after" pictures have the labelled menu turned on.
+Sample data. The light theme pictures use the device icons.
 
 **Labelled main menu**
 
