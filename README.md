@@ -20,7 +20,7 @@ Most of it is in the **Workspace** layout (You › Layout). [See every differenc
 - **Overview:** the all-devices pages keep a device page's menu, so opening the Overview changes only its middle. Map, Messages, Telemetry, Packets and Dashboard are listed by name, the rest under More. The devices are listed as the device switcher lists them, with their state and unread count, and open on the page you were looking at. On a phone, the Overview is the same two lists in place of tiles.
 - **One menu for both radio types:** MeshCore and Meshtastic devices list their pages in the same order, under the same names. MeshCore adds Rooms. Channels and Rooms open on the last one you used, and Messages keeps its list beside the conversation.
 - **MeshCore adverts in one place:** Advert and Flood advert sit under the device's name on every page, in one style, and on the phone's home screen. Flood advert still asks first.
-- **Page tabs on phones:** Map, Channels, Messages, Dashboard and More. Tap a channel's name to switch channel. Long names go on to a second line instead of being cut off.
+- **Page tabs on phones:** Map, Channels, Messages, Dashboard and More. Tap a channel's name to switch channel. The channel list and the device switcher drop down from under the name you tapped, instead of rising from the bottom of the screen; swipe up on the bar at their foot to close them. Long names go on to a second line instead of being cut off.
 
 **Global Settings, decluttered and reorganized**
 

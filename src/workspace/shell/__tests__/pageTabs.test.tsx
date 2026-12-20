@@ -180,6 +180,8 @@ describe('the channel title', () => {
     renderPhone(`${G2}/channel/0`, { real: true });
     fireEvent.click(await screen.findByRole('button', { name: /, switch channel$/ }));
     const sheet = await screen.findByRole('dialog', { name: 'Channels' });
+    // Opened from the title at the top, it drops down from there.
+    expect(sheet).toHaveAttribute('data-side', 'top');
     const links = within(sheet).getAllByRole('link');
     expect(links.length).toBeGreaterThan(1);
     const to = links[1].getAttribute('href')!;
