@@ -1,6 +1,6 @@
 /**
  * Sheet (spec §5.7): a modal panel docked to the bottom on phone and to the
- * right from 768 px (`side="auto"`). Rendered in <body>, so no fixed shell
+ * right from 768 px (`side="auto"`); `side="left"` is for one opened from the left menu. Rendered in <body>, so no fixed shell
  * element's stacking context can trap it. Esc, the backdrop and the close
  * button close it; Tab stays inside (`useDialogA11y`, as `common/Modal`).
  * A bottom sheet can opt in to `onSwipeUp` (the phone map peek, g1-map).
@@ -19,7 +19,7 @@ export interface SheetProps {
   open: boolean;
   onClose(): void;
   title: ReactNode;
-  side?: 'auto' | 'bottom' | 'right';
+  side?: 'auto' | 'bottom' | 'right' | 'left';
   children: ReactNode;
   footer?: ReactNode;
   /** Buttons in the head, before Close. */

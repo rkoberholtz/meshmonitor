@@ -2,13 +2,14 @@
  * The phone device switcher (board c-home-e2-switcher): Overview first (note
  * ds3), then the readable devices in Server › Devices order with their state
  * and unread (disabled ones drop out, note ds6), then Add device for admins.
- * On desktop the rail is the switcher.
+ * On desktop the rail is the switcher, or the labelled menu's button, which
+ * opens this at its own (left) side.
  */
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import { UiIcon } from '../../components/icons';
-import Sheet from '../patterns/Sheet';
+import Sheet, { type SheetProps } from '../patterns/Sheet';
 import TwoLineRow from '../patterns/TwoLineRow';
 import { deviceSquarePath, isReceiveOnly, statusLabel } from './deviceTabs';
 import { useMqttSendingIds } from './useMqttSendingIds';
@@ -22,6 +23,7 @@ interface DeviceSwitcherSheetProps {
   sources: WorkspaceSource[];
   openId: string | null;
   overviewActive: boolean;
+  side?: SheetProps['side'];
 }
 
 const TYPE_KEYS: Record<string, string> = {
@@ -35,7 +37,7 @@ const TYPE_KEYS: Record<string, string> = {
   mqtt_bridge: 'mqtt_bridge',
 };
 
-export default function DeviceSwitcherSheet({ open, onClose, sources, openId, overviewActive }: DeviceSwitcherSheetProps) {
+export default function DeviceSwitcherSheet({ open, onClose, sources, openId, overviewActive, side }: DeviceSwitcherSheetProps) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const { authStatus } = useAuth();
@@ -50,7 +52,7 @@ export default function DeviceSwitcherSheet({ open, onClose, sources, openId, ov
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title={t('workspace.shell.devices')}>
+    <Sheet open={open} onClose={onClose} side={side} title={t('workspace.shell.devices')}>
       <TwoLineRow
         to="/overview"
         onClick={onClose}

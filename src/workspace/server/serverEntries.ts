@@ -16,14 +16,19 @@
  *   servers, GeoJSON layers and map styles (admins also the keys).
  * - Everything else: admins only.
  *
- * The list shows only what the user can open.
+ * The list shows only what the user can open. With the labelled menu it also
+ * holds the install-wide tools (Automation Engine, Users, Audit Log) at their
+ * own URLs; with the device icons they stay on the Overview.
  */
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import type { UiIconName } from '../../components/icons';
+import { globalSettingsNav } from '../../components/nav/sourceNavEntries';
+import { useOverviewTools } from '../overview/overviewTools';
+import { useNavStyle } from '../shell/useNavStyle';
 
 /** The list's headings, in order. */
-export const SERVER_GROUPS = ['basics', 'mesh', 'protection', 'extras'] as const;
+export const SERVER_GROUPS = ['basics', 'manage', 'mesh', 'protection', 'extras'] as const;
 export type ServerGroup = (typeof SERVER_GROUPS)[number];
 
 export type ServerGate = 'read' | 'write' | 'admin';
@@ -97,11 +102,31 @@ export function useServerEntries(): ServerEntry[] {
   return ENTRIES.filter((e) => allows(e.gate)).map(({ labelKey, ...e }) => ({ ...e, label: t(labelKey) }));
 }
 
+export interface ServerLink {
+  key: string;
+  label: string;
+  to: string;
+  icon: UiIconName;
+}
+
 /** Those entries under the list's headings; a group with nothing to open is left out. */
-export function useServerGroups(): Array<{ group: ServerGroup; title: string; entries: ServerEntry[] }> {
+export function useServerGroups(): Array<{ group: ServerGroup; title: string; entries: ServerLink[] }> {
   const { t } = useTranslation();
   const entries = useServerEntries();
-  return SERVER_GROUPS.map((group) => ({ group, title: t(`workspace.server.group.${group}`), entries: entries.filter((e) => e.group === group) })).filter(
-    (g) => g.entries.length > 0,
-  );
+  const { install } = useOverviewTools();
+  const tools = useNavStyle() === 'menu' ? install : [];
+  return SERVER_GROUPS.map((group) => ({
+    group,
+    title: t(`workspace.server.group.${group}`),
+    entries: group === 'manage' ? tools : entries.filter((e) => e.group === group).map((e) => ({ ...e, to: `/server/${e.path}` })),
+  })).filter((g) => g.entries.length > 0);
+}
+
+/** The pages of the install-wide tools, a rule's and the Classic URLs too. */
+export const isInstallToolPath = (pathname: string) => /^\/((overview\/)?(automations|users)|overview\/audit)(\/|$)/.test(pathname);
+
+/** The way back from them: the list that holds them. */
+export function useInstallToolBack(): { label: string; to: string } {
+  const { t } = useTranslation();
+  return useNavStyle() === 'menu' ? { label: globalSettingsNav(t).label, to: '/server' } : { label: t('workspace.shell.overview'), to: '/overview' };
 }

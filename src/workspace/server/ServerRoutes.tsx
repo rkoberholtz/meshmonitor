@@ -13,7 +13,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import StateView from '../patterns/StateView';
 import { useIsPhone } from '../shell/useIsPhone';
 import { ServerList } from './ServerSidebar';
-import { SERVER_ALIASES, useServerAccess, useServerEntries } from './serverEntries';
+import { SERVER_ALIASES, useServerAccess, useServerGroups } from './serverEntries';
 
 const GeneralPage = lazy(() => import('./GeneralPage.tsx'));
 const NotificationServicesPage = lazy(() => import('./NotificationServicesPage.tsx'));
@@ -35,12 +35,12 @@ const DevicesPage = lazy(() => import('../devices/DevicesPage.tsx'));
 function ServerIndex() {
   const isPhone = useIsPhone();
   const { ready } = useServerAccess();
-  const entries = useServerEntries();
+  const entries = useServerGroups().flatMap((g) => g.entries);
   if (isPhone) return <ServerList />;
   if (!ready) return <StateView kind="loading" />;
   // General is where the list starts on the boards (r4); else the first the user can open.
   const first = entries.find((e) => e.key === 'general') ?? entries[0];
-  return first ? <Navigate replace to={`/server/${first.path}`} /> : <StateView kind="noPermission" />;
+  return first ? <Navigate replace to={first.to} /> : <StateView kind="noPermission" />;
 }
 
 export function ServerRoutes() {

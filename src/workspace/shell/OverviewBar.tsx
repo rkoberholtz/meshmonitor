@@ -1,6 +1,6 @@
 /**
  * The bar over the all-devices pages with the labelled menu: the four pages
- * used most as a switch, and the rest (with the install-wide ones) under More.
+ * used most as a switch, and the rest under More.
  * On one of those, More shows its name.
  */
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -26,8 +26,7 @@ export default function OverviewBar() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const { devices, install } = useOverviewTools();
-  const tools = [...devices, ...install];
+  const { devices: tools } = useOverviewTools();
   const current = currentTool(pathname, tools);
   const label: Record<string, string> = {
     map: t('workspace.menu.view_map'),
@@ -41,7 +40,7 @@ export default function OverviewBar() {
   return (
     <nav className={styles.bar} aria-label={t('workspace.overview.all_devices')}>
       <div className={styles.views}>
-        {devices.filter((tool) => MAIN.includes(tool.key)).map((tool) => (
+        {tools.filter((tool) => MAIN.includes(tool.key)).map((tool) => (
           <Link key={tool.key} to={tool.to} className={styles.view} aria-current={tool.key === current ? 'page' : undefined}>
             {label[tool.key]}
           </Link>

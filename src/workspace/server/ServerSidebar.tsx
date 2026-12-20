@@ -6,7 +6,7 @@
  * The sidebar's Find a setting opens settings search, which covers every page.
  */
 import { useId } from 'react';
-import { NavLink } from 'react-router-dom';
+import { Link, matchPath, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { UiIcon } from '../../components/icons';
 import TwoLineRow from '../patterns/TwoLineRow';
@@ -24,6 +24,9 @@ export function ServerSidebar({ onNavigate }: { onNavigate?: () => void }) {
   const id = useId();
   const groups = useServerGroups();
   const { openSettingsSearch } = useShellDevices();
+  const { pathname } = useLocation();
+  // A tool's pages also live at its Classic URL: /automations/:id is one rule.
+  const isOn = (to: string) => [to, to.replace('/overview', '')].some((p) => matchPath(`${p}/*`, pathname));
   return (
     <aside className={shell.sidebar} aria-label={t('nav.global_settings')}>
       <div className={shell.head}>
@@ -46,9 +49,9 @@ export function ServerSidebar({ onNavigate }: { onNavigate?: () => void }) {
             <ul className={shell.list} aria-labelledby={`${id}-${g.group}`}>
               {g.entries.map((e) => (
                 <li key={e.key}>
-                  <NavLink to={`/server/${e.path}`} className={({ isActive }) => `${shell.row} ${isActive ? shell.on : ''}`} onClick={onNavigate}>
+                  <Link to={e.to} className={`${shell.row} ${isOn(e.to) ? shell.on : ''}`} aria-current={isOn(e.to) ? 'page' : undefined} onClick={onNavigate}>
                     <span className={shell.label}>{e.label}</span>
-                  </NavLink>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -78,7 +81,7 @@ export function ServerList() {
             {g.entries.map((e) => (
               <TwoLineRow
                 key={e.key}
-                to={`/server/${e.path}`}
+                to={e.to}
                 leading={
                   <span className={you.icon} data-tone="server">
                     <UiIcon name={e.icon} size={20} />

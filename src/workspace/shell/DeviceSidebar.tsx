@@ -239,7 +239,7 @@ function DeviceHeader({ source }: { source: WorkspaceSource }) {
 }
 
 /** The header's contents, under `title` if given: the labelled menu names the device in its switcher instead. */
-export function DeviceTools({ source, title }: { source: WorkspaceSource; title?: ReactNode }) {
+export function DeviceTools({ source, title, dotOnly }: { source: WorkspaceSource; title?: ReactNode; /** Only the state's dot, where there is no room for its words. */ dotOnly?: boolean }) {
   const { t } = useTranslation();
   const { authStatus, hasPermission } = useAuth();
   const protocol = activityProtocolOf(source.type);
@@ -265,11 +265,11 @@ export function DeviceTools({ source, title }: { source: WorkspaceSource; title?
   const [cardOpen, setCardOpen] = useState(false);
   return (
     <>
-      <div className={styles.headText}>
+      <div className={dotOnly ? undefined : styles.headText}>
         {title}
-        <button type="button" className={styles.status} aria-haspopup="dialog" onClick={() => setCardOpen(true)}>
+        <button type="button" className={`${styles.status} ${dotOnly ? styles.dotOnly : ''}`} aria-label={dotOnly ? line : undefined} title={dotOnly ? line : undefined} aria-haspopup="dialog" onClick={() => setCardOpen(true)}>
           <span className={styles.dot} data-status={source.status} aria-hidden="true" />
-          <span>{line}</span>
+          {!dotOnly && <span>{line}</span>}
         </button>
       </div>
       <ConnectionCard source={source} open={cardOpen} onClose={() => setCardOpen(false)} />

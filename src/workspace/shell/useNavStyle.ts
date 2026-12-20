@@ -1,7 +1,7 @@
 /**
  * How the Workspace's navigation looks: `icons` (the device rail and
  * one sidebar, the default) or `menu` (a labelled main menu, with a list
- * beside it only where a page has one). On the phone `menu` is the page tabs
+ * beside it only where a page has one; slim at 768–1023 px). On the phone `menu` is the page tabs
  * (PageTabBar) in place of Home, DMs, Activity and You. The viewer's own choice, from
  * You › Layout, saved as the `workspace.navigation` preference.
  *
