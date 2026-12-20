@@ -33,6 +33,7 @@ import Sheet from '../patterns/Sheet';
 import { avatarToken } from '../chat/channelLabel';
 import { useIsPhone } from '../shell/useIsPhone';
 import styles from './NodePeek.module.css';
+import { deviceFill } from '../patterns/deviceFill';
 
 export interface NodePeekProps {
   node: DeviceInfo;
@@ -90,7 +91,7 @@ export default function NodePeek({ node, sourceId, onClose }: NodePeekProps) {
 
   const head = (
     <div className={styles.identity}>
-      <span className={styles.avatar} style={{ background: avatarToken(`!${node.nodeNum.toString(16)}`) }} aria-hidden="true">
+      <span className={styles.avatar} style={deviceFill(avatarToken(`!${node.nodeNum.toString(16)}`))} aria-hidden="true">
         {node.user?.shortName?.trim() || nodeId.slice(-4)}
       </span>
       <div className={styles.titles}>

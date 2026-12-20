@@ -58,7 +58,7 @@
   justify-content: center;
   font-size: 12px;
   /* As on the rail: device colours are chart hues, set against --color-bg. */
-  color: var(--color-bg);
+  color: var(--color-text);
 }
 
 .plain {
@@ -112,7 +112,7 @@
   box-sizing: border-box;
   border-radius: 10px;
   background: var(--color-error);
-  color: var(--color-bg-sunken);
+  color: var(--on-error);
   font-size: 12px;
   font-weight: 700;
   display: flex;

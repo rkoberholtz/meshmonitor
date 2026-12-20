@@ -93,6 +93,7 @@
   --on-danger: var(--color-accent-text);
   --on-warning: var(--color-accent-text);
   --on-caution: var(--color-accent-text);
+  --on-info: var(--color-accent-text);
 
   /* ==============================
      Semantic color tokens (issue #4567)
@@ -230,6 +231,17 @@
   --device-6: var(--chart-4);
   --device-7: var(--chart-7);
   --device-8: var(--chart-8);
+
+  /* Text on a device square. Black suits the bright hues; a theme with deeper
+     ones sets its own (onFillContrast.test.ts). */
+  --on-device-1: #000000;
+  --on-device-2: #000000;
+  --on-device-3: #000000;
+  --on-device-4: #000000;
+  --on-device-5: #000000;
+  --on-device-6: #000000;
+  --on-device-7: #000000;
+  --on-device-8: #000000;
 }
 
 /* See `--status-bar-blur-gap` above (#5286). */
@@ -286,6 +298,11 @@
   --chart-6: #209fb5;
   --chart-7: #e64553;
   --chart-8: #dc8a78;
+
+  /* Text on the info and device-square fills. */
+  --on-info: #000000;
+  --on-device-1: #ffffff;
+  --on-device-4: #ffffff;
 }
 
 /* Catppuccin Frappé (Medium) */
@@ -486,6 +503,10 @@
   --chart-6: #8be9fd;
   --chart-7: #ff5555;
   --chart-8: #ff79c6;
+
+  /* Text on the info and device-square fills. */
+  --on-info: #000000;
+  --on-device-1: #ffffff;
 }
 
 /* Solarized Dark - Classic professional dark theme */
@@ -647,6 +668,15 @@
   --chart-6: #427b58;
   --chart-7: #9d0006;
   --chart-8: #af3a03;
+
+  /* Text on the info and device-square fills. */
+  --on-device-1: #ffffff;
+  --on-device-2: #ffffff;
+  --on-device-4: #ffffff;
+  --on-device-5: #ffffff;
+  --on-device-6: #ffffff;
+  --on-device-7: #ffffff;
+  --on-device-8: #ffffff;
 }
 
 /* High Contrast Dark - Maximum contrast for dark mode */
@@ -732,6 +762,13 @@
   --chart-6: #0080a8;
   --chart-7: #990033;
   --chart-8: #aa6666;
+
+  /* Text on the info and device-square fills. */
+  --on-device-1: #ffffff;
+  --on-device-2: #ffffff;
+  --on-device-3: #ffffff;
+  --on-device-4: #ffffff;
+  --on-device-7: #ffffff;
 }
 
 /* Protanopia - Red-blind friendly (blue/yellow contrast) */
@@ -3261,7 +3298,6 @@ body {
   color: var(--color-text-subtle);
   font-family: var(--font-mono);
   white-space: nowrap;
-  opacity: 0.6;
   pointer-events: none; /* Allow clicking through to the input */
   background: var(--color-bg);
   padding: 2px 4px;

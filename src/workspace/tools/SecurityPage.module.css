@@ -58,11 +58,11 @@
 }
 
 .icon[data-level='high'] {
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 .icon[data-level='medium'] {
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
 }
 
 .name {

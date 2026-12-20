@@ -208,7 +208,10 @@ describe('SendsLine and DeviceTag', () => {
         <DeviceTag sourceId="a" /><div data-testid="x"><DeviceTag sourceId="zzz" /></div>
       </ShellDevicesContext.Provider>,
     );
-    expect(screen.getByText('AB').getAttribute('style')).toContain('var(--device-2)');
+    // The colour is a dot beside the letters, which keep the text colour.
+    const tag = screen.getByText('AB');
+    expect(tag).not.toHaveAttribute('style');
+    expect(tag.querySelector('[aria-hidden="true"]')?.getAttribute('style')).toContain('var(--device-2)');
     expect(screen.getByTestId('x')).toBeEmptyDOMElement();
   });
 });

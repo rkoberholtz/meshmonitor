@@ -23,7 +23,7 @@
   gap: 10px;
   padding: 8px 24px;
   background: var(--color-surface);
-  color: var(--color-error);
+  color: var(--ws-error-text);
   font-size: 14px;
 }
 

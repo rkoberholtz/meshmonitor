@@ -166,7 +166,7 @@
 
 .error {
   margin: 0;
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 /* Phone: summary, filters and receivers in one panel under the map (6-10). */

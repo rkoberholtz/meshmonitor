@@ -15,6 +15,7 @@ import NodeActionMenus, { type NodeProtocol } from '../patterns/NodeActionMenus'
 import { avatarToken, isHeardRecently } from './channelLabel';
 import threadStyles from './ChannelThread.module.css';
 import styles from './DmHeader.module.css';
+import { deviceFill } from '../patterns/deviceFill';
 
 export interface DmHeaderProps {
   sourceId: string;
@@ -57,7 +58,7 @@ export default function DmHeader(props: DmHeaderProps) {
           <span className={threadStyles.srOnly}>{t('common.back')}</span>
         </Link>
       )}
-      <span className={styles.avatar} style={{ background: avatarToken(nodeId) }} aria-hidden="true">
+      <span className={styles.avatar} style={deviceFill(avatarToken(nodeId))} aria-hidden="true">
         {short}
         <span className={styles.dot} data-presence={isHeardRecently(node?.lastHeard) ? 'online' : 'offline'} />
       </span>

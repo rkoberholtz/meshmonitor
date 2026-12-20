@@ -108,7 +108,7 @@
 }
 
 .error {
-  color: var(--color-error);
+  color: var(--ws-error-text);
   font-size: 14px;
 }
 
@@ -132,7 +132,7 @@
 }
 
 .state[data-state='yes'] {
-  color: var(--color-success);
+  color: var(--ws-success-text);
 }
 
 .key {

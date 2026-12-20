@@ -17,6 +17,7 @@ import { deviceConfigurationNav, globalSettingsNav, mapNav } from '../../compone
 import PublicInstanceNotice from '../../components/PublicInstanceNotice';
 import { isMeshCoreMqttFedSourceType } from '../../utils/meshcoreSourceTypes';
 import { SignInDialog } from '../auth/SignInCard';
+import { deviceFill } from '../patterns/deviceFill';
 import { useOverviewTools } from '../overview/overviewTools';
 import { isMac } from '../settings/kit/useFieldRegistry';
 import { useDeviceTools } from '../tools/deviceTools';
@@ -72,7 +73,7 @@ export default function MainMenu({ sources, source, openId, onSearch }: MainMenu
         onClick={() => setSwitching(true)}
       >
         {source ? (
-          <span className={styles.square} style={{ background: source.colorToken }} aria-hidden="true">{source.abbrev}</span>
+          <span className={styles.square} style={deviceFill(source.colorToken)} aria-hidden="true">{source.abbrev}</span>
         ) : (
           <span className={`${styles.square} ${styles.plain}`} aria-hidden="true"><UiIcon name="dashboard" size={18} /></span>
         )}

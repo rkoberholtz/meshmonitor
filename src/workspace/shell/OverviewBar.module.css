@@ -54,7 +54,7 @@
 .moreOn,
 .moreOn:hover {
   background: var(--color-accent);
-  color: var(--color-bg-sunken);
+  color: var(--color-accent-text);
 }
 
 /* A dark ring on the accent fill, where an accent one would not show. */

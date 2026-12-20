@@ -106,12 +106,12 @@
 
 .stepItem[data-current] .stepDot {
   background: var(--color-accent);
-  color: var(--color-bg-sunken);
+  color: var(--color-accent-text);
 }
 
 .stepItem[data-done] .stepDot {
   background: var(--color-success);
-  color: var(--color-bg-sunken);
+  color: var(--on-success);
 }
 
 .close,
@@ -164,7 +164,7 @@
   padding: 0 8px;
   border: 0;
   background: none;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
   font: inherit;
   font-size: 16px;
   font-weight: 600;
@@ -261,7 +261,7 @@
 .primary {
   border-color: var(--color-accent);
   background: var(--color-accent);
-  color: var(--color-bg-sunken);
+  color: var(--color-accent-text);
 }
 
 .quiet {
@@ -281,7 +281,7 @@
 
 .formError {
   margin: 12px 0 0;
-  color: var(--color-error);
+  color: var(--ws-error-text);
   font-size: 14px;
 }
 
@@ -295,7 +295,7 @@
 
 /* Guide links in the shared form parts (MQTT docs, hop policy): the accent, not browser blue. */
 .step a[href] {
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 .question {
@@ -363,8 +363,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  /* Device colours are the chart hues, which every theme sets against --color-bg. */
-  color: var(--color-bg);
+  /* On a device colour, deviceFill() sets the text colour that goes with it. */
+  color: var(--color-text);
 }
 
 .typeText {
@@ -412,7 +412,7 @@
 }
 
 .warn {
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
 }
 
 .input {
@@ -575,15 +575,15 @@
 }
 
 .resultRow[data-state='done'] > svg {
-  color: var(--color-success);
+  color: var(--ws-success-text);
 }
 
 .resultRow[data-state='pending'] > svg {
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 .resultRow[data-state='fail'] > svg {
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 .resultLabel {
@@ -671,7 +671,7 @@
   align-items: center;
   justify-content: center;
   background: var(--color-surface);
-  color: var(--color-bg);
+  color: var(--color-text);
   font-size: 13px;
   font-weight: 700;
 }
@@ -726,11 +726,11 @@
 }
 
 .mqttBadge[data-tone='warn'] {
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
 }
 
 .mqttBadge[data-tone='info'] {
-  color: var(--color-info);
+  color: var(--ws-info-text);
 }
 
 .rowSub {
@@ -743,7 +743,7 @@
 
 /* #6843: a lookup-only bridge's way to its bridge settings. */
 .subLink {
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 .status {

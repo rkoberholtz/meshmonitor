@@ -123,7 +123,7 @@
 
 .error {
   margin: 0;
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 /* Today's FilterBar in the phone sheet (6-15): its chips, check rows and search box as 44 px targets.

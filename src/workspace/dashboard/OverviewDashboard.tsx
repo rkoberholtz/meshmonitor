@@ -55,6 +55,7 @@ import { boardItems, chartKey, useUserBoard, type BoardItem } from './useUserBoa
 import styles from './Dashboard.module.css';
 import own from './OverviewDashboard.module.css';
 import { isMeshCoreMqttFedSourceType } from '../../utils/meshcoreSourceTypes';
+import { deviceFill } from '../patterns/deviceFill';
 
 const WIDGET_TITLE: Record<CustomWidget['type'], string> = {
   nodeStatus: 'dashboard.widget.node_status.title',
@@ -467,7 +468,7 @@ function DeviceRows({ devices, isPhone, values, link }: DeviceRowsProps) {
     return statusLabel(t, s.status);
   };
   const avatar = (s: WorkspaceSource) => (
-    <span className={own.avatar} style={{ background: s.colorToken }} aria-hidden="true">
+    <span className={own.avatar} style={s.status === 'offline' ? undefined : deviceFill(s.colorToken)} aria-hidden="true">
       {s.abbrev}
     </span>
   );

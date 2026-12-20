@@ -155,7 +155,7 @@
 .submit {
   border: 0;
   background: var(--color-accent);
-  color: var(--color-bg-sunken);
+  color: var(--color-accent-text);
 }
 
 .submit:disabled,
@@ -312,7 +312,7 @@
 .text mark {
   border-radius: 3px;
   background: var(--color-warning);
-  color: var(--color-bg-sunken);
+  color: var(--on-warning);
 }
 
 .more {

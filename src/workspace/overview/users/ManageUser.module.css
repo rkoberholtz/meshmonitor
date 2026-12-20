@@ -127,7 +127,7 @@
 
 .danger {
   border-color: var(--color-error);
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 .button:disabled,

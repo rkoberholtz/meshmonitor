@@ -19,7 +19,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 12px;
-  color: var(--color-bg-sunken);
+  color: var(--color-text);
   font-size: 15px;
   font-weight: 700;
 }

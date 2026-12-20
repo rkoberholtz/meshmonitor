@@ -23,6 +23,7 @@ import { formatDuration } from '../../utils/telemetryFormat';
 import { logger } from '../../utils/logger';
 import { useUserPreferences } from '../prefs/useUserPreferences';
 import styles from './NodesTable.module.css';
+import { deviceFill } from '../patterns/deviceFill';
 
 /**
  * The table's and the phone list's virtualizer. They are different scrollers, so crossing 768 px swaps one for
@@ -68,7 +69,7 @@ export const nodeIdOf = (n: DeviceInfo) => n.user?.id ?? `!${n.nodeNum.toString(
 export const nodeNameOf = (n: DeviceInfo) => n.user?.longName || n.user?.shortName || nodeIdOf(n);
 /** The avatar's text and colour, as the map's rows. */
 export const shortLabel = (n: DeviceInfo) => n.user?.shortName?.trim() || String(n.nodeNum).slice(-4);
-export const avatarStyle = (n: DeviceInfo) => ({ background: avatarToken(`!${n.nodeNum.toString(16)}`) });
+export const avatarStyle = (n: DeviceInfo) => deviceFill(avatarToken(`!${n.nodeNum.toString(16)}`));
 const pct = (v: number | undefined) => (v == null ? dash : `${v.toFixed(1)}%`);
 
 /** Hops as today's list says them: Direct, a number, or nothing known. */

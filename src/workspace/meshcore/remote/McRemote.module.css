@@ -58,7 +58,7 @@
 
 .segment[aria-pressed='true'] {
   background: var(--color-accent);
-  color: var(--color-bg-sunken);
+  color: var(--color-accent-text);
 }
 
 .check {
@@ -76,7 +76,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--color-success);
+  color: var(--ws-success-text);
 }
 
 .muted {
@@ -133,7 +133,7 @@
 .primary {
   border-color: var(--color-accent);
   background: var(--color-accent);
-  color: var(--color-bg-sunken);
+  color: var(--color-accent-text);
 }
 
 .primary:disabled,
@@ -159,7 +159,7 @@
 
 .error {
   margin: 0;
-  color: var(--color-error);
+  color: var(--ws-error-text);
   font-size: 14px;
 }
 
@@ -168,7 +168,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
   font-size: 14px;
 }
 
@@ -256,7 +256,7 @@
 }
 
 .value[data-changed] {
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
   font-weight: 600;
 }
 
@@ -342,7 +342,7 @@
   height: 36px;
   border-radius: 8px;
   background: var(--color-accent);
-  color: var(--color-bg-sunken);
+  color: var(--color-accent-text);
 }
 
 /* The Console's panels (8-06): Remote node status and History. */

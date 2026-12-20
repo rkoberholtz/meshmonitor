@@ -22,7 +22,7 @@
   padding: 0 8px;
   border: 0;
   background: none;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 .done {

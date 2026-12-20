@@ -49,13 +49,13 @@
   align-items: center;
   justify-content: center;
   background: var(--color-surface);
-  color: var(--color-bg);
+  color: var(--color-text);
 }
 
-.toolIcon[data-tone='blue'] { background: var(--color-info); }
-.toolIcon[data-tone='green'] { background: var(--color-success); }
-.toolIcon[data-tone='peach'] { background: var(--color-warning); }
-.toolIcon[data-tone='purple'] { background: var(--color-accent-alt); }
+.toolIcon[data-tone='blue'] { background: var(--color-info); color: var(--on-info); }
+.toolIcon[data-tone='green'] { background: var(--color-success); color: var(--on-success); }
+.toolIcon[data-tone='peach'] { background: var(--color-warning); color: var(--on-warning); }
+.toolIcon[data-tone='purple'] { background: var(--color-accent-alt); color: var(--on-accent-alt); }
 .toolIcon[data-tone='muted'] { color: var(--color-text); }
 
 .toolText {
@@ -274,7 +274,7 @@
 }
 
 .tile[data-alert] .tileCount {
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
 }
 
 .tileLine {
@@ -460,7 +460,7 @@
 }
 
 .message[data-error] {
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 /* 16-06: Quiet nodes. */
@@ -564,7 +564,7 @@
   border: 1px solid var(--color-error);
   border-radius: 12px;
   background: none;
-  color: var(--color-error);
+  color: var(--ws-error-text);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -671,7 +671,7 @@
   padding: 0 4px;
   border: 0;
   background: none;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
   font: inherit;
   font-weight: 600;
   cursor: pointer;

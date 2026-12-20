@@ -39,7 +39,7 @@
   height: 64px;
   border-radius: 16px;
   background: var(--device-3);
-  color: var(--color-bg-sunken);
+  color: var(--on-device-3);
 }
 
 .logoImage {
@@ -235,7 +235,7 @@
 .btn[data-variant='primary'] {
   border-color: var(--color-accent);
   background: var(--color-accent);
-  color: var(--color-bg-sunken);
+  color: var(--color-accent-text);
 }
 
 .btn:disabled {
@@ -256,7 +256,7 @@
   padding: 0 8px;
   border: 0;
   background: none;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
   font: inherit;
   font-size: 15px;
   font-weight: 600;
@@ -299,7 +299,7 @@
 
 .error > svg {
   flex: none;
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 .errorText {

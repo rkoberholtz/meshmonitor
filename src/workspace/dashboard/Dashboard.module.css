@@ -70,7 +70,7 @@
 .textButton {
   border-color: transparent;
   background: none;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 .page[data-phone] .button,
@@ -211,7 +211,7 @@
 }
 
 .tile[data-amber] .tileValue {
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
 }
 
 .tileSub {
@@ -491,7 +491,7 @@
 
 .optionAdd {
   flex: none;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 .steps {
@@ -528,7 +528,7 @@
 /* A chart row's note: stars are shared (D19). */
 .rowNote {
   flex-basis: 100%;
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
   font-size: 13px;
 }
 

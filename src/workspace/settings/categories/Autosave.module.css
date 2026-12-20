@@ -16,12 +16,12 @@
 }
 
 .saved {
-  color: var(--color-success);
+  color: var(--ws-success-text);
 }
 
 .error {
   white-space: normal;
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 /* Holds the blur / Enter handlers only; lays out as its child. */

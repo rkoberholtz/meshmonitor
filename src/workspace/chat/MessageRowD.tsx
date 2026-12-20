@@ -40,6 +40,7 @@ import MessageHoverBar from './MessageHoverBar';
 import { messageActionItems, type MessageActionContext, type MessageActionKind } from './messageActions';
 import { noKeyRepeat } from '../patterns/noKeyRepeat';
 import styles from './MessageRowD.module.css';
+import { deviceFill } from '../patterns/deviceFill';
 
 export type { MessageActionKind } from './messageActions';
 
@@ -261,7 +262,7 @@ function MessageRowDImpl(props: MessageRowDProps) {
         },
       };
   const avatar = (
-    <span className={styles.avatar} style={{ background: avatarToken(msg.from) }} aria-hidden="true">
+    <span className={styles.avatar} style={deviceFill(avatarToken(msg.from))} aria-hidden="true">
       {senderShort}
     </span>
   );

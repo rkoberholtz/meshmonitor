@@ -16,10 +16,10 @@
 .toast[data-type='success'] { border-left-color: var(--color-success); }
 .toast[data-type='warning'] { border-left-color: var(--color-warning); }
 .toast[data-type='error'] { border-left-color: var(--color-error); }
-.icon { display: inline-flex; flex: none; padding-top: 2px; color: var(--color-accent); }
-.toast[data-type='success'] .icon { color: var(--color-success); }
-.toast[data-type='warning'] .icon { color: var(--color-warning); }
-.toast[data-type='error'] .icon { color: var(--color-error); }
+.icon { display: inline-flex; flex: none; padding-top: 2px; color: var(--ws-accent-text); }
+.toast[data-type='success'] .icon { color: var(--ws-success-text); }
+.toast[data-type='warning'] .icon { color: var(--ws-warning-text); }
+.toast[data-type='error'] .icon { color: var(--ws-error-text); }
 .message { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .close {
   flex: none; display: inline-flex; align-items: center; justify-content: center;

@@ -66,11 +66,11 @@
 
 .button[aria-pressed='true'] {
   border-color: var(--color-accent);
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 .button[data-danger] {
-  color: var(--color-danger);
+  color: var(--ws-danger-text);
 }
 
 .button:disabled {
@@ -174,7 +174,7 @@
   padding: 0 4px;
   border: 0;
   background: none;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
@@ -218,7 +218,7 @@
 
 .error {
   margin: 0;
-  color: var(--color-danger);
+  color: var(--ws-danger-text);
 }
 
 .body {
@@ -358,7 +358,7 @@
 
 .badge[data-state='violation'] {
   background: var(--color-danger);
-  color: var(--color-bg);
+  color: var(--on-danger);
 }
 
 /* Packet Detail: a side panel on desktop, a sheet on the phone. */

@@ -98,7 +98,7 @@
 
 .error {
   margin: 0;
-  color: var(--color-error);
+  color: var(--ws-error-text);
   font-size: 14px;
 }
 
@@ -107,7 +107,7 @@
   align-items: flex-start;
   gap: 6px;
   margin: 0;
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
   font-size: 14px;
 }
 
@@ -115,7 +115,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--color-success);
+  color: var(--ws-success-text);
 }
 
 .mono {
@@ -160,7 +160,7 @@
 .primary {
   border-color: var(--color-accent);
   background: var(--color-accent);
-  color: var(--color-bg-sunken);
+  color: var(--color-accent-text);
 }
 
 .plain {
@@ -170,18 +170,18 @@
 .button[data-active] {
   border-color: var(--color-accent);
   background: var(--color-accent);
-  color: var(--color-bg-sunken);
+  color: var(--color-accent-text);
 }
 
 .danger {
   border-color: var(--color-error);
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 .dangerSolid {
   border-color: var(--color-error);
   background: var(--color-error);
-  color: var(--color-bg-sunken);
+  color: var(--on-error);
 }
 
 .primary:disabled,
@@ -214,7 +214,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
@@ -311,7 +311,7 @@
 
 .segment[aria-checked='true'] {
   background: var(--color-accent);
-  color: var(--color-bg-sunken);
+  color: var(--color-accent-text);
 }
 
 .checks {
@@ -478,12 +478,12 @@
 
 .tag[data-kind='hashtag'] {
   background: var(--color-accent);
-  color: var(--color-bg-sunken);
+  color: var(--color-accent-text);
 }
 
 .tag[data-kind='private'] {
   background: var(--color-success);
-  color: var(--color-bg-sunken);
+  color: var(--on-success);
 }
 
 .editorHead {
@@ -727,7 +727,7 @@
 
 .tag[data-kind='block'] {
   background: var(--color-error);
-  color: var(--color-bg-sunken);
+  color: var(--on-error);
 }
 
 /* The local Console (Task 7.4, as 8-06): the shared console's input and buttons reach 44 px on the phone. */

@@ -215,15 +215,15 @@
 }
 
 .action[data-tone='error'] {
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 .action[data-tone='warning'] {
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
 }
 
 .action[data-tone='success'] {
-  color: var(--color-success);
+  color: var(--ws-success-text);
 }
 
 .detailsCell {
@@ -297,7 +297,7 @@
   gap: 6px;
   padding: 0 8px;
   border-radius: 10px;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
   font-size: 17px;
   text-decoration: none;
 }
@@ -436,7 +436,7 @@
   padding: 0 10px;
   border: 0;
   background: none;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
   font: inherit;
   font-weight: 600;
   cursor: pointer;

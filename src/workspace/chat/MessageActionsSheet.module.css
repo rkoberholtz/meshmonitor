@@ -110,7 +110,7 @@
 }
 
 .item[data-danger] .itemButton:not(:disabled) {
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 .reason {

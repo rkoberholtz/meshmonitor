@@ -13,6 +13,7 @@ import { globalSettingsNav } from '../../components/nav/sourceNavEntries';
 import { deviceSquarePath } from './deviceTabs';
 import { abbrevOf, type WorkspaceSource } from './useWorkspaceSources';
 import styles from './DeviceRail.module.css';
+import { deviceFill } from '../patterns/deviceFill';
 
 interface DeviceRailProps {
   sources: WorkspaceSource[];
@@ -64,7 +65,7 @@ export default function DeviceRail({ sources, openId, overviewActive, drawerTogg
               key={s.id}
               to={deviceSquarePath(pathname, sources.find((o) => o.id === openId), s)}
               className={cx(styles.square, on && styles.on)}
-              style={{ background: s.colorToken }}
+              style={s.status === 'offline' ? undefined : deviceFill(s.colorToken)}
               data-status={s.status}
               aria-current={on ? 'page' : undefined}
               aria-label={s.unread > 0 ? t('workspace.shell.device_unread', { name: s.name, count: s.unread }) : s.name}

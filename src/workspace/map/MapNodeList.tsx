@@ -16,6 +16,7 @@ import { formatRelativeTime } from '../../utils/datetime';
 import { usePublicInstanceView } from '../../hooks/usePublicInstanceView';
 import { getDeviceRoleName } from '../../utils/deviceRole';
 import styles from './DeviceMap.module.css';
+import { deviceFill } from '../patterns/deviceFill';
 
 export interface MapNodeListProps {
   sourceId: string;
@@ -83,7 +84,7 @@ export function MapNodeRows({ sourceId, nodes, selectedId, hopsOf, onPick }: Map
           return (
             <li key={node.nodeNum}>
               <button type="button" className={styles.row} aria-current={selectedId === node.user?.id || undefined} onClick={() => onPick(node)}>
-                <span className={styles.avatar} style={{ background: avatarToken(`!${node.nodeNum.toString(16)}`) }} aria-hidden="true">
+                <span className={styles.avatar} style={deviceFill(avatarToken(`!${node.nodeNum.toString(16)}`))} aria-hidden="true">
                   {node.user?.shortName?.trim() || String(node.nodeNum).slice(-4)}
                 </span>
                 <span className={styles.rowText}>

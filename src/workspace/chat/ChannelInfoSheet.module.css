@@ -192,7 +192,7 @@ button.action {
   align-items: center;
   justify-content: center;
   background: var(--color-danger);
-  color: var(--color-bg);
+  color: var(--on-danger);
   font-size: 12px;
   font-weight: 700;
 }
@@ -214,7 +214,7 @@ button.action {
   border: 1px solid var(--color-error);
   border-radius: 8px;
   background: none;
-  color: var(--color-error);
+  color: var(--ws-error-text);
   font: inherit;
   font-weight: 600;
   cursor: pointer;

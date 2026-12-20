@@ -10,7 +10,8 @@ export default function DeviceTag({ sourceId }: { sourceId: string }) {
   const device = useShellDevices().sources.find((s) => s.id === sourceId);
   if (!device) return null;
   return (
-    <span className={styles.tag} style={{ color: device.colorToken }} title={device.name}>
+    <span className={styles.tag} title={device.name}>
+      <span className={styles.dot} style={{ background: device.colorToken }} aria-hidden="true" />
       {device.abbrev}
     </span>
   );

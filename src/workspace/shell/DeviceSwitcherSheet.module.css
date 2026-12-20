@@ -9,8 +9,8 @@
   justify-content: center;
   font-size: 13px;
   font-weight: 700;
-  /* Device colours are the chart hues, which every theme sets against --color-bg. */
-  color: var(--color-bg);
+  /* On a device colour, deviceFill() sets the text colour that goes with it. */
+  color: var(--color-text);
 }
 
 .plain {
@@ -66,7 +66,7 @@
 
 .check {
   display: flex;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 .badge {
@@ -76,7 +76,7 @@
   box-sizing: border-box;
   border-radius: 11px;
   background: var(--color-error);
-  color: var(--color-bg-sunken);
+  color: var(--on-error);
   font-size: 12px;
   font-weight: 700;
   display: flex;
@@ -85,7 +85,7 @@
 }
 
 .add {
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 .srOnly {

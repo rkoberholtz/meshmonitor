@@ -12,6 +12,7 @@ import { MESHMONITOR_WEBSITE_URL } from '../../components/SidebarFooter';
 import { useIsPhone } from '../shell/useIsPhone';
 import { DEVICE_TYPES } from './deviceInfo';
 import styles from './FirstRun.module.css';
+import { deviceFill } from '../patterns/deviceFill';
 
 export default function FirstRun() {
   const { t } = useTranslation();
@@ -37,7 +38,7 @@ export default function FirstRun() {
       <ul className={styles.types} aria-label={t('workspace.first_run.types')}>
         {DEVICE_TYPES.map(({ type, icon, tone }) => (
           <li key={type} className={styles.type}>
-            <span className={styles.typeIcon} style={{ background: `var(--device-${tone})` }} aria-hidden="true">
+            <span className={styles.typeIcon} style={deviceFill(`var(--device-${tone})`)} aria-hidden="true">
               <UiIcon name={icon} size={18} />
             </span>
             {t(`workspace.devices.type.${type}`)}

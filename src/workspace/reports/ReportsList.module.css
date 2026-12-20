@@ -52,7 +52,7 @@
   place-items: center;
   border-radius: 10px;
   background: var(--color-surface);
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 .itemText {
@@ -222,7 +222,7 @@ a.name:hover {
 
 .error {
   margin: 0;
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 .footnote {

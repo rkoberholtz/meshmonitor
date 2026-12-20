@@ -22,12 +22,12 @@
 
 .banner[data-tone='danger'] {
   border-color: var(--color-danger);
-  color: var(--color-danger);
+  color: var(--ws-danger-text);
 }
 
 .banner[data-tone='warning'] {
   border-color: var(--color-warning);
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
 }
 
 .banner[data-tone='caution'] {

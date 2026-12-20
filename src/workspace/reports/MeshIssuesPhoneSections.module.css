@@ -51,7 +51,7 @@
 
 .state[data-new] {
   border-color: var(--color-accent);
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 /* Today's bulk menu trigger in the section head: a phone-sized target. */
@@ -122,7 +122,7 @@
 .error {
   margin: 0;
   padding: 12px;
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 .open {

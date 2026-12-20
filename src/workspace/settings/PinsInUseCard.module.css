@@ -76,7 +76,7 @@
 
 .table tr[data-conflict] .pin,
 .table tr[data-conflict] td {
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 .note,
@@ -96,11 +96,11 @@
 }
 
 .warning {
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 .link {
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
   text-decoration: none;
 }
 

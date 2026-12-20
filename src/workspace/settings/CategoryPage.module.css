@@ -57,7 +57,7 @@
 }
 
 .pin[aria-pressed='true'] {
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
 }
 
 .bar .pin {
@@ -98,7 +98,7 @@
 
 /* The icon keeps the theme's warning hue; the words use the readable mix. */
 .notRead svg {
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
 }
 
 .viewOnly {
@@ -124,7 +124,7 @@
 .back {
   gap: 4px;
   padding: 0 8px;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
   font-size: 17px;
   text-decoration: none;
 }
@@ -223,7 +223,7 @@
 
 .tag[data-tone='on'] {
   background: var(--color-success);
-  color: var(--color-bg-sunken);
+  color: var(--on-success);
 }
 
 .note {
@@ -241,7 +241,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
   font: inherit;
   text-decoration: underline;
   cursor: pointer;

@@ -30,6 +30,7 @@ import TabBar, { type PhoneTab } from './TabBar';
 import type { WorkspaceSource } from './useWorkspaceSources';
 import styles from './PhoneShell.module.css';
 import { isMeshCoreMqttFedSourceType } from '../../utils/meshcoreSourceTypes';
+import { deviceFill } from '../patterns/deviceFill';
 
 const HEADER = 64;
 const TAB_BAR = 64;
@@ -149,7 +150,7 @@ export default function PhoneShell({ sources, openId, home, mode, phone, childre
                 onClick={() => setSwitcherOpen(true)}
               >
                 {source ? (
-                  <span className={styles.square} style={{ background: source.colorToken }}>{source.abbrev}</span>
+                  <span className={styles.square} style={deviceFill(source.colorToken)}>{source.abbrev}</span>
                 ) : (
                   <span className={`${styles.square} ${styles.plain}`}><UiIcon name="dashboard" size={22} /></span>
                 )}
@@ -185,7 +186,7 @@ export default function PhoneShell({ sources, openId, home, mode, phone, childre
                     key={s.id}
                     to={`/source/${encodeURIComponent(s.id)}`}
                     className={styles.square}
-                    style={{ background: s.colorToken }}
+                    style={deviceFill(s.colorToken)}
                     aria-label={s.dmUnread + s.replyUnread ? t('workspace.shell.device_unread', { name: s.name, count: s.dmUnread + s.replyUnread }) : s.name}
                   >
                     {s.abbrev}

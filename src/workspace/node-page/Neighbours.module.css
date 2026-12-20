@@ -39,7 +39,7 @@
   border: 1px solid var(--color-danger);
   border-radius: 8px;
   background: none;
-  color: var(--color-danger);
+  color: var(--ws-danger-text);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -79,7 +79,7 @@
   align-items: center;
   justify-content: center;
   background: var(--color-surface);
-  color: var(--color-bg);
+  color: var(--color-text);
   font-size: 12px;
   font-weight: 700;
 }

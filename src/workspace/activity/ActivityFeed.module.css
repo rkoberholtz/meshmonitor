@@ -151,19 +151,22 @@
   justify-content: center;
   border: 2px solid var(--color-bg);
   border-radius: 50%;
-  color: var(--color-bg-sunken);
+  color: var(--color-text);
 }
 
 .kind[data-kind='reply'] {
   background: var(--color-info);
+  color: var(--on-info);
 }
 
 .kind[data-kind='reaction'] {
   background: var(--color-warning);
+  color: var(--on-warning);
 }
 
 .kind[data-kind='mention'] {
   background: var(--color-accent-alt);
+  color: var(--on-accent-alt);
 }
 
 .headline {
@@ -235,7 +238,7 @@
   min-height: 44px;
   display: inline-flex;
   align-items: center;
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 .push {
@@ -248,7 +251,7 @@
 }
 
 .push a {
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 /* The sidebar header's bell (36 px, desktop). */

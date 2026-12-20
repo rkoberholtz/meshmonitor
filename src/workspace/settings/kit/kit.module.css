@@ -307,7 +307,7 @@
   padding: 2px 8px;
   border-radius: 6px;
   background: var(--color-warning);
-  color: var(--color-bg-sunken);
+  color: var(--on-warning);
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
@@ -371,7 +371,7 @@
 
 .segment[aria-checked='true'] {
   background: var(--color-accent);
-  color: var(--color-bg-sunken);
+  color: var(--color-accent-text);
 }
 
 .segment:disabled {

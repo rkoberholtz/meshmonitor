@@ -23,7 +23,7 @@
 .active {
   background: var(--color-accent);
   border-color: var(--color-accent);
-  color: var(--color-bg);
+  color: var(--color-accent-text);
 }
 
 .menu {
@@ -93,7 +93,7 @@
 .item[aria-checked='true'] .radio {
   border-color: var(--color-accent);
   background: var(--color-accent);
-  color: var(--color-bg);
+  color: var(--color-accent-text);
 }
 
 .text {

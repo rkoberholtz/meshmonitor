@@ -111,7 +111,7 @@
 }
 
 .chipCount {
-  opacity: 0.8;
+  font-weight: 400;
   font-size: 0.9em;
 }
 
@@ -360,7 +360,7 @@
 
 .star {
   width: 24px;
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
 }
 
 .node {
@@ -377,7 +377,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 10px;
-  color: var(--color-bg);
+  color: var(--color-text);
   font-size: 12px;
   font-weight: 700;
 }
@@ -400,7 +400,7 @@
 }
 
 .risk {
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 .id {
@@ -427,7 +427,7 @@
 
 .role[data-router] {
   background: var(--color-success);
-  color: var(--color-bg);
+  color: var(--on-success);
 }
 
 .battery {
@@ -500,7 +500,7 @@
 
 .fav {
   flex: none;
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
 }
 
 .time {

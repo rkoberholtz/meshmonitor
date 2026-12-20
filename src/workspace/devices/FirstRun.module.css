@@ -25,7 +25,7 @@
   align-items: center;
   justify-content: center;
   background: var(--color-surface);
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 .title {
@@ -79,7 +79,7 @@
   min-height: 52px;
   border-color: var(--color-accent);
   background: var(--color-accent);
-  color: var(--color-bg-sunken);
+  color: var(--color-accent-text);
   font-size: 18px;
 }
 
@@ -118,11 +118,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-bg);
+  color: var(--color-text);
 }
 
 .guide {
-  color: var(--color-accent);
+  color: var(--ws-accent-text);
 }
 
 /* A 44 px target on the phone. */

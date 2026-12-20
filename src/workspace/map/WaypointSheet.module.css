@@ -105,13 +105,13 @@
   align-items: flex-start;
   gap: 6px;
   font-size: 13px;
-  color: var(--color-warning);
+  color: var(--ws-warning-text);
 }
 
 .error {
   margin: 0;
   font-size: 13px;
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 .dangerTitle {
@@ -122,7 +122,7 @@
 
 .dangerTitle > svg {
   flex: none;
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 /* The waypoint popup's actions (15-07, 15-08). */
@@ -164,7 +164,7 @@
 
 .popupDanger {
   border-color: var(--color-error);
-  color: var(--color-error);
+  color: var(--ws-error-text);
 }
 
 .popupButton:disabled {
