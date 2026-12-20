@@ -25,7 +25,6 @@ import AclManager from '../remote/AclManager';
 import { HistoryPanel } from '../remote/ConsolePanels';
 import RepeaterConsoleCategory from '../remote/RepeaterConsoleCategory';
 import { useMeshCoreTarget } from '../remote/remoteTarget';
-import { useIsPhone } from '../../shell/useIsPhone';
 import { McPage } from './mcShared';
 import { useMcDevice } from './useMcDevice';
 import remote from '../remote/McRemote.module.css';
@@ -39,7 +38,6 @@ export default function ConsoleCategory(props: CategoryProps) {
 function LocalConsole({ sourceId }: { sourceId: string }) {
   const { t } = useTranslation();
   const d = useMcDevice();
-  const isPhone = useIsPhone();
   const bodyRef = useRef<CliConsoleBodyHandle | null>(null);
   const [danger, setDanger] = useState<{ command: string; send: () => Promise<void> } | null>(null);
   const deviceType = d.local?.advType;
@@ -57,7 +55,7 @@ function LocalConsole({ sourceId }: { sourceId: string }) {
 
   return (
     <McPage>
-      <div className={`${remote.columns} ${styles.console}`} data-phone={isPhone || undefined}>
+      <div className={`${remote.columns} ${styles.console}`}>
         <section className={remote.console} aria-label={t('meshcore.localConsole.title', 'Device console')}>
           <div className={remote.panelHead}>
             <h2 className={remote.heading}>{t('meshcore.remoteConsole.quick_actions', 'Quick actions')}</h2>

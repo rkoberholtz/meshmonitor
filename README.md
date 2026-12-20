@@ -45,7 +45,7 @@ Most of it is in the **Workspace** layout (You › Layout). [See every differenc
 - **MeshCore map:** the same layout as the Meshtastic map: the nodes on the map listed beside it, one Layers button with every map option in folding groups, and the zoom and map buttons at the bottom right.
 - **MeshCore messages:** a contact's messages use the channel page's layout, with the list of conversations beside them. Paths, telemetry and remote admin are on the contact's node page, one tap away.
 - **Security:** one row for every node that needs a look, with its problem and actions, and a filter by issue.
-- **Device setup:** the settings list shows what each group holds, which modules are on, and how many edits are waiting. Reload and Import or export are at the top.
+- **Device setup:** the settings list shows what each group holds, which modules are on, and how many edits are waiting. Reload and Import or export are at the top. Every page is a single column.
 - **Automation:** all the built-in automations stay listed beside the open one, with On or Off for each. A Tokens button lists what a message can contain.
 - **Packet Monitor:** MeshCore has the same controls as Meshtastic: search, type buttons, Columns, and one Filters button that shows how many filters are in use.
 - **MeshCore channel settings:** the list uses the whole width of the page.

@@ -42,7 +42,6 @@ import OneTimeReveal from '../../patterns/OneTimeReveal';
 import SendsLine from '../../patterns/SendsLine';
 import type { CategoryProps } from '../../settings/categories';
 import { useSettingsHeader } from '../../settings/settingsDock';
-import { useIsPhone } from '../../shell/useIsPhone';
 import { McDock, McPage } from './mcShared';
 import { useMcDevice } from './useMcDevice';
 import { useLocalRepeater } from './localRepeater';
@@ -53,7 +52,6 @@ type Danger = 'reboot' | 'powerOff' | 'restore' | 'factoryReset';
 
 export default function MaintenanceCategory({ sourceId }: CategoryProps) {
   const d = useMcDevice();
-  const isPhone = useIsPhone();
   useSettingsHeader({ scope: d.deviceName });
   const notCompanionOnly = ![2, 3].includes(d.local?.advType ?? 1);
   const showBackups = d.canReadConfig && !d.isRepeater && notCompanionOnly;
@@ -61,7 +59,7 @@ export default function MaintenanceCategory({ sourceId }: CategoryProps) {
   return (
     <McPage>
       {d.isCompanion && <ContactList sourceId={sourceId} />}
-      <div className={styles.twoUp} data-phone={isPhone || undefined}>
+      <div className={styles.twoUp}>
         <NodePurge sourceId={sourceId} />
         {showBackups && <Backups sourceId={sourceId} />}
       </div>

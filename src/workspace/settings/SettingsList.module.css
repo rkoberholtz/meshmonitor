@@ -443,3 +443,8 @@
   font-size: 13px;
   font-weight: 700;
 }
+
+/* Its own page is open: the highlight's text, not the heading's grey. */
+.row[data-heading][aria-current='page'] {
+  color: var(--color-accent-text);
+}

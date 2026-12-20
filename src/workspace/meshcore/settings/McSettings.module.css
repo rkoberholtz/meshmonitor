@@ -589,16 +589,11 @@
   min-width: 0;
 }
 
-/* Maintenance (8-10): Node database and Backups side by side. */
+/* Maintenance: Node database, then Backups. */
 .twoUp {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-}
-
-.twoUp[data-phone] {
   grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
 }
 
 .backups {

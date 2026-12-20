@@ -8,7 +8,7 @@
 /* Desktop: two columns of cards (12-13). */
 .columns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 0 24px;
   align-items: start;
 }

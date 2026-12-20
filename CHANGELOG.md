@@ -26,11 +26,13 @@ Changes in this fork, on top of upstream 4.18.4-rc1.
 - Workspace: Global Settings pages are organized by subject. General holds only the layout and landing page; Meshtastic, MeshCore and Reticulum have pages of their own; every "how long to keep" setting is on Storage & cleanup. Integrations, Background jobs and Security & privacy are gone; their old addresses lead to the new pages. No setting, value or permission changed.
 - Workspace: the Global Settings list shows the open page's sections under it. Press one to jump to it, or the arrow to fold them away.
 - Workspace: the You › Preferences pages and Help & about are one column.
+- Workspace: every Device Configuration page is one column, for Meshtastic and MeshCore.
 - Workspace: every Global Settings page is one column. A channel key's or embed profile's form takes the list's place while it is open.
 - Workspace: with the labelled menu, Automation Engine, Users and Audit Log are in Global Settings, Overview is at the top of the menu, and the device list opens at its button.
 - This fork's own container image, `ghcr.io/rkoberholtz/meshmonitor`, for amd64 and arm64. The in-app update check is off by default in it, because that check follows upstream's releases.
 
 ### Fixed
+- Workspace: in the device settings list, Device, Modules and Maintenance are readable while their own page is open.
 - Workspace: a Meshtastic device's Info page opens when the radio has no voltage, position or device statistics to report, instead of showing an error.
 - Workspace: a Meshtastic device's Channels opens the channel last used, or the first one, instead of the Classic page.
 - Workspace: the Automation pages' save bar sits at the bottom edge of the page.

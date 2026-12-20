@@ -10,7 +10,7 @@
  * The ☆ in the header (Task 5.4) pins a category to the list's Pinned group.
  *
  * - Device: each hardware category with what it holds now and today's restart
- *   rule for the firmware (configRebootRules), beside the pins in use (Task 5.6).
+ *   rule for the firmware (configRebootRules), then the pins in use (Task 5.6).
  * - Modules: the modules this firmware has, A–Z, with On/Off; the others fold
  *   into one row ("N not on this firmware" on desktop, "Hidden: … Why?" on
  *   phone) that still opens them.
@@ -20,7 +20,7 @@
  * that reads from it opens with Read from node; its rows show once it was read.
  * Summaries and On/Off tags show only for what was read.
  */
-import { Suspense, lazy, useState, type CSSProperties } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { UiIcon, type UiIconName } from '../../components/icons';
@@ -231,7 +231,6 @@ function Tag({ children, tone }: { children: string; tone?: 'on' }) {
 
 function GroupIndex({ base, group, items }: { base: string; group: CategoryGroup; items: CategoryDef[] }) {
   const { t } = useTranslation();
-  const isPhone = useIsPhone();
   const config = useSharedDeviceConfig();
   const state = config && !config.state.loading ? config.state : undefined;
   const firmware = state?.localFirmwareVersion;
@@ -244,7 +243,7 @@ function GroupIndex({ base, group, items }: { base: string; group: CategoryGroup
   };
   const device = group === 'device';
   const categories = (
-    <div className={styles.column}>
+    <div>
       <h2 className={styles.heading} id="settings-index-heading">{t('workspace.settings.categories')}</h2>
       <ul className={styles.list} aria-labelledby="settings-index-heading">
         {items.map((c) => {
@@ -272,23 +271,16 @@ function GroupIndex({ base, group, items }: { base: string; group: CategoryGroup
         {device ? t('workspace.settings.device_scope', { count: items.length }) : t('workspace.settings.on_radio')}
       </p>
       {device ? (
-        <div className={styles.split} data-phone={isPhone || undefined}>
+        <>
           {categories}
-          {state && !remote && (
-            <div className={styles.side}>
-              <PinsInUseCard state={state} base={base} />
-            </div>
-          )}
-        </div>
+          {state && !remote && <PinsInUseCard state={state} base={base} />}
+        </>
       ) : (
         categories
       )}
     </>
   );
 }
-
-/** Two columns read down, A–Z (12-07). */
-const columns = (n: number) => ({ '--rows': Math.ceil(n / 2) }) as CSSProperties;
 
 function ModulesIndex({ base, modules }: { base: string; modules: CategoryDef[] }) {
   const { t } = useTranslation();
@@ -324,7 +316,7 @@ function ModulesIndex({ base, modules }: { base: string; modules: CategoryDef[] 
         {t('workspace.settings.modules_scope', { supported: shown.length, total: sorted.length })}
       </p>
       <h2 className={styles.heading} id="settings-modules-heading">{t('workspace.settings.supported')}</h2>
-      <ul className={styles.list} data-columns={!isPhone || undefined} style={columns(shown.length)} aria-labelledby="settings-modules-heading">
+      <ul className={styles.list} aria-labelledby="settings-modules-heading">
         {rows(shown)}
       </ul>
       {hidden.length > 0 &&
@@ -348,7 +340,7 @@ function ModulesIndex({ base, modules }: { base: string; modules: CategoryDef[] 
             <span className={styles.foldAction}>{t(showHidden ? 'workspace.settings.hide' : 'workspace.settings.show')}</span>
           </button>
         ))}
-      {showHidden && <ul className={styles.list} data-columns={!isPhone || undefined} style={columns(hidden.length)} aria-label={t('workspace.settings.modules_hidden_count', { count: hidden.length })}>{rows(hidden)}</ul>}
+      {showHidden && <ul className={styles.list} aria-label={t('workspace.settings.modules_hidden_count', { count: hidden.length })}>{rows(hidden)}</ul>}
     </>
   );
 }
