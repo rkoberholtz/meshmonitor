@@ -29,6 +29,7 @@ Most of it is in the **Workspace** layout (You › Layout). [See every differenc
 - **Security:** one row for every node that needs a look, with its problem and actions, and a filter by issue.
 - **Device setup:** the settings list shows what each group holds, which modules are on, and how many edits are waiting. Reload and Import or export are at the top.
 - **Automation:** all the built-in automations stay listed beside the open one, with On or Off for each. A Tokens button lists what a message can contain.
+- **Packet Monitor:** MeshCore has the same controls as Meshtastic: search, type buttons, Columns, and one Filters button that shows how many filters are in use.
 - **MeshCore channel settings:** the list uses the whole width of the page.
 - **Page titles:** one size, starting at one height.
 - **Global Settings:** one name instead of two, pages organized by subject (radio networks, map, access, data, connected services) in a single column with their sections in the list, a Find a setting button, and live examples of the time and date formats.
@@ -92,6 +93,12 @@ Sample data. The light theme pictures use the device icons.
 | Before | After |
 | --- | --- |
 | <img src="docs/images/fork/automation-before.webp" alt="Auto Acknowledge, before"> | <img src="docs/images/fork/automation-after.webp" alt="Auto Acknowledge, after"> |
+
+**MeshCore Packet Monitor**
+
+| Before | After |
+| --- | --- |
+| <img src="docs/images/fork/packets-before.webp" alt="The MeshCore Packet Monitor, before"> | <img src="docs/images/fork/packets-after.webp" alt="The MeshCore Packet Monitor, after"> |
 
 **MeshCore channel settings**
 
