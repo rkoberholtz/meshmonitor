@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 Changes in this fork, on top of upstream 4.18.4-rc1.
 
 ### Added
+- Workspace: on a phone, the channel list and the device switcher drop down from under the header that opened them, instead of rising from the bottom of the screen. An upward swipe on the bar at their foot closes them; Close, Esc and a tap outside still do. Every other panel still opens from the bottom.
 - Workspace: the MeshCore map has the Meshtastic map's layout: the nodes on the map listed beside it, every map option in the Layers drawer, and search that filters the list and the map together.
 - Workspace: MeshCore direct messages have the channel page's layout, with the conversations listed beside them. Message a node lists the contacts that can receive one; repeaters and room servers are in Nodes.
 - Workspace: the MeshCore Packet Monitor has the same controls as the Meshtastic one: search and type buttons above the table, a Columns picker, and the other filters, Grouped and Charts in Filters. The Filters button shows how many are in use.

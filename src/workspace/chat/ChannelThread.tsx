@@ -516,7 +516,7 @@ function ChannelThread({ channel, view: page, deviceName }: ChannelThreadProps) 
         }}
         actions={isPhone ? menuActions : undefined}
       />
-      <Sheet open={pickerOpen} onClose={() => setPickerOpen(false)} title={t('channels.title')}>
+      <Sheet open={pickerOpen} side="top" onClose={() => setPickerOpen(false)} title={t('channels.title')}>
         <ChannelList sourceId={sourceId ?? ''} sourceType={sourceType ?? ''} onNavigate={() => setPickerOpen(false)} large />
       </Sheet>
       {messageActions.sheets}

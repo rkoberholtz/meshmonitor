@@ -85,6 +85,11 @@ describe('c-home-e2-switcher', () => {
     expect(rowNames(sheet)).toEqual(['Overview', 'Station G2', 'Heltec MeshCore', 'Reticulum node', 'Athens MQTT']);
   });
 
+  it('drops down from the header rather than up from the bottom', async () => {
+    renderShell(`/source/${SOURCE_IDS.g2}/channels`);
+    expect(await openSwitcher()).toHaveAttribute('data-side', 'top');
+  });
+
   it('a device row opens the device and closes the sheet', async () => {
     renderShell('/overview');
     const sheet = await openSwitcher();

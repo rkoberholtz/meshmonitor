@@ -215,6 +215,7 @@ export default function PhoneShell({ sources, openId, home, mode, phone, childre
           sources={sources}
           openId={openId}
           overviewActive={pageTabs ? null : mode === 'overview'}
+          side="top"
         />
         )}
       </div>

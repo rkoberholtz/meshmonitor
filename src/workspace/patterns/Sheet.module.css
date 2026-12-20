@@ -55,6 +55,32 @@
   padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
 
+/* A picker opened from a header drops down from under it (top set inline from the opener). */
+.sheet[data-side='top'] {
+  left: 0;
+  right: 0;
+  max-height: min(85dvh, calc(100dvh - var(--sheet-top, 0px) - 24px));
+  border-top: 0;
+  border-radius: 0 0 20px 20px;
+  padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--color-bg-sunken) 60%, transparent);
+}
+
+/* Opened with nothing above it: its head clears the status bar. */
+.sheet[data-side='top'][data-at-top] {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* The grip a top sheet is swiped up by: a full-width strip, so a thumb finds it. */
+.grip {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  padding-bottom: 10px;
+  touch-action: none;
+  cursor: grab;
+}
+
 .handle {
   flex: none;
   align-self: center;
