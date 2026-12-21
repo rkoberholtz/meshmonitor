@@ -9095,6 +9095,8 @@
   "workspace.menu.show_dms": "Show conversations",
   "workspace.menu.hide_rooms": "Hide rooms",
   "workspace.menu.show_rooms": "Show rooms",
+  "workspace.menu.hide_settings": "Hide settings",
+  "workspace.menu.show_settings": "Show settings",
   "workspace.meshcore.reorder": "Reorder…",
   "workspace.meshcore.reorder_title": "Your own order",
   "workspace.meshcore.channels_menu": "Channel list options",

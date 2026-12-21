@@ -435,3 +435,74 @@
 .row[aria-current='page'] .state {
   color: inherit;
 }
+
+/* Under Device Configuration in the main menu: the menu scrolls, not the list. */
+.frame[data-variant='menu'] .body {
+  flex: none;
+  overflow: visible;
+  padding: 0 0 4px;
+}
+
+.frame[data-variant='menu'] .search {
+  margin: 4px 0 0;
+}
+
+.frame[data-variant='menu'] .section {
+  margin-top: 6px;
+}
+
+/* A group heading that folds its pages (menu only). */
+.groupToggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.groupToggle:hover {
+  color: var(--color-text);
+}
+
+.groupToggle:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* The column's fold button (beside the labelled menu), at the end of its head. */
+.fold {
+  flex: none;
+  margin-left: auto;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.fold:hover {
+  background: var(--color-surface);
+}
+
+.fold:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.frame[data-variant='menu'] .picker {
+  margin: 4px 0 0;
+}

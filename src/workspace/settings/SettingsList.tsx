@@ -12,6 +12,9 @@
  *
  * - `sidebar`: the desktop sidebar in settings mode, headed "← <Device> / Settings".
  * - `page`: the phone list page, headed "‹ Home  <Device>".
+ * - `menu`: under Device Configuration in the labelled main menu, with no head
+ *   (the entry is one). Each group folds: the open page's group and Pinned
+ *   start open, the rest closed; search results are never folded.
  *
  * An admin on a Meshtastic radio picks what the settings configure under the
  * head ("Configuring This radio ▾", Task 5.9). On a remote node the list is
@@ -115,14 +118,16 @@ export interface SettingsListProps {
   sourceId: string;
   sourceName: string;
   sourceType: string;
-  variant: 'sidebar' | 'page';
+  variant: 'sidebar' | 'page' | 'menu';
   /** Under the device's name (its advert buttons). */
   underHead?: ReactNode;
   /** Called after a row is followed (closes the drawer). */
   onNavigate?: () => void;
+  /** `sidebar` beside the labelled menu: puts the list back in the menu (its fold button). */
+  onFold?: () => void;
 }
 
-export default function SettingsList({ sourceId, sourceName, sourceType, variant, onNavigate, underHead }: SettingsListProps) {
+export default function SettingsList({ sourceId, sourceName, sourceType, variant, onNavigate, underHead, onFold }: SettingsListProps) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const { hasPermission, authStatus } = useAuth();
@@ -222,7 +227,8 @@ export default function SettingsList({ sourceId, sourceName, sourceType, variant
         return { section, rows };
       });
 
-  const sidebar = variant === 'sidebar';
+  const sidebar = variant !== 'page';
+  const inMenu = variant === 'menu';
   const tokens = tokenize(query);
   const found = categories
     .filter((c) => matchesQuery(`${t(c.labelKey)} ${keywords.get(c.id) ?? ''}`, tokens))
@@ -235,7 +241,7 @@ export default function SettingsList({ sourceId, sourceName, sourceType, variant
   const Root = sidebar ? 'div' : 'main';
   return (
     <Root className={styles.frame} data-variant={variant}>
-      <div className={sidebar ? styles.head : `${bar.bar} ${styles.head}`}>
+      {!inMenu && <div className={sidebar ? styles.head : `${bar.bar} ${styles.head}`}>
         {sidebar ? (
           <Link to={device} className={styles.back} data-testid="settings-back" onClick={onNavigate}>
             <UiIcon name="back" size={20} />
@@ -253,7 +259,12 @@ export default function SettingsList({ sourceId, sourceName, sourceType, variant
             <h1 className={`${bar.title} ${styles.pageTitle}`}>{sourceName}</h1>
           </>
         )}
-      </div>
+        {sidebar && onFold && (
+          <button type="button" className={styles.fold} onClick={onFold} aria-label={t('workspace.menu.fold_list')} title={t('workspace.menu.fold_list')}>
+            <UiIcon name="panelLeftClose" size={18} />
+          </button>
+        )}
+      </div>}
       {underHead}
       {canPick && (
         <div className={styles.picker}>
@@ -296,7 +307,7 @@ export default function SettingsList({ sourceId, sourceName, sourceType, variant
           </>
         ) : (
           <>
-            <Section title={t('workspace.settings.pinned')} rows={pinned} sidebar={sidebar} onNavigate={onNavigate} />
+            <Section title={t('workspace.settings.pinned')} rows={pinned} sidebar={sidebar} onNavigate={onNavigate} fold={inMenu ? 'open' : undefined} />
             <Section
               title={
                 remote.node
@@ -308,9 +319,10 @@ export default function SettingsList({ sourceId, sourceName, sourceType, variant
               count={reticulum}
               note={reticulum && !sidebar ? t('workspace.reticulum.settings.rnode_note') : undefined}
               onNavigate={onNavigate}
+              fold={inMenu ? 'closed' : undefined}
             />
             {sections.map((s) => (
-              <Section key={s.section} title={t(`workspace.settings.section.${s.section}`)} rows={s.rows} sidebar={sidebar} onNavigate={onNavigate} />
+              <Section key={s.section} title={t(`workspace.settings.section.${s.section}`)} rows={s.rows} sidebar={sidebar} onNavigate={onNavigate} fold={inMenu ? 'closed' : undefined} />
             ))}
             <Section
               title={t('workspace.settings.in_meshmonitor')}
@@ -318,6 +330,7 @@ export default function SettingsList({ sourceId, sourceName, sourceType, variant
               sidebar={sidebar}
               note={reticulum && !sidebar ? t('workspace.reticulum.settings.global_note') : undefined}
               onNavigate={onNavigate}
+              fold={inMenu ? 'closed' : undefined}
             />
             {remote.session && (
               // A MeshCore target's admin session (board 8-06).
@@ -341,18 +354,41 @@ export default function SettingsList({ sourceId, sourceName, sourceType, variant
  * "View only" beside the group when the viewer may only look at all of it, else beside each such row.
  * `count`: the phone list page says how many pages the group holds (8-22: "On the radio · 12").
  */
-function Section({ title, rows, sidebar, count, note, onNavigate }: { title: string; rows: Row[]; sidebar: boolean; count?: boolean; note?: string; onNavigate?: () => void }) {
+function Section({ title, rows, sidebar, count, note, onNavigate, fold }: {
+  title: string;
+  rows: Row[];
+  sidebar: boolean;
+  count?: boolean;
+  note?: string;
+  onNavigate?: () => void;
+  /** In the main menu the group folds: how it starts (the open page's group is always open). */
+  fold?: 'open' | 'closed';
+}) {
   const { t } = useTranslation();
   const id = useId();
+  const hasActive = rows.some((r) => r.active);
+  const [open, setOpen] = useState(fold !== 'closed' || hasActive);
+  // Following a link into a folded group opens it.
+  useEffect(() => {
+    if (hasActive) setOpen(true);
+  }, [hasActive]);
   if (rows.length === 0) return null;
   const viewOnly = rows.every((r) => r.readOnly);
+  const shown = !fold || open;
   return (
     <section className={styles.section}>
       <h2 className={styles.sectionTitle}>
-        <span id={id}>{count && !sidebar ? `${title} · ${rows.length}` : title}</span>
+        {fold ? (
+          <button type="button" className={styles.groupToggle} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+            <span id={id}>{title}</span>
+            <UiIcon name={open ? 'chevronDown' : 'chevronRight'} size={14} />
+          </button>
+        ) : (
+          <span id={id}>{count && !sidebar ? `${title} · ${rows.length}` : title}</span>
+        )}
         {viewOnly && <span className={styles.viewOnly}>{t('workspace.settings.view_only')}</span>}
       </h2>
-      <ul className={styles.list} aria-labelledby={id}>
+      {shown && <ul className={styles.list} aria-labelledby={id}>
         {rows.map((r) => (
           <li key={r.key}>
             <Link
@@ -383,8 +419,8 @@ function Section({ title, rows, sidebar, count, note, onNavigate }: { title: str
             </Link>
           </li>
         ))}
-      </ul>
-      {note && (
+      </ul>}
+      {note && shown && (
         <p className={styles.note}>
           <UiIcon name="info" size={16} />
           <span>{note}</span>

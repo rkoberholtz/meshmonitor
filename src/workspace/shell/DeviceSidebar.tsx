@@ -67,9 +67,11 @@ interface DeviceSidebarProps {
   onNavigate?: () => void;
   /** Opens message search for this device; null where the viewer cannot search it. */
   onSearch?: (() => void) | null;
+  /** Settings beside the labelled menu: puts the list back under Device Configuration. */
+  onFold?: () => void;
 }
 
-export default function DeviceSidebar({ mode, source, onNavigate, onSearch }: DeviceSidebarProps) {
+export default function DeviceSidebar({ mode, source, onNavigate, onSearch, onFold }: DeviceSidebarProps) {
   const { t } = useTranslation();
   const tab = useDeviceTab(source);
   // The labelled menu has them under the device already.
@@ -99,7 +101,7 @@ export default function DeviceSidebar({ mode, source, onNavigate, onSearch }: De
   if (mode === 'settings') {
     return (
       <aside className={styles.sidebar} aria-label={source.name}>
-        <SettingsList sourceId={source.id} sourceName={source.name} sourceType={source.type} variant="sidebar" onNavigate={onNavigate} underHead={navMenu ? undefined : <AdvertRow source={source} />} />
+        <SettingsList sourceId={source.id} sourceName={source.name} sourceType={source.type} variant="sidebar" onNavigate={onNavigate} onFold={onFold} underHead={navMenu ? undefined : <AdvertRow source={source} />} />
       </aside>
     );
   }
