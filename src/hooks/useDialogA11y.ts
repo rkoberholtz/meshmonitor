@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type React from 'react';
+import { lockBodyScroll } from '../utils/bodyScrollLock';
 
 /**
  * Accessibility behaviors for mount-rendered dialogs (the `mcpm-*`/`mqpm-*`
@@ -31,10 +32,9 @@ export function useDialogA11y(onClose: () => void): {
   useEffect(() => {
     const node = contentRef.current;
     if (!node?.contains(document.activeElement)) node?.focus();
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlock = lockBodyScroll();
     return () => {
-      document.body.style.overflow = originalOverflow;
+      unlock();
       // Still in the document: StrictMode's dev re-run, not a close, so focus stays inside.
       if (!node?.isConnected) opener?.focus?.();
     };

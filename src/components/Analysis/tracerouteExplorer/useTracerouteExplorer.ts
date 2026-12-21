@@ -27,6 +27,7 @@ import {
 } from './explorerModel';
 import type { LineMode } from './ExplorerMap';
 import type { GroupMode } from './ExplorerTable';
+import { lockBodyScroll } from '../../../utils/bodyScrollLock';
 
 export type ViewMode = 'table' | 'split' | 'map';
 
@@ -150,11 +151,10 @@ export function useTracerouteExplorer() {
       if (e.key === 'Escape') setFull(false);
     };
     document.addEventListener('keydown', onKey);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlock = lockBodyScroll();
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prevOverflow;
+      unlock();
     };
   }, [full]);
 

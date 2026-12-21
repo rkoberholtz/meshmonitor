@@ -70,6 +70,7 @@ Most of it is in the **Workspace** layout (You › Layout). [See every differenc
 - A Meshtastic device's Info page opens when its radio reports no voltage, instead of showing an error.
 - A device's Channels opens the channel you last used, instead of the Classic page.
 - On phones, warnings and the traceroute picker no longer run over or off their cards.
+- With two dialogs or sheets open at once, closing them no longer leaves the page unable to scroll until the app is restarted.
 - [The changelog](CHANGELOG.md) lists every change.
 
 ### Before and after
