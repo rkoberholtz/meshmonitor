@@ -60,7 +60,7 @@ describe('8-09-channels', () => {
     fireEvent.click(screen.getByRole('button', { name: /Add channel/ }));
     const name = await screen.findByLabelText('Name');
     fireEvent.change(name, { target: { value: '#coast' } });
-    expect(screen.getAllByText('Sends nothing on the mesh · writes the channel to the radio').length).toBeGreaterThan(0);
+    expect(screen.queryAllByText('Sends nothing on the mesh · writes the channel to the radio')).toHaveLength(0);
     fireEvent.click(screen.getByRole('button', { name: 'Save to device' }));
     await waitFor(() => expect(log.writes.filter((w) => w.method === 'PUT')).toHaveLength(1));
     const put = log.writes.find((w) => w.method === 'PUT')!;

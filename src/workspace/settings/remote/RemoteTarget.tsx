@@ -22,7 +22,6 @@ import type { ConfigSaveSection, DeviceConfigSaves } from '../../../hooks/device
 import { useTxStatus } from '../../../hooks/useTxStatus';
 import { appBasename } from '../../../init';
 import ConfirmSheet from '../../patterns/ConfirmSheet';
-import SendsLine from '../../patterns/SendsLine';
 import { CATEGORIES, categoryById } from '../categories';
 import RadioSaveBar from '../RadioSaveBar';
 import { DeviceConfigContext } from '../sharedDeviceConfig';
@@ -136,7 +135,6 @@ export default function RemoteTarget({ sourceId, node, nodes, showBar, guard, ch
             body={
               <>
                 {body.map((p) => <p key={p} className={pages.para}>{p}</p>)}
-                <SendsLine>{t('workspace.settings.remote.sends_admin_packet', { name: node.longName })}</SendsLine>
               </>
             }
             confirmLabel={t('workspace.settings.remote.send')}

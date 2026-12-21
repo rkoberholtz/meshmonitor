@@ -68,7 +68,7 @@ describe('5-04-link-profile', () => {
     expect(within(menu).getAllByRole('menuitemradio').map((i) => i.getAttribute('aria-label'))).toEqual([
       'Measure', 'Link Profile', 'Site Planner', 'Add Waypoint', 'Add Local Marker',
     ]);
-    expect(within(menu).getByText('Sends a waypoint on the channel you pick · Virtual sends nothing')).toBeInTheDocument();
+    expect(within(menu).queryByText('Sends a waypoint on the channel you pick · Virtual sends nothing')).toBeNull();
   });
 
   it('one tool at a time: picking another turns the first off', async () => {
@@ -103,7 +103,7 @@ describe('5-04-link-profile', () => {
     expect(await screen.findByText('Click the map to place the waypoint. Nothing is sent until you save.')).toBeInTheDocument();
     fireEvent.click(document.querySelector('.leaflet-container')!, { clientX: 300, clientY: 200 });
     const sheet = await screen.findByRole('dialog', { name: 'New waypoint' }, { timeout: 5000 });
-    expect(within(sheet).getByText(/^Sends 1 waypoint on /)).toBeInTheDocument();
+    expect(within(sheet).queryByText(/^Sends 1 waypoint on /)).toBeNull();
     expect(within(sheet).getByRole('button', { name: 'Create' })).toBeInTheDocument();
     expect(vi.mocked(fetch).mock.calls.filter(([, i]) => (i?.method ?? 'GET') !== 'GET')).toEqual([]);
   });
@@ -113,6 +113,6 @@ describe('5-04-link-profile', () => {
     fireEvent.click(item(await openTools(), 'Add Local Marker'));
     fireEvent.click(document.querySelector('.leaflet-container')!, { clientX: 300, clientY: 200 });
     const sheet = await screen.findByRole('dialog', { name: 'New local marker' }, { timeout: 5000 });
-    expect(within(sheet).getByText('Sends nothing on the mesh')).toBeInTheDocument();
+    expect(within(sheet).queryByText('Sends nothing on the mesh')).toBeNull();
   });
 });

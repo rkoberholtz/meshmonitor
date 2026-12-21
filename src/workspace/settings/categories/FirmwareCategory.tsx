@@ -25,7 +25,6 @@ import { useSource } from '../../../contexts/SourceContext';
 import { appBasename } from '../../../init';
 import { getHardwareModelName } from '../../../utils/hardwareModel';
 import ConfirmSheet from '../../patterns/ConfirmSheet';
-import SendsLine from '../../patterns/SendsLine';
 import Sheet from '../../patterns/Sheet';
 import { useIsPhone } from '../../shell/useIsPhone';
 import SettingGroup from '../kit/SettingGroup';
@@ -288,7 +287,6 @@ function FirmwarePage() {
             </ul>
           )}
           <div className={styles.footnote}>
-            <SendsLine>{t('workspace.settings.maintenance.wizard_sends', { device: sourceName })}</SendsLine>
           </div>
         </SettingGroup>
       )}
@@ -313,7 +311,7 @@ function FirmwarePage() {
         )}
       </SettingGroup>
 
-      {wizardOpen && <Wizard fw={fw} status={effectiveStatus!} device={sourceName ?? ''} />}
+      {wizardOpen && <Wizard fw={fw} status={effectiveStatus!} />}
 
       <ConfirmSheet
         open={restore !== null}
@@ -321,7 +319,6 @@ function FirmwarePage() {
         body={
           <>
             <p className={pages.para}>{t('workspace.settings.maintenance.firmware_restore_body')}</p>
-            <SendsLine>{t('workspace.settings.savebar.sends_nothing')}</SendsLine>
           </>
         }
         confirmLabel={t('firmware.restore_backup', 'Restore')}
@@ -341,7 +338,7 @@ function FirmwarePage() {
 type Firmware = ReturnType<typeof useFirmwareUpdate>;
 
 /** The wizard as today's, in the docked Sheet: steps, notes, logs, and today's buttons for each state. */
-function Wizard({ fw, status, device }: { fw: Firmware; status: UpdateStatus; device: string }) {
+function Wizard({ fw, status }: { fw: Firmware; status: UpdateStatus }) {
   const { t } = useTranslation();
   const isPhone = useIsPhone();
   // Escape, the backdrop and Close only hide the sheet (Ruling CR); the update runs on. A new step shows it again.
@@ -369,7 +366,6 @@ function Wizard({ fw, status, device }: { fw: Firmware; status: UpdateStatus; de
         title={status.targetVersion ? t('workspace.settings.maintenance.install_title', { version: status.targetVersion }) : t('firmware.update_wizard', 'Firmware Update')}
       >
         <div className={styles.wizard} data-phone={isPhone || undefined}>
-          <SendsLine>{t('workspace.settings.maintenance.wizard_sends', { device })}</SendsLine>
 
           <ol className={styles.steps}>
             {STEP_ORDER.map((s, i) => {

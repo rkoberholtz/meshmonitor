@@ -14,8 +14,7 @@
     "This wipes:",
     "Type G2 to confirm",
     "It cannot be undone",
-    "Cancel",
-    "Sends nothing on the mesh"
+    "Cancel"
   ],
   "absent": [],
   "source": "checks/s17.json"

@@ -31,7 +31,6 @@ import {
 } from '../../components/MQTT/useSavedBrokerPresetEditor';
 import type { SavedBrokerPreset } from '../../hooks/useMqttBrokerPresets';
 import type { BrokerPresetDialogsProps } from '../../components/MQTT/brokerPresetDialogsContext';
-import SendsLine from '../patterns/SendsLine';
 import Sheet from '../patterns/Sheet';
 import { useIsPhone } from '../shell/useIsPhone';
 import styles from './BrokerPresetsSheet.module.css';
@@ -178,7 +177,6 @@ function ManagePresetsSheet({ open, onClose, presets }: { open: boolean; onClose
       title={t('mqtt_presets.saved.manage_title', 'Saved broker presets')}
       footer={
         <div className={styles.foot} data-phone={phone}>
-          <SendsLine>{t('workspace.broker_presets.manage_sends')}</SendsLine>
           <div className={styles.actions}>
             <button type="button" className={`${styles.button} ${styles.wide}`} onClick={onClose}>
               {t('common.close', 'Close')}
@@ -268,7 +266,6 @@ function FormFooter({ phone, onCancel, onSave, canSave, testId }: { phone?: true
           {t('mqtt_presets.saved.save_button', 'Save preset')}
         </button>
       </div>
-      <SendsLine>{t('workspace.settings.savebar.sends_nothing')}</SendsLine>
     </div>
   );
 }

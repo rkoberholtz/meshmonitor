@@ -26,7 +26,6 @@ import { UiIcon } from '../../../components/icons';
 import { useToast } from '../../../components/ToastContainer';
 import { FactoryResetWipeList } from '../../../components/shared/config/FactoryResetWipeList';
 import { useAuth } from '../../../contexts/AuthContext';
-import { useSource } from '../../../contexts/SourceContext';
 import { usePoll } from '../../../hooks/usePoll';
 import { useCachedSourceStatus } from '../../../hooks/useDashboardData';
 import apiService from '../../../services/api';
@@ -34,7 +33,6 @@ import { isTxDisabledError } from '../../../utils/txDisabled';
 import { mqttRootErrorMessage } from '../../../components/MQTT/mqttRootApiError';
 import ConfirmSheet from '../../patterns/ConfirmSheet';
 import DangerZone from '../../patterns/DangerZone';
-import SendsLine from '../../patterns/SendsLine';
 import StateView from '../../patterns/StateView';
 import { useSharedDeviceConfig } from '../sharedDeviceConfig';
 import { useRemoteTarget } from '../remote/useRemoteTarget';
@@ -73,7 +71,6 @@ export function DangerBody({ sourceId, target, readOnly }: CategoryProps) {
   const { t } = useTranslation();
   const { showToast } = useToast();
   const { authStatus } = useAuth();
-  const { sourceName } = useSource();
   const isAdmin = authStatus?.user?.isAdmin === true;
   const config = useSharedDeviceConfig();
   // Today's fallback word when the node has no short name: its node id.
@@ -109,10 +106,6 @@ export function DangerBody({ sourceId, target, readOnly }: CategoryProps) {
   const localOnly = target.kind === 'remote' ? t('device_actions.local_only_note') : null;
   const off = (remote ? busy || remote.blocked : state.isSaving) || readOnly;
   const adminOff = busy || readOnly || !!remote?.blocked;
-  const sendsText = remote
-    ? t('workspace.settings.remote.sends_admin_packet', { name: remote.node.longName })
-    : t('workspace.settings.savebar.sends_nothing');
-  const sends = <SendsLine>{sendsText}</SendsLine>;
   const close = () => setPending(null);
   // A remote node's command: today's executeCommand, which shows its own result.
   const sendRemote = async (command: string, params: Record<string, unknown>) => {
@@ -195,17 +188,16 @@ export function DangerBody({ sourceId, target, readOnly }: CategoryProps) {
           label={t('workspace.settings.maintenance.restart_title')}
           help={remote ? t('workspace.settings.remote.restart_help', { word: name }) : t('workspace.settings.maintenance.restart_help')}
           blocked={isAdmin && canShutdown === false ? t('device_actions.shutdown.cannot_note') : null}
-          sends={sends}
         >
           {danger('reboot', t('config.reboot_device'), off)}
           {isAdmin && danger('shutdown', t('device_actions.shutdown.button'), adminOff || canShutdown === false)}
         </ActionRow>
-        <ActionRow id="maintenance.danger.nodedb" label={t('workspace.settings.maintenance.nodedb_title')} help={t('workspace.settings.maintenance.nodedb_help')} sends={sends}>
+        <ActionRow id="maintenance.danger.nodedb" label={t('workspace.settings.maintenance.nodedb_title')} help={t('workspace.settings.maintenance.nodedb_help')}>
           {danger('purge', t('config.purge_node_db'), off)}
         </ActionRow>
         {isAdmin && (
           <>
-            <ActionRow id="maintenance.danger.dfu" label={t('workspace.settings.maintenance.dfu_title')} help={t('device_actions.dfu.note')} blocked={localOnly} sends={sends}>
+            <ActionRow id="maintenance.danger.dfu" label={t('workspace.settings.maintenance.dfu_title')} help={t('device_actions.dfu.note')} blocked={localOnly}>
               {danger('enterDfuMode', t('device_actions.dfu.button'), adminOff || !!localOnly)}
             </ActionRow>
             <ActionRow
@@ -213,7 +205,6 @@ export function DangerBody({ sourceId, target, readOnly }: CategoryProps) {
               label={t('workspace.settings.maintenance.reset_title')}
               help={name ? t('workspace.settings.maintenance.reset_help', { word: name }) : undefined}
               blocked={localOnly}
-              sends={sends}
             >
               {/* A blank word would make the typed confirm a plain one. */}
               {danger('factoryResetConfig', t('device_actions.reset_config.button'), adminOff || !!localOnly || !name)}
@@ -246,7 +237,6 @@ export function DangerBody({ sourceId, target, readOnly }: CategoryProps) {
                 <NumberInput integer min={0} max={60} className={pages.keyInput} value={delay} onChange={setDelay} onValidityChange={(ok) => !ok && setDelay(null)} />
               </label>
               <p className={pages.para}>{t('admin_commands.reboot_confirmation', { seconds: delay ?? 5 })}</p>
-              {sends}
             </>
           ) : (
             <>
@@ -257,7 +247,6 @@ export function DangerBody({ sourceId, target, readOnly }: CategoryProps) {
                 <li>{t('workspace.settings.maintenance.reboot_reconnects')}</li>
               </ul>
               {/* Today's admin command to the radio MeshMonitor is connected to, over its own link. */}
-              <SendsLine>{t('workspace.settings.maintenance.reboot_sends', { device: sourceName ?? state.longName })}</SendsLine>
             </>
           )
         }
@@ -280,7 +269,6 @@ export function DangerBody({ sourceId, target, readOnly }: CategoryProps) {
         body={
           <>
             <p className={pages.para}>{t(remote ? 'admin_commands.purge_confirmation' : 'config.purge_dialog_body')}</p>
-            {sends}
           </>
         }
         confirmWord="PURGE"
@@ -311,7 +299,6 @@ export function DangerBody({ sourceId, target, readOnly }: CategoryProps) {
                 <p className={pages.warn}>{t('device_actions.reset_drop_warning')}</p>
               </>
             )}
-            {sends}
           </>
         }
         // Today's: the resets type the name; so does Shut down for a remote node, which stays off until someone walks to it.

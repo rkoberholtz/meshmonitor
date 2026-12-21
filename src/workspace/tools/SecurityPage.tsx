@@ -36,7 +36,6 @@ import { groupDuplicateKeyNodes, mismatchStatusLabel } from '../../components/se
 import { useSecurityFormat } from '../../components/security/useSecurityFormat';
 import ToolHead from '../meshcore/ToolHead';
 import RowMenu from '../patterns/RowMenu';
-import SendsLine from '../patterns/SendsLine';
 import Sheet from '../patterns/Sheet';
 import StateView from '../patterns/StateView';
 import { useIsPhone } from '../shell/useIsPhone';
@@ -183,7 +182,6 @@ export default function SecurityPage({ sourceId, deviceName, sourceType, deviceT
   const dmButton = (node: Node, draft: string) => {
     const state = notify(node);
     if (!state.visible) return null;
-    const name = nodeName(node);
     return (
       <div key={node.nodeKey} className={styles.nodeDm}>
         <button type="button" className={mc.button} disabled={state.disabled} title={state.hint} onClick={() => openDm(node, draft)}>
@@ -191,7 +189,6 @@ export default function SecurityPage({ sourceId, deviceName, sourceType, deviceT
           {t('workspace.security.dm')}
         </button>
         {state.disabled && state.hint && <span className={mc.muted}>{state.hint}</span>}
-        <SendsLine>{t('workspace.security.dm_sends', { name })}</SendsLine>
         {state.floodWarning && !state.disabled && <span className={mc.error} data-testid="security-flood-warning">{t('security.notify_flood_warning')}</span>}
       </div>
     );
@@ -300,7 +297,6 @@ export default function SecurityPage({ sourceId, deviceName, sourceType, deviceT
       </li>
     );
   };
-  const canDm = shown.some((x) => x.draft !== undefined && 'nodeNum' in x.node && notify(x.node).visible);
 
   // ── Tiles ──
   const thresholds = issues?.thresholds;
@@ -528,7 +524,6 @@ export default function SecurityPage({ sourceId, deviceName, sourceType, deviceT
             </select>
           )}
         </div>
-        {canDm && <SendsLine>{t('workspace.security.dm_drafts')}</SendsLine>}
         {data.findingsForbidden && <p className={mc.note} data-testid="security-findings-forbidden">{t('security.mc_no_node_access')}</p>}
         {all.length === 0 ? (
           <div className={mc.card}>
@@ -666,7 +661,7 @@ function DigestCard({ sourceId, deviceName }: { sourceId: string; deviceName: st
           {g.previewing ? t('security.digest_previewing') : t('security.digest_preview')}
         </button>
       </div>
-      <div className={styles.message}><SendsLine>{t('workspace.security.digest_sends')}</SendsLine></div>
+      
       {g.message && <p className={styles.message} data-error={g.message.type === 'error' || undefined} role="status">{g.message.text}</p>}
       {g.preview && <SecurityDigestPreview preview={g.preview} dirty={g.dirty} onClose={() => g.setPreview(null)} />}
     </div>

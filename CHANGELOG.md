@@ -7,7 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added
+- Workspace: on a device's settings pages the settings list sits under Device Configuration in the main menu, its groups folded but the open one; Show as a column brings the column back. The Overview's menu lists every all-devices page by name instead of folding three under More.
 - Workspace: on Channels, Messages and Rooms the open section's list sits under its entry in the main menu, and the page takes the width the list column used. Messages lists the 8 newest conversations plus any unread, then All conversations…, which opens the column for that visit. Show as a column (beside the entry) brings the column back and is saved for the viewer (`workspace.lists`); the column's fold button puts the list back in the menu. An arrow hides the list for now, and the entry shows its unread count again. Below 1100 px the list is always in the menu; the slim menu on an upright tablet, and phones, are unchanged.
+
+### Changed
+- Workspace: routine actions no longer carry a "Sends…" line. It stays on flood sends, repeating or timed sends, saves that send one message per changed field, and dangerous remote commands.
 
 ## [4.18.4-rc1-ui.1] - 2026-12-20
 

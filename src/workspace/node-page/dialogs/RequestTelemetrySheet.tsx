@@ -6,7 +6,6 @@
 import { useTranslation } from 'react-i18next';
 import { UiIcon, type UiIconName } from '../../../components/icons';
 import type { TelemetryRequestType } from '../../../hooks/useMeshtasticNodeActions';
-import SendsLine from '../../patterns/SendsLine';
 import Sheet from '../../patterns/Sheet';
 import styles from './RequestTelemetrySheet.module.css';
 
@@ -42,7 +41,6 @@ export default function RequestTelemetrySheet({ open, nodeName, busy, onClose, o
             </button>
           ))}
         </div>
-        <SendsLine>{t('workspace.node_dialogs.telemetry_sends')}</SendsLine>
       </div>
     </Sheet>
   );

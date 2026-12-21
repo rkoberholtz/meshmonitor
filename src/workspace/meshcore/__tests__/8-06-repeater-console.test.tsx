@@ -113,7 +113,7 @@ describe('8-06-repeater-console', () => {
     const { log } = renderMeshCore(route, { meshcore: { adminSession: true } });
     await resume();
     expect(log.writes).toHaveLength(0);
-    expect(screen.getByText('Each command sends 1 encrypted message to Lycabettus Repeater and waits for its reply')).toBeInTheDocument();
+    expect(screen.queryByText('Each command sends 1 encrypted message to Lycabettus Repeater and waits for its reply')).toBeNull();
     const input = screen.getByPlaceholderText('Type a command (e.g. ver, stats, neighbors)');
     fireEvent.change(input, { target: { value: 'ver' } });
     fireEvent.submit(input.closest('form')!);
@@ -159,7 +159,7 @@ describe('8-06-repeater-console', () => {
   it('Fetch stats sends one status request per press; nothing fetches it on its own', async () => {
     renderMeshCore(route, { meshcore: { adminSession: true } });
     await resume();
-    expect(screen.getByText('Sends 1 status request')).toBeInTheDocument();
+    expect(screen.queryByText('Sends 1 status request')).toBeNull();
     expect(screen.getByText('Status is not fetched automatically.')).toBeInTheDocument();
     await settle();
     expect(requests('GET', `${ADMIN}/status/${MC.lycabettus}`)).toBe(0);
@@ -180,7 +180,7 @@ describe('8-06-repeater-console', () => {
     // Repeaters and room servers only: the ones today's console logs in to.
     expect(within(picker).getByRole('button', { name: /Athens Room/ })).toBeInTheDocument();
     expect(within(picker).queryByRole('button', { name: /Glyfada Beach/ })).toBeNull();
-    expect(within(picker).getByText('Picking a node sends nothing; each category then reads from it')).toBeInTheDocument();
+    expect(within(picker).queryByText('Picking a node sends nothing; each category then reads from it')).toBeNull();
     fireEvent.click(within(picker).getByRole('button', { name: /Penteli Repeater/ }));
     await screen.findByRole('button', { name: /Configuring Remote: Penteli Repeater/ });
     await settle();

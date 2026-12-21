@@ -33,7 +33,6 @@ import { formatMessageTime } from '../../utils/datetime';
 import { getMeshtasticDeliveryState } from '../../utils/deliveryDiagnostics/status';
 import { renderMessageWithLinks, type MentionRenderOptions } from '../../utils/linkRenderer';
 import { messageRowPropsEqual } from '../../components/messages/messageRowSupport';
-import SendsLine from '../patterns/SendsLine';
 import { avatarToken } from './channelLabel';
 import MessageActionsSheet from './MessageActionsSheet';
 import MessageHoverBar from './MessageHoverBar';
@@ -224,7 +223,7 @@ function MessageRowDImpl(props: MessageRowDProps) {
               ),
             )}
           </div>
-          {chipsSend && <SendsLine>{t('workspace.chat.sends_chip')}</SendsLine>}
+          
         </>
       )}
     </>

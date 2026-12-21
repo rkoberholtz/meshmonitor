@@ -189,7 +189,7 @@ describe('M8, M10, M6: a remote node’s channels', () => {
     expect(screen.getAllByText(/Disables slot 1 on Hilltop Relay/).length).toBeGreaterThan(0);
     fireEvent.click(del);
     const sheet = await screen.findByRole('dialog', {}, T);
-    expect(within(sheet).getByText('Sends 1 admin packet to Hilltop Relay over the mesh')).toBeInTheDocument();
+    expect(within(sheet).queryByText('Sends 1 admin packet to Hilltop Relay over the mesh')).toBeNull();
     fireEvent.click(within(sheet).getAllByRole('button').find((b) => /Delete/.test(b.textContent ?? '') && !b.hasAttribute('disabled'))!);
     await waitFor(() => expect(commands()).toHaveLength(1), T);
     expect(commands()[0]).toMatchObject({ command: 'setChannel', nodeNum: HILLTOP, channelIndex: 1, config: { name: '', role: 0 } });
@@ -207,7 +207,7 @@ describe('M8, M10, M6: a remote node’s channels', () => {
     expect(meshRequests().length).toBe(before);
     fireEvent.click(screen.getByRole('button', { name: /Import/ }));
     const sheet = await screen.findByRole('dialog', {}, T);
-    expect(within(sheet).getByText('Sends 1 admin packet to Hilltop Relay over the mesh')).toBeInTheDocument();
+    expect(within(sheet).queryByText('Sends 1 admin packet to Hilltop Relay over the mesh')).toBeNull();
     const file = new File([JSON.stringify({ channel: { name: 'Ridge', psk: 'AQ==', role: 1 } })], 'c.json', { type: 'application/json' });
     fireEvent.change(sheet.querySelector('input[type="file"]')!, { target: { files: [file] } });
     await within(sheet).findByText(/Ridge/, {}, T);

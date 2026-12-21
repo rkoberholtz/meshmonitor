@@ -8,8 +8,7 @@
     "Join channel",
     "Dismiss",
     "Channel slot",
-    "Replace and join",
-    "Sends"
+    "Replace and join"
   ],
   "absent": [],
   "source": "checks/s10.json"

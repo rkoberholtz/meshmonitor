@@ -10,7 +10,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { UiIcon } from '../../../components/icons';
 import type { MeshCoreContact } from '../../../utils/meshcoreHelpers';
-import SendsLine from '../../patterns/SendsLine';
 import Sheet from '../../patterns/Sheet';
 import { useIsPhone } from '../../shell/useIsPhone';
 import { clearRemote, updateRemote, useRemoteEntry } from '../../settings/remote/remoteTargetStore';
@@ -111,7 +110,6 @@ export default function MeshCoreTargetPicker({ sourceId, targets, deviceName }: 
           })}
         </ul>
         {targets.length === 0 && <p className={styles.help}>{t('workspace.meshcore.remote.no_targets')}</p>}
-        <SendsLine>{t('workspace.settings.remote.picker_sends')}</SendsLine>
       </div>
     </Sheet>
     </>

@@ -30,7 +30,6 @@ import { getTelemetryLabel } from '../../../components/TelemetryChart';
 import { isSignFlipReferenceValid, SIGN_FLIP_RANGE_KM } from '../../../utils/signFlipPosition';
 import ConfirmSheet from '../../patterns/ConfirmSheet';
 import DangerZone from '../../patterns/DangerZone';
-import SendsLine from '../../patterns/SendsLine';
 import type { CategoryProps } from '../../settings/categories';
 import SettingGroup from '../../settings/kit/SettingGroup';
 import SettingNumber from '../../settings/kit/SettingNumber';
@@ -239,7 +238,6 @@ export default function DisplayCategory({ sourceId, readOnly }: CategoryProps) {
               </button>
             </div>
           )}
-          <SendsLine>{t('workspace.meshcore.settings.sends_purge')}</SendsLine>
         </DangerZone>
       )}
 
@@ -282,7 +280,6 @@ export default function DisplayCategory({ sourceId, readOnly }: CategoryProps) {
       <McDock
         changes={changes}
         page={t('workspace.meshcore.settings.display')}
-        sends={t('workspace.settings.savebar.sends_nothing')}
         saveLabel={t('common.save', 'Save')}
         saving={nd.isSaving || tm.isSaving}
         blocked={off || numbers.invalid}

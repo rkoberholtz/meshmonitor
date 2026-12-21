@@ -46,7 +46,8 @@ export interface McDockProps {
   changes: string[];
   /** The page's name: "3 changes in Radio". */
   page: string;
-  sends: ReactNode;
+  /** Only where saving has a cost or a consequence worth a warning (the radio's settings). */
+  sends?: ReactNode;
   saveLabel: string;
   saving: boolean;
   /** Save stays off (an invalid field, no grant, not connected). */
@@ -109,14 +110,14 @@ export function McDockGroup({ children }: { children: ReactNode }) {
       setRunning(false);
     }
   };
-  const sends = [...new Set(open.map((d) => d.sends))];
+  const sends = [...new Set(open.map((d) => d.sends))].filter(Boolean);
   return (
     <DockGroupContext.Provider value={group}>
       {children}
       <Dock
         changes={open.flatMap((d) => d.changes)}
         page={open.map((d) => d.page).join(', ')}
-        sends={sends.map((s, i) => <span key={i}>{i > 0 && ' '}{s}</span>)}
+        sends={sends.length ? sends.map((s, i) => <span key={i}>{i > 0 && ' '}{s}</span>) : undefined}
         saveLabel={open.length === 1 ? open[0].saveLabel : t('common.save', 'Save')}
         saving={running || open.some((d) => d.saving)}
         blocked={open.some((d) => d.changes.length > 0 && d.blocked)}
@@ -157,7 +158,7 @@ function Dock({ changes, page, sends, saveLabel, saving, blocked, error, onSave,
         {isPhone ? (
           <>
             {count > 0 && <span className={bar.title}>{title}</span>}
-            <SendsLine>{sends}</SendsLine>
+            {sends && <SendsLine>{sends}</SendsLine>}
             <div className={bar.buttons}>
               {discard}
               {save}
@@ -167,7 +168,7 @@ function Dock({ changes, page, sends, saveLabel, saving, blocked, error, onSave,
           <div className={bar.row}>
             <div className={bar.text}>
               {count > 0 && <span className={bar.title}>{title}</span>}
-              <SendsLine>{sends}</SendsLine>
+              {sends && <SendsLine>{sends}</SendsLine>}
             </div>
             {discard}
             {save}

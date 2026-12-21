@@ -52,23 +52,23 @@ describe('Ask the node (Meshtastic)', () => {
     expect(screen.getByRole('group', { name: 'Ask the node' })).toBeInTheDocument();
   });
 
-  it('lists the six asks, each with its Sends line', async () => {
+  it('lists the six asks, with no Sends line on these one-off requests', async () => {
     const menu = await openMenu('Ask the node');
     for (const label of ['Traceroute', 'Exchange Node Info', 'Exchange Position', 'Request Telemetry', 'Request Neighbors', 'Scan for Admin']) {
       expect(menu.getByRole('button', { name: new RegExp(`^${label}`) })).toBeEnabled();
     }
-    expect(menu.getByText('Sends 1 traceroute request; each relay adds itself on the way')).toBeInTheDocument();
-    expect(menu.getByText('Sends your NodeInfo on # LongFast and asks for theirs')).toBeInTheDocument();
-    expect(menu.getByText('Sends your position on # LongFast and asks for theirs')).toBeInTheDocument();
-    expect(menu.getByText('Sends 1 telemetry request for the type you pick')).toBeInTheDocument();
-    expect(menu.getByText('Sends 1 neighbour-info request')).toBeInTheDocument();
-    expect(menu.getByText('Sends 1 admin request to the node and waits for its reply')).toBeInTheDocument();
+    expect(menu.queryByText('Sends 1 traceroute request; each relay adds itself on the way')).toBeNull();
+    expect(menu.queryByText('Sends your NodeInfo on # LongFast and asks for theirs')).toBeNull();
+    expect(menu.queryByText('Sends your position on # LongFast and asks for theirs')).toBeNull();
+    expect(menu.queryByText('Sends 1 telemetry request for the type you pick')).toBeNull();
+    expect(menu.queryByText('Sends 1 neighbour-info request')).toBeNull();
+    expect(menu.queryByText('Sends 1 admin request to the node and waits for its reply')).toBeNull();
   });
 
   it("Exchange Node Info posts to /api/nodeinfo/request on the node's channel, not as a DM", async () => {
     // Kifisia Rooftop heard on gauntlet (slot 1), so the node's channel is not the default 0.
     const menu = await openMenu('Ask the node', { fixtures: { 'GET /api/poll': () => pollWithChannels({ [KIF]: 1 }) } });
-    expect(menu.getByText('Sends your NodeInfo on # gauntlet and asks for theirs')).toBeInTheDocument();
+    expect(menu.queryByText('Sends your NodeInfo on # gauntlet and asks for theirs')).toBeNull();
     fireEvent.click(menu.getByRole('button', { name: /^Exchange Node Info/ }));
     await waitFor(() => expect(posted('/api/nodeinfo/request')).toHaveLength(1));
     expect(JSON.parse(String(posted('/api/nodeinfo/request')[0][1]!.body))).toEqual({
@@ -88,7 +88,7 @@ describe('Ask the node (Meshtastic)', () => {
     await within(head).findByText('Athens Rover');
     fireEvent.click(within(head).getByRole('button', { name: 'Ask the node' }));
     const menu = within(screen.getByRole('group', { name: 'Ask the node' }));
-    expect(menu.getByText('Sends your position on # Athens Ops and asks for theirs')).toBeInTheDocument();
+    expect(menu.queryByText('Sends your position on # Athens Ops and asks for theirs')).toBeNull();
     fireEvent.click(menu.getByRole('button', { name: /^Exchange Node Info/ }));
     await waitFor(() => expect(posted('/api/nodeinfo/request')).toHaveLength(1));
     expect(JSON.parse(String(posted('/api/nodeinfo/request')[0][1]!.body))).toEqual({ destination: ROVER, sourceId: SOURCE_IDS.g2, channel: 2 });
@@ -97,7 +97,7 @@ describe('Ask the node (Meshtastic)', () => {
   it('the channel picker changes the channel Exchange Position is sent on', async () => {
     const menu = await openMenu('Ask the node');
     fireEvent.change(menu.getByRole('combobox', { name: 'Choose channel for position exchange' }), { target: { value: '2' } });
-    expect(menu.getByText('Sends your position on # Athens Ops and asks for theirs')).toBeInTheDocument();
+    expect(menu.queryByText('Sends your position on # Athens Ops and asks for theirs')).toBeNull();
     fireEvent.click(menu.getByRole('button', { name: /^Exchange Position/ }));
     await waitFor(() => expect(posted('/api/position/request')).toHaveLength(1));
     expect(JSON.parse(String(posted('/api/position/request')[0][1]!.body))).toEqual({ destination: KIF, sourceId: SOURCE_IDS.g2, channel: 2 });
@@ -114,7 +114,7 @@ describe('Ask the node (Meshtastic)', () => {
     const menu = await openMenu('Ask the node');
     fireEvent.click(menu.getByRole('button', { name: /^Request Telemetry/ }));
     const sheet = within(await screen.findByRole('dialog', { name: 'Request Telemetry' }));
-    expect(sheet.getByText('Sends 1 telemetry request')).toBeInTheDocument();
+    expect(sheet.queryByText('Sends 1 telemetry request')).toBeNull();
     fireEvent.click(sheet.getByRole('button', { name: /^Environment Metrics/ }));
     await waitFor(() => expect(posted('/api/telemetry/request')).toHaveLength(1));
     expect(JSON.parse(String(posted('/api/telemetry/request')[0][1]!.body))).toMatchObject({ destination: KIF, telemetryType: 'environment' });
@@ -240,7 +240,7 @@ describe('Purge data', () => {
     fireEvent.click(menu.getByRole('button', { name: /^Purge Data/ }));
     const sheet = within(await screen.findByRole('dialog', { name: 'Purge Data for Kifisia Rooftop' }));
     fireEvent.click(sheet.getByRole('radio', { name: 'Purge from Device AND Database' }));
-    expect(sheet.getByText('Sends nothing on the mesh; Station G2 forgets the node')).toBeInTheDocument();
+    expect(sheet.queryByText('Sends nothing on the mesh; Station G2 forgets the node')).toBeNull();
     fireEvent.click(sheet.getByRole('button', { name: 'Purge' }));
     await waitFor(() => expect(posted(`/api/messages/nodes/${KIF}/purge-from-device`)).toHaveLength(1));
   });

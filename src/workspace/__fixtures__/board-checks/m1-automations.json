@@ -19,7 +19,6 @@
     "Low battery alert",
     "Weather bot",
     "No limit set",
-    "Sends nothing on the mesh",
     "Can run as a rule"
   ],
   "absent": [

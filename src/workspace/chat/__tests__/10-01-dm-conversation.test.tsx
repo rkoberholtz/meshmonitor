@@ -93,7 +93,7 @@ describe('10-01-dm-conversation', () => {
 
   it('the composer sends a DM, says what it sends, and offers Bell and Translate', async () => {
     await openConversation();
-    expect(screen.getByText('Sends 1 message to Kifisia Rooftop, asks for an ACK')).toBeInTheDocument();
+    expect(screen.queryByText('Sends 1 message to Kifisia Rooftop, asks for an ACK')).toBeNull();
     expect(screen.getByRole('button', { name: 'Bell' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Translate' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Send position' })).toBeNull();

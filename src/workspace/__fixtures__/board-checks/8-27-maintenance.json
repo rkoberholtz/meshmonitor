@@ -7,8 +7,7 @@
     "Restore Private Key",
     "Factory Reset",
     "Heltec MeshCore",
-    "to confirm",
-    "Sends nothing on the mesh"
+    "to confirm"
   ],
   "absent": [],
   "source": "checks/s08.json"

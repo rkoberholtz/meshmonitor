@@ -228,7 +228,7 @@ function Door({ sourceId, source, list, table, results, setSaved }: { sourceId: 
             {!r.limited && <span className={mine.warnBadge}>{t('workspace.automations.no_limit')}</span>}
           </p>
           <p className={own.summary}>{r.sources === null ? t('workspace.meshcore.auto.all_devices') : t('workspace.meshcore.auto.devices_count', { count: r.sources.length })}</p>
-          <SendsLine>{sends ? t('workspace.meshcore.auto.rule_sends') : t('workspace.settings.savebar.sends_nothing')}</SendsLine>
+          {sends && <SendsLine>{t('workspace.meshcore.auto.rule_sends')}</SendsLine>}
         </div>
         <input type="checkbox" role="switch" className={kit.switch} aria-label={r.name} checked={r.enabled} disabled={!canWriteRules || ruleBusy !== null} aria-busy={ruleBusy === r.id || undefined} onChange={() => void toggleRule(r)} />
         <Link className={styles.iconButton} to={ruleUrl(r.id)} title={r.name}>

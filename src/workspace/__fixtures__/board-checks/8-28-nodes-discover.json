@@ -9,8 +9,7 @@
     "Import contact",
     "Group by Role",
     "Neighbour",
-    "4.11 V",
-    "Sends"
+    "4.11 V"
   ],
   "absent": [],
   "source": "checks/s08.json"

@@ -10,19 +10,16 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAclKey, PERMISSION_LEVELS } from '../../../components/MeshCore/meshcoreAclLevels';
-import SendsLine from '../../patterns/SendsLine';
 import styles from './McRemote.module.css';
 
 export interface AclManagerProps {
   /** Sends one CLI command to the node (a remote target's admin CLI, or this radio's serial CLI, Task 7.4). */
   run(command: string): Promise<{ ok: true; reply: string } | { ok: false; error: string }>;
-  /** What Apply sends, for its Sends line. */
-  sends: string;
   disabled: boolean;
   heading?: boolean;
 }
 
-export default function AclManager({ run, sends, disabled, heading = true }: AclManagerProps) {
+export default function AclManager({ run, disabled, heading = true }: AclManagerProps) {
   const { t } = useTranslation();
   const id = useId();
   const [key, setKey] = useState('');
@@ -85,7 +82,6 @@ export default function AclManager({ run, sends, disabled, heading = true }: Acl
             {result.text}
           </p>
         )}
-        <SendsLine>{sends}</SendsLine>
       </div>
     </section>
   );

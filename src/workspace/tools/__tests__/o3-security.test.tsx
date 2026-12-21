@@ -197,7 +197,7 @@ describe('o3-security', () => {
     await loaded();
     openDigest();
     await waitFor(() => expect(screen.getByDisplayValue('discord://1187/Xk9f')).toBeInTheDocument());
-    expect(screen.getByText('Send now posts it to the Apprise URL; nothing goes on the mesh')).toBeInTheDocument();
+    expect(screen.queryByText('Send now posts it to the Apprise URL; nothing goes on the mesh')).toBeNull();
     const save = screen.getByRole('button', { name: 'Save' });
     await waitFor(() => expect(save).toBeEnabled());
     fireEvent.click(save);

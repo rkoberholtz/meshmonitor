@@ -83,7 +83,7 @@ describe('15-05-node-dialogs', () => {
       // Today's default: every field that would change is ticked (seeded once the donor is picked).
       await waitFor(() => expect(sheet.getByRole('checkbox', { name: 'Short Name' })).toBeChecked());
       expect(sheet.getByRole('checkbox', { name: 'Long Name' })).not.toBeChecked();
-      expect(sheet.getByText("Sends 1 NodeInfo request on the node's channel")).toBeInTheDocument();
+      expect(sheet.queryByText("Sends 1 NodeInfo request on the node's channel")).toBeNull();
       fireEvent.click(sheet.getByRole('checkbox', { name: 'Push to NodeDB' }));
       fireEvent.click(sheet.getByRole('button', { name: 'Confirm' }));
       await waitFor(() => expect(posted(`/api/nodes/${KIF}/copy-nodeinfo`)).toHaveLength(1));
@@ -113,7 +113,7 @@ describe('15-05-node-dialogs', () => {
       expect(await sheet.findByRole('checkbox', { name: 'Use this custom position' })).toBeChecked();
       expect(sheet.getByRole('checkbox', { name: /Private Position/ })).toBeChecked();
       expect(sheet.getByLabelText(/^Latitude/)).toHaveValue(38.0741);
-      expect(sheet.getByText('Sends nothing on the mesh')).toBeInTheDocument();
+      expect(sheet.queryByText('Sends nothing on the mesh')).toBeNull();
       fireEvent.click(sheet.getByRole('button', { name: 'Save' }));
       await waitFor(() => expect(posted('/api/nodes/!a1b2c301/position-override')).toHaveLength(1));
       expect(JSON.parse(String(posted('/api/nodes/!a1b2c301/position-override')[0][1]!.body))).toEqual({

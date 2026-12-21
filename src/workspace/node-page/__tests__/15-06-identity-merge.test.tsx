@@ -54,7 +54,7 @@ describe('15-06-identity-merge', () => {
       sourceId: SOURCE_IDS.g2, fromNodeNum: 0x7e01b2c4, toNodeNum: 0xa1b2c301,
     });
     expect(posted('/api/nodes/identity-changes/merge')).toHaveLength(0);
-    expect(within(sheet).getByText("Sends nothing on the mesh; MeshMonitor's database only")).toBeInTheDocument();
+    expect(within(sheet).queryByText("Sends nothing on the mesh; MeshMonitor's database only")).toBeNull();
     expect(within(sheet).getByRole('columnheader', { name: 'Column' })).toBeInTheDocument();
   });
 

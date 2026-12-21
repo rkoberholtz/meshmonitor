@@ -54,7 +54,7 @@ describe('5-05-site-planner', () => {
     fireEvent.click(await markerPin());
     fireEvent.click(await screen.findByRole('button', { name: /^Delete/ }));
     const sheet = await screen.findByRole('dialog', { name: 'Delete local marker "Candidate site"?' });
-    expect(within(sheet).getByText('Sends nothing on the mesh')).toBeInTheDocument();
+    expect(within(sheet).queryByText('Sends nothing on the mesh')).toBeNull();
     fireEvent.click(within(sheet).getByRole('button', { name: 'Delete' }));
     await waitFor(() =>
       expect(vi.mocked(fetch).mock.calls.some(([u, i]) => i?.method === 'DELETE' && String(u).includes(`/api/sources/${SOURCE_IDS.g2}/markers/7`))).toBe(true),

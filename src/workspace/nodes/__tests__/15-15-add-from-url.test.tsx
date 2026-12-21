@@ -46,7 +46,7 @@ describe('15-15-add-from-url', () => {
     });
     fireEvent.click(await screen.findByRole('button', { name: 'Add node from URL' }, { timeout: 5000 }));
     const dialog = await screen.findByRole('dialog', { name: 'Add node from URL' });
-    expect(within(dialog).getByText(/Sends nothing on the mesh; adds the node to Station G2/)).toBeInTheDocument();
+    expect(within(dialog).queryByText(/Sends nothing on the mesh; adds the node to Station G2/)).toBeNull();
     fireEvent.change(within(dialog).getByRole('textbox'), { target: { value: 'https://meshtastic.org/v/#abc' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Add node' }));
     expect(await screen.findByText('Added Penteli Hiker')).toBeInTheDocument();

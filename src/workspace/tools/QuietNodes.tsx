@@ -22,7 +22,6 @@ import { getHardwareModelName } from '../../utils/hardwareModel';
 import { logger } from '../../utils/logger';
 import ToolHead from '../meshcore/ToolHead';
 import ConfirmSheet from '../patterns/ConfirmSheet';
-import SendsLine from '../patterns/SendsLine';
 import StateView from '../patterns/StateView';
 import { useIsPhone } from '../shell/useIsPhone';
 import mc from '../meshcore/McTools.module.css';
@@ -247,7 +246,6 @@ export default function QuietNodes({
               {deleting ? t('security.dead_nodes_deleting') : deleteLabel}
             </button>
             {!canDelete && <p className={mc.muted}>{t('workspace.security.delete_needs')}</p>}
-            <SendsLine>{t('workspace.packets.sends_nothing')}</SendsLine>
           </div>
         </>
       )}
@@ -277,7 +275,6 @@ export default function QuietNodes({
               {t('security.dead_nodes_confirm_delete', { count: selected.size })}
               {isMeshCore && ` ${reappear}`}
             </p>
-            <SendsLine>{t('workspace.packets.sends_nothing')}</SendsLine>
           </>
         }
       />

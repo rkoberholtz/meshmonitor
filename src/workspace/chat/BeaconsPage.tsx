@@ -15,7 +15,6 @@ import { BeaconsList } from '../../components/beacons/BeaconsModal';
 import { JOINABLE_SLOTS } from '../../components/beacons/types';
 import { useBeaconJoin } from '../../components/beacons/useBeaconJoin';
 import type { UseBeaconOffers } from '../../components/beacons/useBeaconOffers';
-import SendsLine from '../patterns/SendsLine';
 import Sheet from '../patterns/Sheet';
 import styles from './BeaconsPage.module.css';
 
@@ -87,7 +86,6 @@ export default function BeaconsPage({ beacons, deviceName, channels, canWrite, n
                   {occupant ? t('beacons.confirm_replace') : t('beacons.confirm_join')}
                 </button>
               </div>
-              <SendsLine>{t('workspace.chat.beacons_sends', { slot: pending.slot, device: deviceName })}</SendsLine>
             </div>
           )
         }

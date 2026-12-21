@@ -34,7 +34,6 @@ import type { Channel } from '../../../types/device';
 import { formatPrecisionAccuracy } from '../../../utils/distance';
 import ConfirmSheet from '../../patterns/ConfirmSheet';
 import DangerZone from '../../patterns/DangerZone';
-import SendsLine from '../../patterns/SendsLine';
 import Sheet from '../../patterns/Sheet';
 import { useIsPhone } from '../../shell/useIsPhone';
 import SettingGroup from '../kit/SettingGroup';
@@ -87,7 +86,6 @@ export default function ChannelEditPage({ base, sourceId, slot, channels, aeadSu
   const remoteNode = useRemoteTarget()?.node;
   const local = useChannelActions(sourceId);
   const actions = remote?.actions ?? local;
-  const sends = remote?.sends ?? t('workspace.settings.savebar.sends_nothing');
   const bySlot = useChannelBySlot(channels);
   const channel = bySlot.get(slot);
   const [edit, setEdit] = useState(() => openDraft(slot, !isConfigured(channel), channel));
@@ -255,7 +253,6 @@ export default function ChannelEditPage({ base, sourceId, slot, channels, aeadSu
               <span className={styles.infoHelp}>
                 {remote ? t('workspace.settings.remote.disable_help', { slot, name: remoteNode?.longName }) : t('workspace.settings.channels.delete_help', { slot })}
               </span>
-              <SendsLine>{sends}</SendsLine>
             </span>
             <button type="button" className={`${styles.button} ${styles.dangerButton}`} disabled={readOnly} onClick={() => setSheet('delete')}>
               {t('channels_config.delete_confirm')}
@@ -298,7 +295,6 @@ export default function ChannelEditPage({ base, sourceId, slot, channels, aeadSu
                 <SaveButton saving={saving} disabled={!keyValid || numbersInvalid} onSave={save} />
               </div>
             )}
-            <SendsLine>{sends}</SendsLine>
             {numbersInvalid && <p className={bar.error}>{t('savebar.fix_invalid_fields')}</p>}
           </section>
         </>
@@ -360,7 +356,6 @@ export default function ChannelEditPage({ base, sourceId, slot, channels, aeadSu
           <>
             <p className={styles.para}>{remote ? t('workspace.settings.remote.disable_help', { slot, name: remoteNode?.longName }) : t('channels_config.delete_message')}</p>
             <p className={styles.para}><strong>{name}</strong></p>
-            <SendsLine>{sends}</SendsLine>
           </>
         }
         confirmLabel={t('channels_config.delete_confirm')}

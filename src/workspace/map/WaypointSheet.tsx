@@ -79,11 +79,12 @@ export default function WaypointSheet(p: WaypointSheetProps) {
   const center = form.lat !== '' && form.lon !== '' && Number.isFinite(Number(form.lat)) && Number.isFinite(Number(form.lon))
     ? { lat: Number(form.lat), lon: Number(form.lon) }
     : null;
-  const sends = form.virtual
-    ? t('workspace.node_dialogs.override_sends')
-    : t('workspace.waypoint.sends', { channel: channelName(form.channelOptions, form.channel) }) +
+  // Only a waypoint that goes out again on a timer says what it sends.
+  const sends = !form.virtual && form.rebroadcast.trim()
+    ? t('workspace.waypoint.sends', { channel: channelName(form.channelOptions, form.channel) }) +
       (form.hopLimit !== '' ? t('workspace.waypoint.sends_hops', { hops: form.hopLimit }) : '') +
-      (form.rebroadcast.trim() ? t('workspace.waypoint.sends_repeat', { minutes: form.rebroadcast.trim() }) : '');
+      t('workspace.waypoint.sends_repeat', { minutes: form.rebroadcast.trim() })
+    : null;
   const geofence = isPhone && step === 'geofence';
   // #5649: a rejected field reports valid when it unmounts, so the phone step may not change past one.
   const stepLocked = form.numberScope.invalid;
@@ -211,7 +212,7 @@ export default function WaypointSheet(p: WaypointSheetProps) {
               ) : (
                 <GeofencePage value={form.geofence} onChange={form.setGeofence} center={center} />
               )}
-              <SendsLine>{sends}</SendsLine>
+              {sends && <SendsLine>{sends}</SendsLine>}
             </div>
           )}
           {form.error && <p className={styles.error} role="alert">{form.error}</p>}
@@ -230,15 +231,11 @@ export interface DeleteWaypointSheetProps {
 }
 
 /** Delete waypoint (15-08, 15-23): today's words and source, a Sends line, no typed word. */
-export function DeleteWaypointSheet({ waypoint, sourceName, channels, onClose, onDelete }: DeleteWaypointSheetProps) {
+export function DeleteWaypointSheet({ waypoint, sourceName, onClose, onDelete }: DeleteWaypointSheetProps) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   if (!waypoint) return null;
   const label = waypoint.name || `Waypoint ${waypoint.waypointId}`;
-  const sends = waypoint.isVirtual
-    ? t('workspace.node_dialogs.override_sends')
-    : t('workspace.waypoint.delete_sends', { channel: channelName(channels, waypoint.channel ?? 0) }) +
-      (waypoint.hopLimit != null ? t('workspace.waypoint.sends_hops', { hops: waypoint.hopLimit }) : '');
   return (
     <ConfirmSheet
       open
@@ -257,7 +254,6 @@ export function DeleteWaypointSheet({ waypoint, sourceName, channels, onClose, o
               <ul className={styles.effects}><li>{t('workspace.waypoint.delete_effect')}</li></ul>
             </>
           )}
-          <SendsLine>{sends}</SendsLine>
         </div>
       }
       confirmLabel={t('common.delete')}

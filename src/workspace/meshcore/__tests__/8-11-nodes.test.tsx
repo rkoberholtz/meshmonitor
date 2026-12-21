@@ -42,7 +42,7 @@ describe('8-11-nodes', () => {
   it('a discovery sends one request per press, none while it runs, and marks the new rows', async () => {
     const { log } = renderMeshCore(route);
     await screen.findByRole('link', { name: 'Penteli Repeater' });
-    expect(screen.getByText('Sends 1 zero-hop discover request; only nodes in direct range answer')).toBeInTheDocument();
+    expect(screen.queryByText('Sends 1 zero-hop discover request; only nodes in direct range answer')).toBeNull();
     const repeaters = screen.getByRole('button', { name: /Discover Repeaters/ });
     fireEvent.click(repeaters);
     fireEvent.click(repeaters);
@@ -94,7 +94,7 @@ describe('8-11-nodes', () => {
     await screen.findByRole('link', { name: 'Lycabettus Repeater' });
     fireEvent.click(screen.getByRole('button', { name: 'Import contact' }));
     const sheet = await screen.findByRole('dialog', { name: 'Import contact' });
-    expect(sheet).toHaveTextContent('Sends nothing on the mesh; writes the contact to the radio');
+    expect(sheet).not.toHaveTextContent('Sends nothing on the mesh; writes the contact to the radio');
     fireEvent.change(within(sheet).getByRole('textbox'), { target: { value: 'meshcore://04a3b7' } });
     fireEvent.click(within(sheet).getByRole('button', { name: 'Import' }));
     await waitFor(() => expect(sends(log, '/contacts/import')).toBe(1));

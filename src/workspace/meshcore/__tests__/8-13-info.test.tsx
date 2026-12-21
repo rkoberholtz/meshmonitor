@@ -33,7 +33,7 @@ describe('8-13-info', () => {
   it('Sync sends today\'s one sync-time request per press and says it sends nothing on the mesh', async () => {
     const { log } = renderMeshCore(`${HELTEC}/info`);
     const sync = await screen.findByRole('button', { name: 'Sync' });
-    expect(screen.getByText(/Sends nothing on the mesh/)).toBeInTheDocument();
+    expect(screen.queryByText(/Sends nothing on the mesh/)).toBeNull();
     expect(syncs(log)).toHaveLength(0);
     fireEvent.click(sync);
     await waitFor(() => expect(syncs(log)).toHaveLength(1));

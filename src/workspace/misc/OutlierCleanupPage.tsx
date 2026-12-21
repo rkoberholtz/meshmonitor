@@ -24,7 +24,6 @@ import type { TelemetryOutlierDialogProps } from '../../components/TelemetryOutl
 import { formatOutlierValue, useTelemetryOutlierCleanup } from '../../components/TelemetryOutlierDialog/useTelemetryOutlierCleanup';
 import { OUTLIER_K_MAX, OUTLIER_K_MIN, OUTLIER_MIN_SAMPLES, type OutlierPreview } from '../../utils/telemetryOutliers';
 import ConfirmSheet from '../patterns/ConfirmSheet';
-import SendsLine from '../patterns/SendsLine';
 import Sheet from '../patterns/Sheet';
 import { useIsPhone } from '../shell/useIsPhone';
 import styles from './OutlierCleanupPage.module.css';
@@ -64,7 +63,6 @@ export default function OutlierCleanupPage({
     </span>
   );
   const canDelete = o.step === 'preview' && !!o.preview && o.preview.affectedCount > 0;
-  const sendsNothing = <SendsLine>{t('workspace.outliers.sends_nothing')}</SendsLine>;
 
   const footer =
     o.step === 'done' ? (
@@ -75,7 +73,6 @@ export default function OutlierCleanupPage({
       </div>
     ) : (
       <div className={styles.foot} data-phone={phone}>
-        {canDelete && sendsNothing}
         <div className={styles.actions}>
           <button type="button" className={styles.button} onClick={onClose}>
             {t('telemetry_outliers.cancel')}
@@ -232,7 +229,6 @@ export default function OutlierCleanupPage({
             <div className={styles.confirmBody}>
               <p className={styles.summary}>{summaryText(t, o.preview, o.isNodeMode)}</p>
               <p className={styles.confirmText}>{t('telemetry_outliers.confirm_text', { count: o.preview.affectedCount })}</p>
-              {sendsNothing}
             </div>
           )
         }

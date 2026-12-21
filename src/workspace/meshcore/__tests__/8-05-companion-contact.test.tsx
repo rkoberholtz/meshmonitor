@@ -45,18 +45,18 @@ describe('8-05-companion-contact', () => {
     expect(vi.mocked(fetch).mock.calls.slice(before).filter(([, i]) => (i?.method ?? 'GET') !== 'GET')).toHaveLength(0);
   });
 
-  it('each transmitting control shows its Sends line', async () => {
+  it('only the flood (Discover path) carries a Sends line; routine controls carry none', async () => {
     renderMeshCore(route);
     await screen.findByRole('heading', { level: 1, name: 'Glyfada Beach' });
+    expect(screen.getAllByText('Sends 1 path request flood; the reply sets the path').length).toBeGreaterThan(0);
     for (const line of [
-      'Sends 1 path request flood; the reply sets the path',
       'Sends nothing; next message floods',
       'Sends 1 zero-hop ping; only in direct range',
       'Sends nothing on the mesh; writes the path to the radio',
     ]) {
-      expect(screen.getAllByText(line).length).toBeGreaterThan(0);
+      expect(screen.queryAllByText(line)).toHaveLength(0);
     }
-    expect(screen.getAllByText(/^Sends 1 trace along the path/).length).toBeGreaterThan(0);
+    expect(screen.queryAllByText(/^Sends 1 trace along the path/)).toHaveLength(0);
   });
 
   it('Discover path sends one request per press and counts down, with no retry', async () => {
@@ -75,7 +75,7 @@ describe('8-05-companion-contact', () => {
     fireEvent.click(within(screen.getByRole('region', { name: 'Path' })).getByRole('button', { name: 'Reset path' }));
     const sheet = await screen.findByRole('dialog', { name: 'Reset path' });
     expect(sheet).toHaveTextContent('Clear the cached route to Glyfada Beach? The next send to this contact will rediscover the path via flooding.');
-    expect(sheet).toHaveTextContent('Sends nothing; next message floods');
+    expect(sheet).not.toHaveTextContent('Sends nothing; next message floods');
     fireEvent.keyDown(sheet, { key: 'Enter' });
     fireEvent.submit(sheet.querySelector('form')!);
     await new Promise((r) => setTimeout(r, 100));
@@ -115,7 +115,7 @@ describe('8-05-companion-contact', () => {
     await screen.findByRole('heading', { level: 1, name: 'Glyfada Beach' });
     fireEvent.click(screen.getByRole('button', { name: /Ask the node/ }));
     const menu = await screen.findByRole('group', { name: 'Ask the node' });
-    expect(menu).toHaveTextContent('Sends 1 zero-hop ping; only in direct range');
+    expect(menu).not.toHaveTextContent('Sends 1 zero-hop ping; only in direct range');
     expect(menu).toHaveTextContent('Sends 1 path request flood; the reply sets the path');
     fireEvent.click(within(menu).getByRole('button', { name: 'Ping' }));
     await waitFor(() => expect(sends(log, '/ping')).toBe(1));

@@ -51,7 +51,6 @@ import NodeFiltersSheet from '../nodes/NodeFiltersSheet';
 import nodesStyles from '../nodes/NodesTable.module.css';
 import ConfirmSheet from '../patterns/ConfirmSheet';
 import RowMenu from '../patterns/RowMenu';
-import SendsLine from '../patterns/SendsLine';
 import StateView from '../patterns/StateView';
 import TwoLineRow from '../patterns/TwoLineRow';
 import { useIsPhone } from '../shell/useIsPhone';
@@ -551,7 +550,6 @@ export default function MeshCoreNodesTable({ feed = false }: MeshCoreNodesTableP
                 <span>{importConfirmFull} {t('meshcore.not_on_device.full_confirm_question', 'Favourites are never replaced. Add anyway?')}</span>
               </p>
             )}
-            <SendsLine>{t('workspace.meshcore.sends_import')}</SendsLine>
           </div>
         }
         confirmLabel={importConfirmFull ? t('meshcore.contact_token.import_anyway', 'Import anyway') : t('meshcore.import_contact.import', 'Import')}

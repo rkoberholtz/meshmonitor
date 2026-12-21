@@ -58,7 +58,7 @@ describe('12-02-channel-edit', () => {
     const { container } = renderSettings(`${g2}/settings/channels/2`, { fixtures: fixtures(), phone: true });
     await nameField();
     fireEvent.click(screen.getByRole('switch', { name: 'Uplink Enabled' }));
-    expect(await dock()).toHaveTextContent('Sends nothing on the mesh');
+    expect(await dock()).not.toHaveTextContent('Sends nothing on the mesh');
     expectBoard('12-15-channel-edit', container);
   });
 
@@ -175,8 +175,8 @@ describe('12-02-channel-edit', () => {
     renderSettings(`${g2}/settings/channels/2`, { fixtures: fixtures() });
     await nameField();
     const row = screen.getByRole('button', { name: 'Delete channel and messages' }).closest('section')!;
-    expect(row).toHaveTextContent('Sends nothing on the mesh');
+    expect(row).not.toHaveTextContent('Sends nothing on the mesh');
     fireEvent.click(screen.getByRole('button', { name: 'Delete channel and messages' }));
-    expect(await screen.findByRole('dialog', { name: 'Delete channel 2?' })).toHaveTextContent('Sends nothing on the mesh');
+    expect(await screen.findByRole('dialog', { name: 'Delete channel 2?' })).not.toHaveTextContent('Sends nothing on the mesh');
   });
 });

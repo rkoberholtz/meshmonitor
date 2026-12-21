@@ -11,7 +11,6 @@ import { NumberInputScope } from '../../../components/common/NumberInputScope';
 import { usePositionOverrideForm, type PositionOverrideValue } from '../../../hooks/usePositionOverrideForm';
 import type { DeviceInfo } from '../../../types/device';
 import ConfirmSheet from '../../patterns/ConfirmSheet';
-import SendsLine from '../../patterns/SendsLine';
 import styles from './OverridePositionSheet.module.css';
 
 export interface OverridePositionSheetProps {
@@ -107,7 +106,6 @@ export default function OverridePositionSheet({ open, node, nodeName, onClose, o
                   </a>
                 </>
               )}
-              <SendsLine>{t('workspace.node_dialogs.override_sends')}</SendsLine>
               {form.error && <p className={styles.error} role="alert">{form.error}</p>}
             </div>
           </NumberInputScope>

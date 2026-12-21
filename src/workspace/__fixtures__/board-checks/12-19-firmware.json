@@ -14,8 +14,7 @@
     "Extract",
     "Flash",
     "Retry Flash",
-    "Cancel",
-    "Sends nothing on the mesh"
+    "Cancel"
   ],
   "absent": [],
   "source": "checks/s12.json"

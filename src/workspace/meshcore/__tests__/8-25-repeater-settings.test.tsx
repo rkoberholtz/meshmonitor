@@ -56,7 +56,7 @@ describe('8-25-repeater-settings', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Access list/ }));
     const sheet = await screen.findByRole('dialog', { name: 'Access list' });
     expect(within(sheet).getByRole('button', { name: 'Apply' })).toBeInTheDocument();
-    expect(within(sheet).getByText('Apply: sends 1 setperm command to Lycabettus Repeater')).toBeInTheDocument();
+    expect(within(sheet).queryByText('Apply: sends 1 setperm command to Lycabettus Repeater')).toBeNull();
     expect(sheet.closest('[data-phone]') ?? sheet.querySelector('[data-phone]')).not.toBeNull();
     expect(log.writes).toHaveLength(0);
   });

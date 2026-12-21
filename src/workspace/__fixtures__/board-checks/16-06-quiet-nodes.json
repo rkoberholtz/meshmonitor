@@ -8,8 +8,7 @@
     "Local + Device",
     "Local Only",
     "day(s) ago",
-    "Delete 2 node(s)",
-    "Sends nothing on the mesh"
+    "Delete 2 node(s)"
   ],
   "absent": [],
   "source": "checks/s16.json"

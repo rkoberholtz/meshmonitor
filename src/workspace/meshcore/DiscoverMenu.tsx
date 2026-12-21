@@ -12,7 +12,6 @@ import { UiIcon } from '../../components/icons';
 import type { DiscoveredNode } from '../../components/MeshCore/hooks/useMeshCore';
 import { useSettings } from '../../contexts/SettingsContext';
 import { formatTimeOrDate } from '../../utils/datetime';
-import SendsLine from '../patterns/SendsLine';
 import { useIsPhone } from '../shell/useIsPhone';
 import styles from './MeshCoreNodesTable.module.css';
 
@@ -88,7 +87,7 @@ export default function DiscoverMenu({ onDiscover, reason, busy = false, onNew }
             </button>
           ))}
         </span>
-        {reason ? <p className={styles.reason}>{reason}</p> : <SendsLine>{t('workspace.meshcore.sends_discover_nodes')}</SendsLine>}
+        {reason ? <p className={styles.reason}>{reason}</p> : null}
       </div>
       {outcome && (
         <p className={styles.outcome} data-ok={outcome.ok || undefined} role="status">

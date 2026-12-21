@@ -84,7 +84,6 @@ function LocalConsole({ sourceId }: { sourceId: string }) {
         <div className={styles.console}>
         <AclManager
           run={(c) => run(c)}
-          sends={t('workspace.meshcore.settings.sends_local_acl', { name })}
           disabled={!d.connected}
         />
         </div>

@@ -64,7 +64,7 @@ describe('12-08-maintenance', () => {
     // Today's summary: the slots it overwrites, the reboot note; and the sheet's Sends line.
     expect(within(sheet).getByText('Slot 2: Athens Ops')).toBeInTheDocument();
     expect(within(sheet).getByText('The device may reboot to apply the new configuration.')).toBeInTheDocument();
-    expect(within(sheet).getByText('Sends nothing on the mesh')).toBeInTheDocument();
+    expect(within(sheet).queryByText('Sends nothing on the mesh')).toBeNull();
     expect(sent().some((r) => r.what.startsWith('POST /api/backup/restore'))).toBe(false);
     fireEvent.click(within(sheet).getByRole('button', { name: 'Restore' }));
     await waitFor(() =>
@@ -78,7 +78,7 @@ describe('Reload from radio', () => {
   it('runs only on a click, says what it sends, and lists what changed', async () => {
     renderSettings(`${g2}/settings/maintenance/backup`, { fixtures: fixtures() });
     await screen.findByRole('button', { name: 'Reload Config' }, { timeout: 10_000 });
-    expect(screen.getByText('Sends config requests to this node')).toBeInTheDocument();
+    expect(screen.queryByText('Sends config requests to this node')).toBeNull();
     expect(sent().some((r) => r.what === 'POST /api/nodes/refresh')).toBe(false);
     await reload();
     expect(sent().filter((r) => r.what === 'POST /api/nodes/refresh')).toHaveLength(1);

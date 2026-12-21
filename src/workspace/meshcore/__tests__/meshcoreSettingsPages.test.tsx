@@ -96,7 +96,7 @@ describe('the s8n4 pages save from their own bar (Ruling HK)', () => {
     fireEvent.change(screen.getByLabelText('Add a broker'), { target: { value: 'meshmapper' } });
     fireEvent.change(screen.getByLabelText(/IATA|Region/), { target: { value: 'ATH' } });
     expect(posted).toHaveLength(0);
-    expect(screen.getByText('Publishes over the internet; the brokers reconnect once. Sends nothing on the mesh.')).toBeInTheDocument();
+    expect(screen.queryByText('Publishes over the internet; the brokers reconnect once. Sends nothing on the mesh.')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(posted).toHaveLength(1));
     expect(posted[0]).toMatchObject({ path: `/api/sources/${SOURCE_IDS.heltec}` });

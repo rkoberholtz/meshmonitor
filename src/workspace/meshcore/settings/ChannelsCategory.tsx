@@ -36,7 +36,6 @@ import { meshcoreChannelKind } from '../../../utils/meshcoreChannelKind';
 import { MESHCORE_DEFAULT_MAX_CHANNELS, lowestFreeMeshcoreSlot, maskMeshcoreSecret } from '../../../utils/meshcoreChannelUrl';
 import ConfirmSheet from '../../patterns/ConfirmSheet';
 import DangerZone from '../../patterns/DangerZone';
-import SendsLine from '../../patterns/SendsLine';
 import Sheet from '../../patterns/Sheet';
 import type { CategoryProps } from '../../settings/categories';
 import { useReadOnly } from '../../settings/kit/useFieldRegistry';
@@ -233,7 +232,6 @@ export default function ChannelsCategory({ sourceId, readOnly }: CategoryProps) 
   const publicRow = rows.find((c) => c.id === PUBLIC_SLOT);
   const freeFrom = rows.length ? Math.max(...rows.map((c) => c.id)) + 1 : 0;
   const shareRow = rows.find((c) => c.id === shareIdx) ?? null;
-  const sendsNothing = t('workspace.meshcore.settings.sends_channel');
 
   const table = (
     <div className={styles.card}>
@@ -354,7 +352,6 @@ export default function ChannelsCategory({ sourceId, readOnly }: CategoryProps) 
                   <span className={styles.muted}>
                     {t(isPhone ? 'workspace.meshcore.settings.reset_public_help_short' : 'workspace.meshcore.settings.reset_public_help')}
                   </span>
-                    <SendsLine>{sendsNothing}</SendsLine>
                 </div>
                 <button
                   type="button"
@@ -394,7 +391,6 @@ export default function ChannelsCategory({ sourceId, readOnly }: CategoryProps) 
                 {toDelete.id === PUBLIC_SLOT ? t('meshcore.channels.confirm_reset_public') : t('meshcore.channels.delete_message')}
               </p>
               <p className={styles.preview}>{title(toDelete)}</p>
-              <SendsLine>{sendsNothing}</SendsLine>
             </>
           )
         }
@@ -615,7 +611,6 @@ function ChannelEditor({ editing, setEditing, saving, off, savedRegions, onSave,
               : t('workspace.meshcore.settings.secret_help')}
           </p>
           {editing.mode === 'secret' && editing.secretHex && !keyOk && <p className={styles.error}>{t('meshcore.channels.invalid_secret', 'Secret must be exactly 32 hex characters (16 bytes)')}</p>}
-          <SendsLine>{t('workspace.meshcore.settings.sends_channel')}</SendsLine>
           <div className={styles.buttons}>
             <button type="button" className={styles.primary} disabled={saving || off || !keyOk || !nameOk} onClick={onSave}>
               {saving ? t('common.saving', 'Saving…') : t('meshcore.channels.save_to_device')}
@@ -705,7 +700,6 @@ function ImportFromUrl({ sourceId, off, onImported, onCancel }: { sourceId: stri
         </dl>
       )}
       {error && <p className={styles.error} role="alert">{error}</p>}
-      <SendsLine>{t('workspace.meshcore.settings.sends_channel')}</SendsLine>
       <div className={styles.buttons}>
         {ch ? (
           <button type="button" className={styles.primary} disabled={busy !== null || off || target?.kind === 'existing' || target?.kind === 'full'} onClick={() => void doImport()}>

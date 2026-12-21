@@ -71,7 +71,7 @@ describe('8-01-heltec-shell', () => {
   it('the composer says what Send transmits, and Send posts once with no scope override', async () => {
     const { log } = renderMeshCore(route);
     await screen.findByText(GLY);
-    expect(await screen.findByText('Sends 1 flood message, scoped to gr-att')).toBeInTheDocument();
+    expect(screen.queryByText('Sends 1 flood message, scoped to gr-att')).toBeNull();
     const box = screen.getByRole('combobox');
     fireEvent.change(box, { target: { value: 'On my way' } });
     fireEvent.keyDown(box, { key: 'Enter' });
@@ -85,7 +85,7 @@ describe('8-01-heltec-shell', () => {
     fireEvent.click(await screen.findByRole('button', { name: /^Scope: gr-att/ }));
     const menu = await screen.findByRole('menu', { name: /Send scope/ });
     fireEvent.click(within(menu).getByRole('menuitemradio', { name: /Unscoped flood/ }));
-    expect(await screen.findByText('Sends 1 flood message; every repeater forwards it')).toBeInTheDocument();
+    expect(screen.queryByText('Sends 1 flood message; every repeater forwards it')).toBeNull();
     const box = screen.getByRole('combobox');
     fireEvent.change(box, { target: { value: 'Unscoped hello' } });
     fireEvent.keyDown(box, { key: 'Enter' });

@@ -14,7 +14,6 @@ import { useTranslation } from 'react-i18next';
 import { UiIcon, type UiIconName } from '../../../components/icons';
 import type { AnalysisTool, useAnalysisControls } from '../../../components/MapAnalysis/analysisControls';
 import { rovingKeyDown } from './roving';
-import SendsLine from '../../patterns/SendsLine';
 import styles from './MapToolsMenu.module.css';
 
 type ToolKey = keyof ReturnType<typeof useAnalysisControls>['tools'];
@@ -68,7 +67,6 @@ export function ToolItems({ tools, role, onPicked, className }: { tools: Tools; 
             <span className={styles.text}>
               <span className={styles.label}>{tool.label}</span>
               <span className={styles.hint}>{tool.disabled ? tool.title : t(hint)}</span>
-              {key === 'addWaypoint' && !tool.disabled && <SendsLine>{t('workspace.overview.tool_waypoint_sends')}</SendsLine>}
             </span>
           </button>
         );

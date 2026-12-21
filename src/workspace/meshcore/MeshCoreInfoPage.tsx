@@ -29,7 +29,6 @@ import { useToast } from '../../components/ToastContainer';
 import { UiIcon } from '../../components/icons';
 import { formatDateTime } from '../../utils/datetime';
 import { logger } from '../../utils/logger';
-import SendsLine from '../patterns/SendsLine';
 import Sheet from '../patterns/Sheet';
 import StateView from '../patterns/StateView';
 import { useIsPhone } from '../shell/useIsPhone';
@@ -307,7 +306,6 @@ export default function MeshCoreInfoPage() {
               {t('meshcore.info.sync_time_button', 'Sync')}
             </button>
           </div>
-          <SendsLine>{t('workspace.meshcore.sends_sync')}</SendsLine>
         </div>
       )}
     </div>

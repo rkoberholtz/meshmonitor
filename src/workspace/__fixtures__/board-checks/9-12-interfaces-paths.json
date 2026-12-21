@@ -6,8 +6,7 @@
     "Probe",
     "No reply",
     "Remote Fleet",
-    "Query",
-    "Sends"
+    "Query"
   ],
   "absent": [],
   "source": "checks/s09.json"

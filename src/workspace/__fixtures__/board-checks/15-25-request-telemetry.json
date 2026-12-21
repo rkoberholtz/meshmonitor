@@ -4,8 +4,7 @@
     "Device",
     "Environment",
     "Air Quality",
-    "Power",
-    "Sends 1 telemetry request"
+    "Power"
   ],
   "absent": [],
   "source": "written"

@@ -9,7 +9,6 @@ import { useTranslation } from 'react-i18next';
 import { UiIcon } from '../../components/icons';
 import { useSettings } from '../../contexts/SettingsContext';
 import type { MeshMessage } from '../../types/message';
-import SendsLine from '../patterns/SendsLine';
 import Sheet from '../patterns/Sheet';
 import {
   ACTION_HINT,
@@ -75,7 +74,6 @@ export default function MessageActionsSheet({ message, title, items, translateHi
             </button>
           </div>
           {react.reason && <p className={styles.reason}>{react.reason}</p>}
-          {react.sends && <SendsLine>{react.sends}</SendsLine>}
         </section>
       )}
       <ul className={styles.list}>
@@ -97,7 +95,6 @@ export default function MessageActionsSheet({ message, title, items, translateHi
                 </span>
               </button>
               {i.reason && <p className={styles.reason}>{i.reason}</p>}
-              {i.sends && <div className={styles.sends}><SendsLine>{i.sends}</SendsLine></div>}
             </li>
           );
         })}

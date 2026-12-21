@@ -8,7 +8,6 @@
     "Discover Path",
     "Sends 1 path request flood",
     "Reset",
-    "Sends nothing; next message floods",
     "Neighbours",
     "Repeater",
     "Admin login",

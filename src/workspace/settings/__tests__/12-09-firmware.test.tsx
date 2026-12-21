@@ -64,7 +64,7 @@ describe('12-09-firmware-update', () => {
   it('the header says who it is for and that it sends nothing on the mesh', async () => {
     renderSettings(path, { fixtures: firmwareFixtures });
     expect(await screen.findByText('Admins only · OTA updates are on for this server', { exact: false }, { timeout: 10_000 })).toBeInTheDocument();
-    expect(await screen.findByText('Over Wi-Fi to Station G2 · Sends nothing on the mesh')).toBeInTheDocument();
+    expect(screen.queryByText('Over Wi-Fi to Station G2 · Sends nothing on the mesh')).toBeNull();
   });
 });
 
@@ -144,7 +144,7 @@ describe('Maintenance › Firmware: today\'s requests and safety rails', () => {
     });
     const sheet = await screen.findByRole('dialog', { name: 'Install 2.8.2' }, { timeout: 10_000 });
     expect(within(sheet).getByTestId('ota-sibling-warning')).toHaveTextContent('This will flash Heltec V3. If your node is a Heltec V3 TFT');
-    expect(within(sheet).getByText('Over Wi-Fi to Station G2 · Sends nothing on the mesh')).toBeInTheDocument();
+    expect(within(sheet).queryByText('Over Wi-Fi to Station G2 · Sends nothing on the mesh')).toBeNull();
   });
 
   it('a half-flashed node shows today\'s recovery panel; Clear Flag & Retry needs the node online', async () => {
@@ -199,7 +199,7 @@ describe('Maintenance › Firmware: today\'s requests and safety rails', () => {
     const list = await screen.findByRole('list', { name: 'Configuration Backups' }, { timeout: 10_000 });
     fireEvent.click(within(list).getByRole('button', { name: 'Restore' }));
     const sheet = await screen.findByRole('dialog', { name: 'Restore configuration from backup "g2-pre-ota.yaml"?' });
-    expect(within(sheet).getByText('Sends nothing on the mesh')).toBeInTheDocument();
+    expect(within(sheet).queryByText('Sends nothing on the mesh')).toBeNull();
     // F.2 C-M5: it overwrites the device's configuration, so it is styled as dangerous.
     expect(within(sheet).getByRole('button', { name: 'Restore' }).className).toMatch(/danger/);
     expect(posted('/api/firmware/restore')).toBeUndefined();

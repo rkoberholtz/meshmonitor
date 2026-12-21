@@ -20,8 +20,7 @@
     "Position",
     "Key",
     "Neighbour",
-    "More details",
-    "Sends"
+    "More details"
   ],
   "absent": [],
   "source": "checks/s08.json"

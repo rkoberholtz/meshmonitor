@@ -61,10 +61,10 @@ describe('15-07-waypoint-editor', () => {
     expect(sheet.queryByText(/^Android clients notify/)).toBeNull();
   });
 
-  it('Save shows "Sends 1 waypoint on <channel>" and posts today\'s body once', async () => {
+  it('says what it sends only once it repeats, and Save posts today\'s body once', async () => {
     renderChat(mapRoute, { fixtures });
     const sheet = within(await openEditor());
-    expect(sheet.getByText('Sends 1 waypoint on LongFast')).toBeInTheDocument();
+    expect(sheet.queryByText('Sends 1 waypoint on LongFast')).toBeNull();
     fireEvent.change(sheet.getByRole('combobox', { name: 'Broadcast channel' }), { target: { value: '1' } });
     fireEvent.change(sheet.getByLabelText(/^Rebroadcast every/), { target: { value: '30' } });
     expect(sheet.getByText('Sends 1 waypoint on gauntlet, then again every 30 min')).toBeInTheDocument();
@@ -116,7 +116,7 @@ describe('15-07-waypoint-editor', () => {
     renderChat(mapRoute, { fixtures });
     const sheet = within(await openEditor());
     fireEvent.click(sheet.getByRole('checkbox', { name: 'Virtual (do not broadcast)' }));
-    expect(sheet.getByText('Sends nothing on the mesh')).toBeInTheDocument();
+    expect(sheet.queryByText('Sends nothing on the mesh')).toBeNull();
     expect(sheet.queryByText(/^Sends 1 waypoint/)).toBeNull();
   });
 

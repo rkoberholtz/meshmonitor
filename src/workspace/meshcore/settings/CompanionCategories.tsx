@@ -198,7 +198,6 @@ export function PathScopeCategory(_props: CategoryProps) {
       <McDock
         changes={changes}
         page={t('workspace.meshcore.settings.path_scope')}
-        sends={t('workspace.meshcore.settings.sends_device_setting')}
         saveLabel={t('common.save', 'Save')}
         saving={saving}
         blocked={off}
@@ -279,7 +278,6 @@ export function SenderNamesCategory(_props: CategoryProps) {
       <McDock
         changes={changes}
         page={t('workspace.meshcore.settings.sender_names')}
-        sends={t('workspace.meshcore.settings.sends_device_setting')}
         saveLabel={t('meshcore.sender_names.save', 'Save sender names')}
         saving={saving}
         blocked={off}
@@ -368,7 +366,6 @@ export function ContactsCategory({ sourceId }: CategoryProps) {
           <h2 className={styles.heading} id="mc-contacts-discover">{t('meshcore.discover.title')}</h2>
           <div className={styles.card}>
             <span className={styles.muted}>{t('meshcore.discover.hint')}</span>
-            <SendsLine>{t('workspace.meshcore.sends_discover_nodes')}</SendsLine>
             {receiveOnly && <span className={styles.muted}>{receiveOnly}</span>}
             <span className={styles.buttons}>
               {(['nearby', 'repeaters', 'sensors'] as DiscoverMode[]).map((m) => (

@@ -107,7 +107,7 @@ describe('15-08-map-menu', () => {
     await pick(await openMapMenu(), /^Add local marker here/);
     const sheet = within(await screen.findByRole('dialog', { name: 'New local marker' }));
     expect(sheet.getByText(/never sent to the mesh/)).toBeInTheDocument();
-    expect(sheet.getByText('Sends nothing on the mesh')).toBeInTheDocument();
+    expect(sheet.queryByText('Sends nothing on the mesh')).toBeNull();
     expect(sheet.getByLabelText('Latitude')).not.toHaveValue(null);
     fireEvent.change(sheet.getByLabelText('Label'), { target: { value: 'Site B' } });
     fireEvent.change(sheet.getByLabelText('Colour'), { target: { value: 'info' } });
@@ -124,7 +124,7 @@ describe('15-08-map-menu', () => {
     fireEvent.click(within(popup).getByRole('button', { name: 'Delete…' }));
     const sheet = within(await screen.findByRole('dialog', { name: 'Delete waypoint “Trailhead”?' }));
     expect(sheet.getByText('This will be broadcast to the mesh. Sending source: Station G2')).toBeInTheDocument();
-    expect(sheet.getByText('Sends 1 waypoint delete on LongFast, hop limit 3')).toBeInTheDocument();
+    expect(sheet.queryByText('Sends 1 waypoint delete on LongFast, hop limit 3')).toBeNull();
     expect(sent(waypointsUrl, 'DELETE')).toHaveLength(0);
     fireEvent.click(sheet.getByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(sent(`${waypointsUrl}/101`, 'DELETE')).toHaveLength(1));

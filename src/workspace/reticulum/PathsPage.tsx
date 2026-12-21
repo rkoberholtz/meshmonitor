@@ -17,7 +17,6 @@ import { useSettings } from '../../contexts/SettingsContext';
 import { UiIcon } from '../../components/icons';
 import type { ReticulumProbeResult } from '../../types/reticulum';
 import { formatRelativeTime } from '../../utils/datetime';
-import SendsLine from '../patterns/SendsLine';
 import { useIsPhone } from '../shell/useIsPhone';
 import ToolHead from '../meshcore/ToolHead';
 import PhoneToolsHead from './PhoneToolsHead';
@@ -70,7 +69,6 @@ export default function PathsPage() {
     </button>
   );
   const via = (hash: string | null) => (hash ? name(hash) : t('workspace.reticulum.direct'));
-  const sendsProbe = t('workspace.reticulum.sends_probe');
 
   const table =
     paths.length === 0 ? (
@@ -97,7 +95,6 @@ export default function PathsPage() {
             </li>
           ))}
         </ul>
-        {canProbe && <SendsLine>{sendsProbe}</SendsLine>}
       </>
     ) : (
       <div className={styles.tableWrap}>
@@ -163,7 +160,6 @@ export default function PathsPage() {
             subtitle={t('workspace.reticulum.paths_subtitle', { count: paths.length })}
             back={{ label: '', to: '' }}
           />
-          {canProbe && <SendsLine>{sendsProbe}</SendsLine>}
         </>
       )}
       {table}
@@ -190,7 +186,6 @@ export default function PathsPage() {
             {remoteStatusLoading ? t('reticulum.paths.remote_querying', 'Querying…') : t('reticulum.paths.remote_query', 'Query')}
           </button>
         </div>
-        <SendsLine>{t('workspace.reticulum.sends_remote')}</SendsLine>
         {remoteStatus && (
           <p className={styles.result} data-ok={remoteStatus.ok || undefined} role="status">
             <UiIcon name={remoteStatus.ok ? 'check' : 'error'} size={16} />

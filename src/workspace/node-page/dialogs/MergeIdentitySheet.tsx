@@ -14,7 +14,6 @@ import type { NodeIdentityMergeDialogProps } from '../../../components/NodeIdent
 import { isMergeDropAction, mergeActionLabel, useNodeIdentityMerge } from '../../../hooks/useNodeIdentityMerge';
 import ConfirmSheet from '../../patterns/ConfirmSheet';
 import { useIsPhone } from '../../shell/useIsPhone';
-import SendsLine from '../../patterns/SendsLine';
 import styles from './MergeIdentitySheet.module.css';
 
 export default function MergeIdentitySheet({ sourceId, fromNodeNum, toNodeNum, fromLabel, toLabel, onClose, onMerged }: NodeIdentityMergeDialogProps) {
@@ -125,7 +124,6 @@ export default function MergeIdentitySheet({ sourceId, fromNodeNum, toNodeNum, f
               )}
             </>
           )}
-          <SendsLine>{t('workspace.node_dialogs.merge_sends')}</SendsLine>
         </div>
       }
     />

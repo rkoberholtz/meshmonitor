@@ -48,7 +48,7 @@ describe('beacon join', () => {
     const sheet = within(await startJoin(false));
     expect(sheet.getByRole('radio', { name: '3 — empty' })).toBeChecked();
     expect(sheet.getByRole('button', { name: 'Join channel' })).toBeInTheDocument();
-    expect(sheet.getByText('Sends nothing on the mesh; writes channel slot 3 on Station G2 over the connection')).toBeInTheDocument();
+    expect(sheet.queryByText('Sends nothing on the mesh; writes channel slot 3 on Station G2 over the connection')).toBeNull();
   });
 
   it("an occupied slot shows Replace and join in red with today's warning, and accepts with overwrite", async () => {

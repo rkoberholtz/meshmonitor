@@ -18,8 +18,6 @@ import type { MeshtasticNodeActions } from '../../../hooks/useMeshtasticNodeActi
 import { appBasename } from '../../../init';
 import type { DeviceInfo } from '../../../types/device';
 import ConfirmSheet from '../../patterns/ConfirmSheet';
-import SendsLine from '../../patterns/SendsLine';
-import { useShellDevices } from '../../shell/shellDevices';
 import styles from './PurgeDataSheet.module.css';
 
 export interface PurgeDataSheetProps {
@@ -61,8 +59,7 @@ export default function PurgeDataSheet({ open, sourceId, node, onClose, purgeNod
   const navigate = useNavigate();
   const { showToast } = useToast();
   const csrfFetch = useCsrfFetch();
-  const { sources } = useShellDevices();
-  const deviceName = sources.find((s) => s.id === sourceId)?.name ?? '';
+
   const nodeName = node.user?.longName || node.user?.shortName || node.user?.id || '';
   const [choice, setChoice] = useState(EMPTY);
   const [busy, setBusy] = useState(false);
@@ -158,7 +155,7 @@ export default function PurgeDataSheet({ open, sourceId, node, onClose, purgeNod
                 {label}
               </label>
             ))}
-            {choice.node === 'device' && <SendsLine>{t('workspace.node_menu.purge_device_sends', { device: deviceName })}</SendsLine>}
+            
           </fieldset>
           {node.asset && (
             <p className={styles.asset} role="alert">

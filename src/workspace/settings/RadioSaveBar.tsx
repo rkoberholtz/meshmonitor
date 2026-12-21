@@ -91,7 +91,7 @@ export default function RadioSaveBar({ deviceName, compact }: RadioSaveBarProps)
           <span className={styles.title}>{t('workspace.settings.remote.no_changes')}</span>
           {saveButton}
         </div>
-        {isPhone && <SendsLine>{sends}</SendsLine>}
+        {isPhone && remote && <SendsLine>{sends}</SendsLine>}
       </>
     );
   } else if (compact) {

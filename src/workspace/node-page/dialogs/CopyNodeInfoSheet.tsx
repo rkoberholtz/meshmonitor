@@ -13,7 +13,6 @@ import { useTranslation } from 'react-i18next';
 import { formatFieldValue, formatTimestamp, useCopyNodeInfo } from '../../../hooks/useCopyNodeInfo';
 import type { DeviceInfo } from '../../../types/device';
 import ConfirmSheet from '../../patterns/ConfirmSheet';
-import SendsLine from '../../patterns/SendsLine';
 import styles from './CopyNodeInfoSheet.module.css';
 
 export interface CopyNodeInfoSheetProps {
@@ -146,7 +145,6 @@ export default function CopyNodeInfoSheet({ open, sourceId, node, nodeNum, initi
                   {t('nodes.copy_nodeinfo_push_to_device')}
                 </label>
                 <p className={styles.muted}>{t('nodes.copy_nodeinfo_push_to_device_help')}</p>
-                <SendsLine>{t('workspace.node_dialogs.push_sends')}</SendsLine>
               </div>
               {copy.error && <p className={styles.error} role="alert">{copy.error}</p>}
             </>

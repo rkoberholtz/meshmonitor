@@ -26,7 +26,6 @@ import {
   formatSnr,
   formatUptime,
 } from '../../../components/MeshCore/remoteStatsFormat';
-import SendsLine from '../../patterns/SendsLine';
 import Sheet from '../../patterns/Sheet';
 import { useIsPhone } from '../../shell/useIsPhone';
 import type { MeshCoreTarget } from './remoteTarget';
@@ -89,7 +88,6 @@ export function RemoteStatusPanel({ target }: { target: MeshCoreTarget }) {
         {!isPhone && <h2 className={styles.cardTitle}>{title}</h2>}
         <span className={styles.muted}>{fetched ?? t('meshcore.remoteStats.empty_hint', 'Status is not fetched automatically.')}</span>
         <span className={styles.panelTools}>
-          <SendsLine>{t('workspace.meshcore.remote.sends_status')}</SendsLine>
           <button
             type="button"
             className={styles.button}
