@@ -90,9 +90,11 @@ describe('the labelled main menu', () => {
     await within(nav).findByRole('link', { name: /^Heltec MeshCore.*2 unread/ });
     expect(button).toHaveAccessibleName('All devices, switch device');
     const pages = within(nav).getByRole('list', { name: 'Monitor' });
-    expect(within(pages).getAllByRole('link').map((a) => a.textContent)).toEqual(['Map', 'Messages', 'Telemetry', 'Packets', 'Dashboard']);
+    // The most used first, then the rest by name, with nothing folded under More.
+    expect(within(pages).getAllByRole('link').map((a) => a.textContent).slice(0, 5)).toEqual(['Map', 'Messages', 'Telemetry', 'Packets', 'Dashboard']);
+    expect(within(pages).getAllByRole('link').length).toBeGreaterThan(5);
     expect(within(pages).getByRole('link', { name: 'Map' })).toHaveAttribute('aria-current', 'page');
-    expect(within(pages).getByRole('button', { name: 'More' })).toBeInTheDocument();
+    expect(within(pages).queryByRole('button', { name: 'More' })).toBeNull();
     expect(within(nav).getAllByRole('link', { current: 'page' })).toHaveLength(1);
     // No bar along the top any more.
     expect(screen.queryByRole('navigation', { name: 'All devices' })).toBeNull();
@@ -108,14 +110,13 @@ describe('the labelled main menu', () => {
     expect(within(list).getByRole('link', { name: 'Add device' })).toHaveAttribute('href', '/server/devices?add=1');
   });
 
-  it('names the open page on More, and opens the others from it, without the install-wide tools', async () => {
+  it('lists every all-devices page by name, the open one current, without the install-wide tools', async () => {
     renderMenu('/reports/solar');
     const pages = within(await menu()).getByRole('list', { name: 'Monitor' });
-    expect(within(pages).queryByRole('link', { current: 'page' })).toBeNull();
-    fireEvent.click(within(pages).getByRole('button', { name: 'Analysis & Reports' }));
-    expect(screen.queryByRole('menuitem', { name: 'Users' })).toBeNull();
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Map Analysis' }));
-    expect(await within(pages).findByRole('button', { name: 'Map Analysis' })).toBeInTheDocument();
+    expect(within(pages).getByRole('link', { name: 'Analysis & Reports' })).toHaveAttribute('aria-current', 'page');
+    expect(within(pages).getByRole('link', { name: 'Map Analysis' })).toBeInTheDocument();
+    expect(within(pages).queryByRole('button', { name: /More/ })).toBeNull();
+    expect(within(pages).queryByRole('link', { name: 'Users' })).toBeNull();
   });
 
   it('keeps device management from viewers who are not admins', async () => {
@@ -126,8 +127,8 @@ describe('the labelled main menu', () => {
     expect(within(list).queryByRole('link', { name: /^Rooftop RAK/ })).toBeNull();
   });
 
-  it('keeps the settings list beside the menu', async () => {
-    renderMenu(`${G2}/settings`);
+  it('keeps the settings list beside the menu for whoever keeps lists in a column', async () => {
+    renderMenu(`${G2}/settings`, { prefs: COLUMN });
     await menu();
     expect(await screen.findByRole('complementary', { name: 'Station G2' })).toBeInTheDocument();
   });

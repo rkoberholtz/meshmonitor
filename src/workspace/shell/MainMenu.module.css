@@ -260,14 +260,6 @@
   color: var(--color-text-muted);
 }
 
-.moreRow {
-  width: 100%;
-  border: 0;
-  background: none;
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-}
 
 /* The devices on the Overview, as the switcher lists them. */
 .device {
@@ -308,9 +300,38 @@
 
 /* The open section's entry, with its list under it (OpenEntry): the entry is the list's heading. */
 .openRow {
+  position: relative;
   display: flex;
   align-items: center;
+}
+
+/*
+ * Show as a column and the arrow sit over the end of the row, shown on hover or keyboard focus, so a
+ * long name (Device Configuration) keeps the row's width. Always shown where there is no hover (touch).
+ */
+.entryControls {
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  display: flex;
   gap: 2px;
+  padding-left: 6px;
+  transform: translateY(-50%);
+  background: var(--color-bg-sunken);
+  opacity: 0;
+}
+
+.openRow:hover .entryControls,
+.openRow:focus-within .entryControls {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .entryControls {
+    position: static;
+    transform: none;
+    opacity: 1;
+  }
 }
 
 .openEntry {

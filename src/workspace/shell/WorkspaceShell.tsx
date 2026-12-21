@@ -322,10 +322,13 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
   // The full menu holds the open page's list under its entry, unless the viewer keeps lists in a
   // column, or opened it for this visit (All conversations…; `peek` names the list it was for).
   const column = !!list && !slim && (listPlacement.placement === 'column' || (peek !== null && peek === `${source?.id}:${list}`));
+  // Device Configuration's list folds the same way on a Meshtastic-family or MeshCore device (Reticulum's menu is its own).
+  const settingsFold = menu && !slim && mode === 'settings' && !!source && (isMeshtasticFamily(source.type) || source.type === 'meshcore');
+  const settingsInMenu = settingsFold && listPlacement.placement === 'menu';
   const menuLists: MenuLists | null =
     menu && !slim
       ? {
-          open: list && !column ? list : null,
+          open: list && !column ? list : settingsInMenu ? 'settings' : null,
           onColumn: listPlacement.canColumn ? () => listPlacement.setPlacement('column') : undefined,
           onPeek: () => setPeek(here),
         }
@@ -338,7 +341,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
     setPeek(null);
     if (listPlacement.placement === 'column') listPlacement.setPlacement('menu');
   };
-  const showSidebar = !isPhone && !firstRun && (menu && !slim ? mode !== 'overview' && mode !== 'device' : (!narrow || drawerOpen) && !(slim && (list || mode === 'overview')));
+  const showSidebar = !isPhone && !firstRun && (menu && !slim ? mode !== 'overview' && mode !== 'device' && !settingsInMenu : (!narrow || drawerOpen) && !(slim && (list || mode === 'overview')));
   // The rail grows by the left inset (a landscape cutout, #6804), so the frame does too.
   const menuWidth = slim ? SLIM : MENU;
   const width = slim ? SLIM : menu ? menuWidth + (showSidebar || column ? PANE : 0) : narrow ? RAIL : RAIL + SIDEBAR;
@@ -397,6 +400,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
           <DeviceSidebar
             mode={mode}
             source={source}
+            onFold={settingsFold ? foldList : undefined}
             onNavigate={() => setDrawerOpen(false)}
             onSearch={openSearch}
           />

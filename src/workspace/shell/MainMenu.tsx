@@ -14,9 +14,9 @@
  * At 768–1023 px (a tablet held upright) it is slim: the name sits under the
  * icon, and an item whose page has a list opens that list over the page.
  */
-import { createContext, lazy, Suspense, useContext, useState, type MouseEvent, type ReactNode } from 'react';
+import { createContext, lazy, Suspense, useContext, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
-import { Link, NavLink, matchPath, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, matchPath, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import { UiIcon, type UiIconName } from '../../components/icons';
@@ -27,7 +27,6 @@ import { isMeshCoreMqttFedSourceType } from '../../utils/meshcoreSourceTypes';
 import { SignInDialog } from '../auth/SignInCard';
 import { useMeshCoreLists } from '../meshcore/useMeshCoreLists';
 import { deviceFill } from '../patterns/deviceFill';
-import RowMenu from '../patterns/RowMenu';
 import { useOverviewTools } from '../overview/overviewTools';
 import { isInstallToolPath } from '../server/serverEntries';
 import { isMac } from '../settings/kit/useFieldRegistry';
@@ -39,6 +38,7 @@ import { deviceLine, isMeshtasticFamily, isReceiveOnly, overviewStatus, useDevic
 import ChannelList from '../chat/ChannelList';
 import DmList from '../chat/DmList';
 import listStyles from '../chat/ChannelList.module.css';
+import SettingsList from '../settings/SettingsList';
 import { lastChannel, lastRoom } from './lastChannel';
 import { useOpenDeviceUnread } from './shellUnread';
 import { useDeviceTarget } from './useDeviceTarget';
@@ -70,13 +70,15 @@ interface Item {
 
 /** The open page's list, when it sits in the menu (from WorkspaceShell). */
 export interface MenuLists {
-  /** The list under its entry now, if any. */
-  open: ListKind | null;
+  /** The list under its entry now, if any: a conversation list, or Device Configuration's settings. */
+  open: MenuListKind | null;
   /** Keep lists in a column from now on; absent where the window is too narrow for one. */
   onColumn?: () => void;
   /** Open the column for this visit (All conversations…). */
   onPeek(): void;
 }
+
+export type MenuListKind = ListKind | 'settings';
 
 const ListsContext = createContext<MenuLists | null>(null);
 
@@ -216,7 +218,7 @@ function DeviceItems({ source }: { source: WorkspaceSource }) {
         title={t('workspace.menu.configure')}
         pathname={pathname}
         items={[
-          { key: 'config', to: tab('config'), label: deviceConfigurationNav(t).label, icon: 'configuration', alsoOn: [at('settings/*')], list: true },
+          { key: 'config', to: tab('config'), label: deviceConfigurationNav(t).label, icon: 'configuration', alsoOn: [at('settings/*')], list: true, sub: <SettingsList sourceId={source.id} sourceName={source.name} sourceType={source.type} variant="menu" /> },
           { key: 'automation', to: tab('automation'), label: t('nav.automation'), icon: 'bot', alsoOn: [at('automation/*')] },
           ...toolItems.filter((i) => i.key === 'security'),
         ]}
@@ -270,7 +272,7 @@ function MeshCoreItems({ source }: { source: WorkspaceSource }) {
         title={t('workspace.menu.configure')}
         pathname={pathname}
         items={[
-          { key: 'config', to: view('settings') ?? view('configuration', 'settings'), label: deviceConfigurationNav(t).label, icon: 'configuration', alsoOn: at('settings/*'), list: true },
+          { key: 'config', to: view('settings') ?? view('configuration', 'settings'), label: deviceConfigurationNav(t).label, icon: 'configuration', alsoOn: at('settings/*'), list: true, sub: <SettingsList sourceId={source.id} sourceName={source.name} sourceType={source.type} variant="menu" /> },
           { key: 'automation', to: tab('automation'), label: t('nav.automation'), icon: 'bot', alsoOn: at('automations/*') },
           { key: 'notifications', to: view('notifications'), label: t('meshcore.nav.notifications', 'Notifications'), icon: 'notifications' },
           { key: 'security', to: view('security'), label: t('nav.security'), icon: 'security', alsoOn: at('security/*') },
@@ -281,14 +283,12 @@ function MeshCoreItems({ source }: { source: WorkspaceSource }) {
   );
 }
 
-/** The all-devices pages used most, by name; the rest are under More (the slim menu lists them all). */
+/** The all-devices pages, by name: these first, then the rest. */
 const MONITOR = ['map', 'messages', 'telemetry', 'packets', 'dashboard'];
 
 function OverviewItems() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const navigate = useNavigate();
-  const slim = useContext(SlimContext);
   const { devices } = useOverviewTools();
   const short: Record<string, string> = {
     map: t('workspace.menu.view_map'),
@@ -301,32 +301,8 @@ function OverviewItems() {
     label: short[tool.key] ?? tool.label,
     alsoOn: tool.key === 'map' ? ['/', '/overview'] : [`${tool.to}/*`, ...(tool.key === 'reports' ? ['/reports/*'] : [])],
   }));
-  const isOn = (i: Item) => [i.to ?? '', ...(i.alsoOn ?? [])].some((p) => p && matchPath(p, pathname));
-  const shown = slim ? items : MONITOR.flatMap((key) => items.filter((i) => i.key === key));
-  const more = slim ? [] : items.filter((i) => !MONITOR.includes(i.key));
-  const open = more.find(isOn);
-  return (
-    <Group
-      title={t('workspace.menu.monitor')}
-      pathname={pathname}
-      items={shown}
-      after={
-        more.length > 0 && (
-          <RowMenu
-            label={t('workspace.menu.more')}
-            triggerClassName={`${frame.row} ${styles.moreRow} ${open ? frame.on : ''}`}
-            trigger={
-              <>
-                <UiIcon name={open ? open.icon : 'more'} size={18} />
-                <span className={frame.label}>{open ? open.label : t('workspace.menu.more')}</span>
-              </>
-            }
-            items={more.map((i) => ({ key: i.key, label: i.label, icon: i.icon, onSelect: () => void navigate(i.to) }))}
-          />
-        )
-      }
-    />
-  );
+  const shown = [...MONITOR.flatMap((key) => items.filter((i) => i.key === key)), ...items.filter((i) => !MONITOR.includes(i.key))];
+  return <Group title={t('workspace.menu.monitor')} pathname={pathname} items={shown} />;
 }
 
 /** The devices on the Overview, as the switcher lists them: square, name, type and state, unread. */
@@ -383,7 +359,7 @@ function OverviewDevice({ source: s, receiveOnly }: { source: WorkspaceSource; r
 }
 
 /** Which list an entry's page has. */
-const LIST_OF: Record<string, ListKind> = { channels: 'channels', dms: 'dms', rooms: 'rooms' };
+const LIST_OF: Record<string, MenuListKind> = { channels: 'channels', dms: 'dms', rooms: 'rooms', config: 'settings' };
 
 function Group({ title, items, pathname, after }: { title: string; items: Item[]; pathname: string; after?: ReactNode }) {
   const { t } = useTranslation();
@@ -428,9 +404,15 @@ function Group({ title, items, pathname, after }: { title: string; items: Item[]
  * section; beside it, Show as a column (where there is room) and an arrow that
  * hides the list for now, when the entry shows the unread count again.
  */
-function OpenEntry({ item, to, unread, kind, onColumn }: { item: Item; to: string; unread: number; kind: ListKind; onColumn?: () => void }) {
+function OpenEntry({ item, to, unread, kind, onColumn }: { item: Item; to: string; unread: number; kind: MenuListKind; onColumn?: () => void }) {
   const { t } = useTranslation();
   const [hidden, setHidden] = useState(false);
+  const { pathname } = useLocation();
+  const subRef = useRef<HTMLDivElement>(null);
+  // A long list (Device Configuration's) can put the open page below the menu's fold: bring it into view.
+  useEffect(() => {
+    subRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView?.({ block: 'nearest' });
+  }, [pathname, hidden]);
   return (
     <li>
       <div className={styles.openRow}>
@@ -444,6 +426,7 @@ function OpenEntry({ item, to, unread, kind, onColumn }: { item: Item; to: strin
           <span className={frame.label}>{item.label}</span>
           {hidden && unread > 0 && <Badge count={unread} />}
         </Link>
+        <span className={styles.entryControls}>
         {onColumn && (
           <button type="button" className={styles.entryButton} onClick={onColumn} aria-label={t('workspace.menu.show_column')} title={t('workspace.menu.show_column')}>
             <UiIcon name="panelLeftOpen" size={16} />
@@ -458,8 +441,9 @@ function OpenEntry({ item, to, unread, kind, onColumn }: { item: Item; to: strin
         >
           <UiIcon name={hidden ? 'chevronRight' : 'chevronDown'} size={16} />
         </button>
+        </span>
       </div>
-      {!hidden && <div className={styles.sub}>{item.sub}</div>}
+      {!hidden && <div className={styles.sub} ref={subRef}>{item.sub}</div>}
     </li>
   );
 }
