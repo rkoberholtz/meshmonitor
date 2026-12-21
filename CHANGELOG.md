@@ -6,7 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
-Changes in this fork, on top of upstream 4.18.4-rc1.
+## [4.18.4-rc1-ui.1] - 2026-12-20
+
+The fork's first numbered release: image `ghcr.io/rkoberholtz/meshmonitor:4.18.4-rc1-ui.1`. Changes in this fork, on top of upstream 4.18.4-rc1 and upstream's `main` through #6900 (dependency updates and workflow hardening).
+
+### Changed
+- Fork image: numbered releases. Each one is published under its version and as `latest`, and is never replaced, so an older one can be run again. `edge` is still built from `develop` for trying changes. The image workflow's checkouts no longer keep the GitHub token, which upstream's new workflow audit requires.
 
 ### Added
 - Workspace: on a phone, the channel list and the device switcher drop down from under the header that opened them, instead of rising from the bottom of the screen. An upward swipe on the bar at their foot closes them; Close, Esc and a tap outside still do. Every other panel still opens from the bottom.
