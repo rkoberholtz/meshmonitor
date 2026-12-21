@@ -30,10 +30,9 @@
 
 .actions { display: flex; justify-content: flex-end; gap: 8px; }
 .button {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-height: 36px; padding: 0 16px; font: inherit; font-weight: 600; cursor: pointer;
-  border-radius: 8px; border: 1px solid var(--color-surface);
-  color: var(--color-text); background: var(--color-bg-raised);
+  composes: button from '../patterns/Button.module.css';
 }
 .actions[data-phone] .button { flex: 1; min-height: 44px; }
-.primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-text); }
+.primary {
+  composes: primary from '../patterns/Button.module.css';
+}

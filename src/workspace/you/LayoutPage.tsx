@@ -11,12 +11,11 @@
  */
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../components/ToastContainer';
 import { UiIcon } from '../../components/icons';
 import { logger } from '../../utils/logger';
-import bar from '../patterns/PhoneBar.module.css';
+import { PhoneHeader } from '../patterns/PhoneHeader';
 import StateView from '../patterns/StateView';
 import TwoLineRow from '../patterns/TwoLineRow';
 import { useUserPreferences } from '../prefs/useUserPreferences';
@@ -89,13 +88,7 @@ export default function LayoutPage() {
   return (
     <div className={styles.page} data-phone={isPhone || undefined}>
       {isPhone ? (
-        <header className={`${bar.bar} ${styles.phoneHead}`}>
-          <Link to="/you" className={`${bar.back} ${styles.back}`}>
-            <UiIcon name="back" size={20} />
-            <span className={bar.label}>{t('workspace.tabs.you')}</span>
-          </Link>
-          <h1 className={`${bar.title} ${styles.phoneTitle}`}>{t('workspace.you.layout')}</h1>
-        </header>
+        <PhoneHeader className={styles.phoneHead} back={{ to: '/you', label: t('workspace.tabs.you') }} title={t('workspace.you.layout')} />
       ) : (
         <header className={styles.head}>
           <h1 className={styles.title}>{t('workspace.you.layout')}</h1>

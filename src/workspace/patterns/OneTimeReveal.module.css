@@ -11,9 +11,8 @@
 .row { display: flex; flex-wrap: wrap; gap: 8px; }
 .ack { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .btn {
-  min-height: 44px; padding: 0 16px; font: inherit; font-weight: 600; cursor: pointer;
-  color: var(--color-text); background: var(--color-bg-raised); border: 1px solid var(--color-surface); border-radius: 8px;
+  composes: button from './Button.module.css';
 }
 .done { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-text); }
-.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
 @media (min-width: 768px) { .btn { min-height: 36px; } .ack { min-height: 36px; } }

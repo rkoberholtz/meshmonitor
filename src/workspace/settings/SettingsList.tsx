@@ -28,7 +28,7 @@ import { useTranslation } from 'react-i18next';
 import { UiIcon, type UiIconName } from '../../components/icons';
 import { useAuth } from '../../contexts/AuthContext';
 import { matchesQuery, tokenize } from '../../components/search/configSearchMatch';
-import bar from '../patterns/PhoneBar.module.css';
+import { PhoneHeader } from '../patterns/PhoneHeader';
 import { useShellDevices } from '../shell/shellDevices';
 import { useIsPhone } from '../shell/useIsPhone';
 import { isMac } from './kit/useFieldRegistry';
@@ -241,25 +241,18 @@ export default function SettingsList({ sourceId, sourceName, sourceType, variant
   const Root = sidebar ? 'div' : 'main';
   return (
     <Root className={styles.frame} data-variant={variant}>
-      {!inMenu && <div className={sidebar ? styles.head : `${bar.bar} ${styles.head}`}>
-        {sidebar ? (
-          <Link to={device} className={styles.back} data-testid="settings-back" onClick={onNavigate}>
-            <UiIcon name="back" size={20} />
-            <span className={styles.headText}>
-              <span className={styles.title} title={sourceName}>{sourceName}</span>
-              <span className={styles.subtitle}>{t('nav.settings')}</span>
-            </span>
-          </Link>
-        ) : (
-          <>
-            <Link to={device} className={`${bar.back} ${styles.pageBack}`} data-testid="settings-back">
-              <UiIcon name="back" size={22} />
-              <span className={bar.label}>{t('workspace.tabs.home')}</span>
-            </Link>
-            <h1 className={`${bar.title} ${styles.pageTitle}`}>{sourceName}</h1>
-          </>
-        )}
-        {sidebar && onFold && (
+      {!inMenu && !sidebar && (
+        <PhoneHeader className={styles.pageHead} headClassName={styles.pageHeadText} back={{ to: device, label: t('workspace.tabs.home'), testId: 'settings-back' }} title={sourceName} />
+      )}
+      {!inMenu && sidebar && <div className={styles.head}>
+        <Link to={device} className={styles.back} data-testid="settings-back" onClick={onNavigate}>
+          <UiIcon name="back" size={20} />
+          <span className={styles.headText}>
+            <span className={styles.title} title={sourceName}>{sourceName}</span>
+            <span className={styles.subtitle}>{t('nav.settings')}</span>
+          </span>
+        </Link>
+        {onFold && (
           <button type="button" className={styles.fold} onClick={onFold} aria-label={t('workspace.menu.fold_list')} title={t('workspace.menu.fold_list')}>
             <UiIcon name="panelLeftClose" size={18} />
           </button>

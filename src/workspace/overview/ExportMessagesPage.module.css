@@ -200,36 +200,11 @@
   border-top: 1px solid var(--color-surface);
 }
 
-.primary,
-.secondary {
-  height: 36px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 0 16px;
-  border-radius: 10px;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
 .primary {
-  border: 0;
-  background: var(--color-accent);
-  color: var(--color-accent-text);
+  composes: primary from '../patterns/Button.module.css';
 }
-
 .secondary {
-  border: 1px solid var(--color-border);
-  background: none;
-  color: var(--color-text);
-}
-
-.primary:disabled,
-.secondary:disabled {
-  opacity: 0.5;
-  cursor: default;
+  composes: button from '../patterns/Button.module.css';
 }
 
 /* Phone (7-09): 44 px targets, a two-way segmented channel choice, a switch, and Download CSV at the foot. */

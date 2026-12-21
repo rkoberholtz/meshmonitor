@@ -189,6 +189,9 @@ const LABEL_KEYS: Partial<Record<Key, string>> = {
   mqttMapPublishIntervalSecs: 'mqtt_config.map_publish_interval',
   mqttMapPositionPrecision: 'mqtt_config.map_position_precision',
   mqttMapShouldReportLocation: 'mqtt_config.map_report_location',
+  disableTripleClick: 'workspace.settings.device.triple_click',
+  ledHeartbeatDisabled: 'workspace.settings.device.led_heartbeat',
+  paFanDisabled: 'workspace.settings.lora.pa_fan',
 };
 
 const snake = (s: string) => s.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
@@ -207,6 +210,13 @@ export function fieldLabel(t: TFunction, section: ConfigSaveSection, key: Key): 
   return i18nKey ? t(i18nKey, fallback) : fallback;
 }
 
+/**
+ * Firmware flags stored as "…disabled" that Workspace shows positively: on
+ * means the feature works. The page, Review and "was …" show the opposite of
+ * the stored value; what is sent to the radio does not change.
+ */
+export const INVERTED_KEYS: ReadonlySet<Key> = new Set<Key>(['disableTripleClick', 'ledHeartbeatDisabled', 'paFanDisabled']);
+
 const OPTION_NAMES: Partial<Record<Key, ReadonlyArray<{ value: number; name?: string; label?: string }>>> = {
   modemPreset: MODEM_PRESET_OPTIONS,
   region: REGION_OPTIONS,
@@ -222,7 +232,7 @@ export function formatValue(t: TFunction, key: Key, value: unknown): string {
   if (key === 'securitySignaturePolicy') return isPacketSignaturePolicy(value) ? t(POLICY_OPTION_KEYS[value]) : t('signature_policy.option_unknown');
   const option = OPTION_NAMES[key]?.find((o) => o.value === value);
   if (option) return option.name ?? option.label ?? String(value);
-  if (typeof value === 'boolean') return t(value ? 'workspace.settings.tag_on' : 'workspace.settings.tag_off');
+  if (typeof value === 'boolean') return t((INVERTED_KEYS.has(key) ? !value : value) ? 'workspace.settings.tag_on' : 'workspace.settings.tag_off');
   if (Array.isArray(value)) return value.filter((v) => v !== '').join(', ');
   if (value === '' || value === null || value === undefined) return '—';
   return String(value);

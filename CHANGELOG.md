@@ -11,6 +11,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Workspace: on Channels, Messages and Rooms the open section's list sits under its entry in the main menu, and the page takes the width the list column used. Messages lists the 8 newest conversations plus any unread, then All conversations…, which opens the column for that visit. Show as a column (beside the entry) brings the column back and is saved for the viewer (`workspace.lists`); the column's fold button puts the list back in the menu. An arrow hides the list for now, and the entry shows its unread count again. Below 1100 px the list is always in the menu; the slim menu on an upright tablet, and phones, are unchanged.
 
 ### Changed
+- Workspace: one button style, in four kinds (primary, secondary, danger, plain) and three sizes (32 px small, 36 px on desktop, 44 px on phones), shared by every page through `patterns/Button.module.css`; new code can use `Button`. One 44 × 26 switch (`patterns/Switch`) replaces 13 copies in four sizes, and the MeshCore packet capture switch is styled.
+- Workspace: LED heartbeat, Triple-click GPS toggle and PA fan read positively: on means the feature works. The page, Review and "was …" show the opposite of the firmware's "…disabled" flag; what is saved to the radio does not change.
+- Workspace: phone pages share one header (`patterns/PhoneHeader`). Large: Back with the parent's name (the chevron alone when the name does not fit), actions, and a 24 px page title under the bar that takes the parent's place once scrolled away. Compact, for conversations, list tabs and live packets: an 18 px title inside the bar.
 - Workspace: routine actions no longer carry a "Sends…" line. It stays on flood sends, repeating or timed sends, saves that send one message per changed field, and dangerous remote commands.
 
 ### Fixed

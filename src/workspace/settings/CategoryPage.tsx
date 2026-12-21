@@ -21,7 +21,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { UiIcon, type UiIconName } from '../../components/icons';
 import { rebootExpectation } from '../../utils/configRebootRules';
-import bar from '../patterns/PhoneBar.module.css';
+import { PhoneHeader } from '../patterns/PhoneHeader';
 import RowMenu from '../patterns/RowMenu';
 import StateView from '../patterns/StateView';
 import { useIsPhone } from '../shell/useIsPhone';
@@ -113,17 +113,18 @@ export default function CategoryPage({ def, sub = '', categories, sourceId, targ
   return (
     <main className={styles.page} data-phone={isPhone || undefined}>
       {isPhone ? (
-        <header className={`${bar.bar} ${styles.bar}`}>
-          <Link to={header?.back?.to ?? (def?.group ? `${base}/${def.group}` : base)} className={`${bar.back} ${styles.back}`} data-testid="settings-back">
-            <UiIcon name="back" size={22} />
-            <span className={bar.label}>{header?.back?.label ?? t('nav.settings')}</span>
-          </Link>
-          <h1 className={`${bar.title} ${styles.barTitle}`}>{header?.phoneTitle ?? title}</h1>
-          <span className={bar.end}>
-            {remote && def?.remote === 'only' && <TargetActionsButton />}
-            {pinnable && <PinButton id={def.id} name={label} />}
-          </span>
-        </header>
+        <PhoneHeader
+          className={styles.bar}
+          headClassName={styles.phoneHead}
+          back={{ to: header?.back?.to ?? (def?.group ? `${base}/${def.group}` : base), label: header?.back?.label ?? t('nav.settings'), testId: 'settings-back' }}
+          title={header?.phoneTitle ?? title}
+          end={(remote && def?.remote === 'only') || pinnable ? (
+            <>
+              {remote && def?.remote === 'only' && <TargetActionsButton />}
+              {pinnable && <PinButton id={def.id} name={label} />}
+            </>
+          ) : undefined}
+        />
       ) : (
         <header className={styles.header}>
           <div className={styles.headText}>

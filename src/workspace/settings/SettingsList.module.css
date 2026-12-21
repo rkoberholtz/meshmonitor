@@ -22,11 +22,14 @@
   padding: 0 10px;
 }
 
-/* The phone page's bar: layout from patterns/PhoneBar. */
-.frame[data-variant='page'] .head {
-  height: 56px;
-  padding: 0 8px;
-  background: var(--color-bg-raised);
+/* The phone page's bar is the shared PhoneHeader. */
+.pageHead {
+  flex: none;
+}
+
+.pageHeadText {
+  flex: none;
+  padding-inline: 16px;
 }
 
 .back {
@@ -65,19 +68,7 @@
   color: var(--color-text-subtle);
 }
 
-.pageBack {
-  gap: 4px;
-  padding: 0 8px;
-  color: var(--ws-accent-text);
-  font-size: 17px;
-  text-decoration: none;
-}
 
-.pageTitle {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-}
 
 /* The list's own search (Task 5.4): this device only, ⌘, hint on desktop. */
 .search {

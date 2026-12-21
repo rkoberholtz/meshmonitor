@@ -84,24 +84,7 @@
 }
 
 .button {
-  box-sizing: border-box;
-  min-height: 36px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--color-text);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.button:disabled {
-  opacity: 0.6;
-  cursor: default;
+  composes: button from '../patterns/Button.module.css';
 }
 
 /* The header's buttons and the page body sit in ReportFrame as before; today's
@@ -117,8 +100,7 @@
   gap: 6px;
 }
 
-.segments button:focus-visible,
-.button:focus-visible {
+.segments button:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }

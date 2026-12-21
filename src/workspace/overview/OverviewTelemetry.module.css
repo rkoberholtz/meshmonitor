@@ -68,7 +68,6 @@
 
 .tabs button:focus-visible,
 .segmented button:focus-visible,
-.button:focus-visible,
 .select:focus-visible,
 .search:focus-visible,
 .jumpChip:focus-visible,
@@ -94,7 +93,6 @@
   color: var(--color-text-subtle);
 }
 
-.button,
 .select,
 .search,
 .jumpChip {
@@ -112,14 +110,15 @@
   font-size: 14px;
   font-weight: 600;
 }
+.button {
+  composes: button from '../patterns/Button.module.css';
+}
 
-.button,
 .select,
 .jumpChip {
   cursor: pointer;
 }
 
-.button:hover:not(:disabled),
 .jumpChip:hover:not(:disabled) {
   background: var(--ws-hover);
 }
@@ -132,7 +131,6 @@
   color: var(--color-accent-text);
 }
 
-.button:disabled,
 .jumpChip:disabled {
   opacity: 0.5;
   cursor: default;

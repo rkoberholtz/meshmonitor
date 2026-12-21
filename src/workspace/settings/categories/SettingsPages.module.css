@@ -133,7 +133,6 @@
   flex-basis: 100%;
 }
 
-.button,
 .iconButton {
   box-sizing: border-box;
   display: inline-flex;
@@ -152,6 +151,9 @@
   white-space: nowrap;
   cursor: pointer;
 }
+.button {
+  composes: button from '../../patterns/Button.module.css';
+}
 
 .iconButton {
   width: 36px;
@@ -160,23 +162,18 @@
 }
 
 .primary {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-accent-text);
+  composes: primary from '../../patterns/Button.module.css';
 }
 
 .dangerButton {
-  border-color: var(--color-error);
-  color: var(--ws-error-text);
+  composes: danger from '../../patterns/Button.module.css';
 }
 
-.button:disabled,
 .iconButton:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-.button:focus-visible,
 .iconButton:focus-visible,
 .slotLink:focus-visible,
 .handle:focus-visible {

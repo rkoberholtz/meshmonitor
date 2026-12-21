@@ -59,6 +59,7 @@ import { useSavedColumns } from '../tools/useSavedColumns';
 import tools from '../tools/Tools.module.css';
 import { useIsPhone } from '../shell/useIsPhone';
 import ToolHead from './ToolHead';
+import { Switch } from '../patterns/Switch';
 import styles from './McTools.module.css';
 
 const PacketStatsChart = lazy(() => import('../../components/PacketStatsChart'));
@@ -493,7 +494,7 @@ export default function MeshCorePacketsPage({ sourceId, contacts = NO_CONTACTS, 
       <Sheet open={sheet === 'capture'} onClose={() => setSheet(null)} title={t('workspace.meshcore.capture_settings')}>
         <div className={styles.sheet} data-phone={isPhone || undefined}>
           <label className={styles.actions}>
-            <input type="checkbox" role="switch" checked={enabled} disabled={saving} onChange={() => void toggleCapture()} />
+            <Switch checked={enabled} disabled={saving} onChange={() => void toggleCapture()} />
             {t('meshcore.packets.captureEnabled', 'Capture enabled')}
           </label>
           {canEditRetention && (<>

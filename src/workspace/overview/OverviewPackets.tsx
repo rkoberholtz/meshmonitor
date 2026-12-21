@@ -16,7 +16,6 @@
  * (Review Focus 2, `readableSources`).
  */
 import { useId, useMemo, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { UiIcon } from '../../components/icons';
 import { useAuth } from '../../contexts/AuthContext';
@@ -33,7 +32,7 @@ import { PacketList, PacketTable } from './PacketStream';
 import { packetKey } from './packetRows';
 import { useReadableSourceIds } from './readableSources';
 import styles from './OverviewPackets.module.css';
-import bar from '../patterns/PhoneBar.module.css';
+import { PhoneHeader } from '../patterns/PhoneHeader';
 import StateView from '../patterns/StateView';
 
 type Monitor = ReturnType<typeof useUnifiedPacketMonitor>;
@@ -295,21 +294,22 @@ export default function OverviewPackets() {
   if (isPhone) {
     return (
       <div className={styles.page} data-phone="">
-        <header className={`${bar.bar} ${styles.phoneHead}`}>
-          <Link to="/overview" className={`${bar.back} ${styles.back}`}>
-            <UiIcon name="back" size={20} />
-            <span className={bar.label}>{t('workspace.shell.overview')}</span>
-          </Link>
-          <h1 className={`${bar.title} ${styles.phoneTitle}`}>{title}</h1>
-          <span className={`${bar.end} ${styles.phoneActions}`}>
-            <button type="button" className={styles.iconButton} aria-label={t('workspace.packets.charts')} onClick={() => setChartsOpen(true)}>
-              <UiIcon name="telemetry" size={22} />
-            </button>
-            <button type="button" className={styles.iconButton} aria-label={pauseLabel} aria-pressed={m.paused} onClick={() => m.setPaused((p) => !p)}>
-              <UiIcon name={m.paused ? 'play' : 'pause'} size={22} />
-            </button>
-          </span>
-        </header>
+        <PhoneHeader
+          form="compact"
+          className={styles.phoneHead}
+          back={{ to: '/overview', label: t('workspace.shell.overview') }}
+          title={title}
+          end={
+            <span className={styles.phoneActions}>
+              <button type="button" className={styles.iconButton} aria-label={t('workspace.packets.charts')} onClick={() => setChartsOpen(true)}>
+                <UiIcon name="telemetry" size={22} />
+              </button>
+              <button type="button" className={styles.iconButton} aria-label={pauseLabel} aria-pressed={m.paused} onClick={() => m.setPaused((p) => !p)}>
+                <UiIcon name={m.paused ? 'play' : 'pause'} size={22} />
+              </button>
+            </span>
+          }
+        />
         <div className={styles.phoneBar}>
           <span className={styles.status}>{status}</span>
           {capture}

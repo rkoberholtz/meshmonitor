@@ -36,12 +36,13 @@
 .wide { min-width: 96px; }
 
 .button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 36px; padding: 0 14px; font: inherit; font-weight: 600; cursor: pointer;
-  border-radius: 8px; border: 1px solid var(--color-surface);
-  color: var(--color-text); background: var(--color-bg-raised);
+  composes: button from '../patterns/Button.module.css';
 }
 .body[data-phone] .button, .foot[data-phone] .button { min-height: 44px; }
-.button:disabled { opacity: 0.5; cursor: not-allowed; }
-.primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-text); }
-.danger { color: var(--ws-error-text); border-color: var(--color-error); }
+
+.primary {
+  composes: primary from '../patterns/Button.module.css';
+}
+.danger {
+  composes: danger from '../patterns/Button.module.css';
+}

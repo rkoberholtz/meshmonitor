@@ -10,7 +10,6 @@
  * server's gate; admins pass). Reads only; nothing transmits.
  */
 import { useId, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../contexts/AuthContext';
 import { UiIcon } from '../../../components/icons';
@@ -18,7 +17,7 @@ import { MeshCoreCliActivity } from '../../../components/MeshCore/MeshCoreCliAct
 import { useAuditLog, type AuditLogEntry } from '../../../components/useAuditLog';
 import { useIsPhone } from '../../shell/useIsPhone';
 import Sheet from '../../patterns/Sheet';
-import bar from '../../patterns/PhoneBar.module.css';
+import { PhoneHeader } from '../../patterns/PhoneHeader';
 import { useInstallToolBack } from '../../server/serverEntries';
 import StateView from '../../patterns/StateView';
 import TwoLineRow from '../../patterns/TwoLineRow';
@@ -53,14 +52,7 @@ function PhoneHead({ end }: { end?: ReactNode }) {
   const { t } = useTranslation();
   const back = useInstallToolBack();
   return (
-    <header className={`${bar.bar} ${styles.phoneHead}`}>
-      <Link to={back.to} className={`${bar.back} ${styles.back}`}>
-        <UiIcon name="back" size={20} />
-        <span className={bar.label}>{back.label}</span>
-      </Link>
-      <h1 className={`${bar.title} ${styles.phoneTitle}`}>{t('audit.title')}</h1>
-      {end && <span className={bar.end}>{end}</span>}
-    </header>
+    <PhoneHeader className={styles.phoneHead} back={{ to: back.to, label: back.label }} title={t('audit.title')} end={end} />
   );
 }
 

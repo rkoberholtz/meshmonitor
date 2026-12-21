@@ -9,16 +9,18 @@
   border: 1px solid var(--color-surface); border-radius: 8px;
 }
 .actions { display: flex; gap: 8px; justify-content: flex-end; }
-.cancel, .confirm {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 44px; padding: 0 16px; font: inherit; font-weight: 600; cursor: pointer;
-  border-radius: 8px; border: 1px solid var(--color-surface);
-  color: var(--color-text); background: var(--color-bg-raised);
+.cancel {
+  composes: button from './Button.module.css';
+}
+.confirm {
+  composes: primary from './Button.module.css';
 }
 @media (min-width: 768px) { .cancel, .confirm { min-height: 36px; } }
-.confirm { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-text); }
-.confirm.danger { background: var(--color-error); border-color: var(--color-error); color: var(--on-error); }
-.cancel:disabled, .confirm:disabled, .input:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.dangerConfirm {
+  composes: dangerSolid from './Button.module.css';
+}
+.input:disabled { opacity: 0.5; cursor: not-allowed; }
 .spinner {
   width: 14px; height: 14px; border-radius: 50%;
   border: 2px solid currentColor; border-right-color: transparent;

@@ -194,40 +194,15 @@
   min-width: 0;
 }
 
-.button,
-.primary {
-  min-height: 36px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 0 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  background: none;
-  color: var(--color-text);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
+.button {
+  composes: button from '../../patterns/Button.module.css';
 }
-
 .primary {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-accent-text);
-}
-
-.primary:disabled {
-  opacity: 0.5;
-  cursor: default;
+  composes: primary from '../../patterns/Button.module.css';
 }
 
 .userRow:focus-visible,
 .tab:focus-visible,
-.button:focus-visible,
-.primary:focus-visible,
-.back:focus-visible,
 .search:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: -2px;
@@ -294,27 +269,7 @@
 
 /* Phone bar: layout from patterns/PhoneBar. */
 .phoneHead {
-  min-height: 56px;
   margin: 0 -12px;
-  padding: 0 4px;
-  gap: 4px;
-  border-bottom: 1px solid var(--color-surface);
-  background: var(--color-bg-sunken);
-}
-
-.back {
-  gap: 6px;
-  padding: 0 8px;
-  border-radius: 10px;
-  color: var(--ws-accent-text);
-  font-size: 17px;
-  text-decoration: none;
-}
-
-.phoneTitle {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 700;
 }
 
 .scope {

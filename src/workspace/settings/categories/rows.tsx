@@ -67,8 +67,17 @@ export function useRows(section: ConfigSaveSection, prefix: string) {
   return {
     s,
     t,
-    toggle: (key: Key, label: Label, o: RowOpts & { checked?: boolean; onChange?(v: boolean): void } = {}) =>
-      row(key, label, <SettingToggle checked={o.checked ?? Boolean(s[key])} onChange={o.onChange ?? set(key)} />, o),
+    /** `inverted`: a firmware "…disabled" flag shown positively (INVERTED_KEYS); on sends false. */
+    toggle: (key: Key, label: Label, o: RowOpts & { checked?: boolean; onChange?(v: boolean): void; inverted?: boolean } = {}) =>
+      row(
+        key,
+        label,
+        <SettingToggle
+          checked={o.checked ?? (o.inverted ? !s[key] : Boolean(s[key]))}
+          onChange={o.onChange ?? (o.inverted ? (v: boolean) => set(key)(!v) : set(key))}
+        />,
+        o,
+      ),
     number: (key: Key, label: Label, o: RowOpts & Omit<SettingNumberProps, 'value' | 'onChange'> = {}) =>
       row(
         key,

@@ -80,7 +80,7 @@ function OpenConfirm({ title, body, consequences, confirmLabel, cancelLabel, con
             type={submitOnEnter ? 'submit' : 'button'}
             form={submitOnEnter ? id : undefined}
             onClick={submitOnEnter ? undefined : confirm}
-            className={danger ? `${styles.confirm} ${styles.danger}` : styles.confirm}
+            className={danger ? styles.dangerConfirm : styles.confirm}
             disabled={!canConfirm}
             aria-busy={busy || undefined}
           >

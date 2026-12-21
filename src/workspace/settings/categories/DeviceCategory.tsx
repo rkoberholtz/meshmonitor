@@ -73,8 +73,8 @@ export default function DeviceCategory({ sourceId, target }: CategoryProps) {
         })}
         {r.select('buzzerMode', 'device_config.buzzer_mode', named(BUZZER_MODE_OPTIONS))}
         {r.toggle('doubleTapAsButtonPress', 'device_config.double_tap_as_button')}
-        {r.toggle('disableTripleClick', 'device_config.disable_triple_click')}
-        {r.toggle('ledHeartbeatDisabled', 'device_config.led_heartbeat_disabled')}
+        {r.toggle('disableTripleClick', 'workspace.settings.device.triple_click', { inverted: true })}
+        {r.toggle('ledHeartbeatDisabled', 'workspace.settings.device.led_heartbeat', { inverted: true })}
       </SettingGroup>
       <AdvancedCard count={advanced.length}>{advanced}</AdvancedCard>
       <ConfirmSheet
