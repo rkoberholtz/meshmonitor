@@ -13,6 +13,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Changed
 - Workspace: routine actions no longer carry a "Sends…" line. It stays on flood sends, repeating or timed sends, saves that send one message per changed field, and dangerous remote commands.
 
+### Fixed
+- Two dialogs or sheets open at once no longer leave the page's scroll locked after both close (or unlock it while one is still open). Sheets, Classic dialogs and the traceroute explorer share one lock that releases with the last of them.
+
 ## [4.18.4-rc1-ui.1] - 2026-12-20
 
 The fork's first numbered release: image `ghcr.io/rkoberholtz/meshmonitor:4.18.4-rc1-ui.1`. Changes in this fork, on top of upstream 4.18.4-rc1 and upstream's `main` through #6900 (dependency updates and workflow hardening).

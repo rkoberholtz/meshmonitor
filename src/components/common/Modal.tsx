@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useCallback } from 'react';
 import './Modal.css';
 import { UiIcon } from '../icons';
+import { lockBodyScroll } from '../../utils/bodyScrollLock';
 
 interface ModalProps {
   isOpen: boolean;
@@ -105,11 +106,7 @@ const Modal: React.FC<ModalProps> = ({
   // Prevent body scroll when modal is open
   useEffect(() => {
     if (isOpen) {
-      const originalOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-      return () => {
-        document.body.style.overflow = originalOverflow;
-      };
+      return lockBodyScroll();
     }
   }, [isOpen]);
 
