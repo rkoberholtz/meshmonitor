@@ -44,7 +44,8 @@ import SearchMessages from '../chat/SearchMessages';
 import SettingsSearch from '../settings/SettingsSearch';
 import { canReadMessages, isMeshtasticFamily, listFor } from './deviceTabs';
 import DeviceRail from './DeviceRail';
-import MainMenu from './MainMenu';
+import MainMenu, { type MenuLists } from './MainMenu';
+import { useListPlacement } from './useListPlacement';
 import ListPane from './ListPane';
 import { useNavStyle } from './useNavStyle';
 import DeviceSidebar, { type SidebarMode } from './DeviceSidebar';
@@ -140,6 +141,9 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
   const isPhone = useIsPhone();
   const overviewDrafts = useRef(new Map<string, ComposeDraftStore>());
   const narrow = useIsNarrowDesktop();
+  const listPlacement = useListPlacement();
+  // The list opened as a column for this visit only, as "<device>:<list>"; leaving it ends the visit.
+  const [peek, setPeek] = useState<string | null>(null);
   const { sources, openId, isLoading: sourcesLoading } = useWorkspaceSources();
   const { data: allSources } = useDashboardSources();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -315,10 +319,29 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
     : null;
   const onDevicePage = mode === 'device' || mode === 'settings';
   const list = mode === 'device' && source ? listFor(location.pathname, source.type) : null;
+  // The full menu holds the open page's list under its entry, unless the viewer keeps lists in a
+  // column, or opened it for this visit (All conversations…; `peek` names the list it was for).
+  const column = !!list && !slim && (listPlacement.placement === 'column' || (peek !== null && peek === `${source?.id}:${list}`));
+  const menuLists: MenuLists | null =
+    menu && !slim
+      ? {
+          open: list && !column ? list : null,
+          onColumn: listPlacement.canColumn ? () => listPlacement.setPlacement('column') : undefined,
+          onPeek: () => setPeek(here),
+        }
+      : null;
+  const here = list ? `${source?.id}:${list}` : null;
+  useEffect(() => {
+    if (peek !== null && peek !== here) setPeek(null);
+  }, [peek, here]);
+  const foldList = () => {
+    setPeek(null);
+    if (listPlacement.placement === 'column') listPlacement.setPlacement('menu');
+  };
   const showSidebar = !isPhone && !firstRun && (menu && !slim ? mode !== 'overview' && mode !== 'device' : (!narrow || drawerOpen) && !(slim && (list || mode === 'overview')));
   // The rail grows by the left inset (a landscape cutout, #6804), so the frame does too.
   const menuWidth = slim ? SLIM : MENU;
-  const width = slim ? SLIM : menu ? menuWidth + (showSidebar || list ? PANE : 0) : narrow ? RAIL : RAIL + SIDEBAR;
+  const width = slim ? SLIM : menu ? menuWidth + (showSidebar || column ? PANE : 0) : narrow ? RAIL : RAIL + SIDEBAR;
   const frame = {
     '--ws-frame-width': `calc(${width}px + env(safe-area-inset-left, 0px))`,
     ...(narrow && drawerOpen && { '--ws-drawer-z': 1101 }),
@@ -337,6 +360,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
             onSearch={openSearch}
             slim={slimMenu}
             overview={mode === 'overview'}
+            lists={menuLists}
           />
         )}
         {!isPhone && !menu && (
@@ -365,7 +389,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
           />
         )}
         <div id="ws-drawer" style={{ display: 'contents' }}>
-        {menu && list && source && (!slim || drawerOpen) && <ListPane kind={list} source={source} />}
+        {menu && list && source && (slim ? drawerOpen : column) && <ListPane kind={list} source={source} onFold={slim ? undefined : foldList} />}
         {showSidebar && mode === 'overview' && <OverviewSidebar sources={sources} onNavigate={() => setDrawerOpen(false)} />}
         {showSidebar && mode === 'you' && <YouSidebar onNavigate={() => setDrawerOpen(false)} />}
         {showSidebar && mode === 'server' && <ServerSidebar onNavigate={() => setDrawerOpen(false)} />}

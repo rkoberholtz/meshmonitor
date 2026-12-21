@@ -10,7 +10,7 @@
  * Each row has the board's presence dot: heard in the last 2 hours, the same
  * window as the shell's "N online" count.
  */
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { skipToken, useQuery } from '@tanstack/react-query';
@@ -27,9 +27,16 @@ interface DmListProps {
   large?: boolean;
   /** Show only the most recent conversations (the device Home). */
   limit?: number;
+  /** With `limit`: also keep every conversation with something unread (the main menu). */
+  keepUnread?: boolean;
+  /** Names the list: set where it sits in the main menu, under its entry. */
+  label?: string;
+  /** Rows before and after the conversations, in the same list. */
+  before?: ReactNode;
+  after?: ReactNode;
 }
 
-export default function DmList({ sourceId, onNavigate, large, limit }: DmListProps) {
+export default function DmList({ sourceId, onNavigate, large, limit, keepUnread, label, before, after }: DmListProps) {
   const { t } = useTranslation();
   const { data: poll } = useQuery<PollData>({ queryKey: sourcePollQueryKey(sourceId), queryFn: skipToken });
   const { data: unread } = useOpenDeviceUnread(sourceId);
@@ -43,15 +50,18 @@ export default function DmList({ sourceId, onNavigate, large, limit }: DmListPro
       if (!peer || peer === local) continue;
       latest.set(peer, Math.max(latest.get(peer) ?? 0, new Date(m.receivedAt ?? m.timestamp).getTime()));
     }
-    return [...latest].sort((a, b) => b[1] - a[1]).map(([id]) => id).slice(0, limit);
-  }, [poll, limit]);
+    const newest = [...latest].sort((a, b) => b[1] - a[1]).map(([id]) => id);
+    if (limit === undefined) return newest;
+    return newest.filter((id, i) => i < limit || (keepUnread && (unread?.directMessages[id] ?? 0) > 0));
+  }, [poll, limit, keepUnread, unread]);
 
   const nodeOf = (id: string) => poll?.nodes?.find((n) => n.user?.id === id);
   const nameOf = (id: string) => nodeOf(id)?.user?.longName || nodeOf(id)?.user?.shortName || id;
   const lastHeardOf = (id: string) => nodeOf(id)?.lastHeard;
 
   return (
-    <ul className={styles.list}>
+    <ul className={styles.list} aria-label={label}>
+      {before}
       {peers.map((id) => {
         const count = unread?.directMessages[id] ?? 0;
         const name = nameOf(id);
@@ -73,6 +83,7 @@ export default function DmList({ sourceId, onNavigate, large, limit }: DmListPro
           </li>
         );
       })}
+      {after}
     </ul>
   );
 }

@@ -1,9 +1,11 @@
 /**
  * The labelled main menu (`workspace.navigation` = `menu`), in the device
  * rail's place: the Overview, the open device and a switcher, message search,
- * every page of that device by name in groups, then the account. Channels and
- * Messages open their list in a pane beside it (ListPane). A MeshCore device
- * has the same menu, with its Rooms (MeshCoreItems).
+ * every page of that device by name in groups, then the account. On Channels,
+ * Messages and Rooms the open section's list sits under its entry (MenuList),
+ * or, for whoever keeps lists in a column, in a pane beside the menu
+ * (ListPane; see useListPlacement). A MeshCore device has the same menu, with
+ * its Rooms (MeshCoreItems).
  *
  * Without an open device it lists the all-devices pages. Reticulum and
  * region-feed devices bring their own list (tools, channels, contacts), the
@@ -14,7 +16,7 @@
  */
 import { createContext, lazy, Suspense, useContext, useState, type MouseEvent, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
-import { Link, matchPath, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, matchPath, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import { UiIcon, type UiIconName } from '../../components/icons';
@@ -33,7 +35,10 @@ import { useDeviceTools } from '../tools/deviceTools';
 import DeviceSwitcherSheet from './DeviceSwitcherSheet';
 import AdvertRow from './AdvertRow';
 import { DeviceTools } from './DeviceSidebar';
-import { deviceLine, isMeshtasticFamily, isReceiveOnly, overviewStatus, useDeviceTab } from './deviceTabs';
+import { deviceLine, isMeshtasticFamily, isReceiveOnly, overviewStatus, useDeviceTab, type ListKind } from './deviceTabs';
+import ChannelList from '../chat/ChannelList';
+import DmList from '../chat/DmList';
+import listStyles from '../chat/ChannelList.module.css';
 import { lastChannel, lastRoom } from './lastChannel';
 import { useOpenDeviceUnread } from './shellUnread';
 import { useDeviceTarget } from './useDeviceTarget';
@@ -43,6 +48,10 @@ import frame from './DeviceSidebar.module.css';
 import styles from './MainMenu.module.css';
 
 const RegionFeedSidebar = lazy(() => import('../meshcore/RegionFeedSidebar.tsx'));
+const MeshCoreSidebar = lazy(() => import('../meshcore/MeshCoreSidebar.tsx'));
+
+/** Conversations under Messages in the menu, besides any unread; All conversations… opens the rest. */
+export const MENU_DMS = 8;
 const ReticulumSidebar = lazy(() => import('../reticulum/ReticulumSidebar.tsx'));
 
 interface Item {
@@ -55,7 +64,21 @@ interface Item {
   alsoOn?: string[];
   /** Its page has a list, which the slim menu opens over the page. */
   list?: boolean;
+  /** The list under the entry: set on the open section's entry when lists sit in the menu. */
+  sub?: ReactNode;
 }
+
+/** The open page's list, when it sits in the menu (from WorkspaceShell). */
+export interface MenuLists {
+  /** The list under its entry now, if any. */
+  open: ListKind | null;
+  /** Keep lists in a column from now on; absent where the window is too narrow for one. */
+  onColumn?: () => void;
+  /** Open the column for this visit (All conversations…). */
+  onPeek(): void;
+}
+
+const ListsContext = createContext<MenuLists | null>(null);
 
 export interface SlimMenu {
   /** The list is open now. */
@@ -76,6 +99,7 @@ interface MainMenuProps {
   slim?: SlimMenu | null;
   /** An all-devices page is open: the menu lists those pages and the devices. */
   overview?: boolean;
+  lists?: MenuLists | null;
 }
 
 /** "4 of 5 connected", over the enabled devices the viewer can read. */
@@ -86,7 +110,7 @@ const connectedOf = (t: TFunction, sources: WorkspaceSource[]) => {
 
 const sum = (counts: Record<string, number> | undefined) => Object.values(counts ?? {}).reduce((a, n) => a + n, 0);
 
-export default function MainMenu({ sources, source, openId, onSearch, slim = null, overview = false }: MainMenuProps) {
+export default function MainMenu({ sources, source, openId, onSearch, slim = null, overview = false, lists = null }: MainMenuProps) {
   const { t } = useTranslation();
   const [switching, setSwitching] = useState(false);
   const [mac] = useState(isMac);
@@ -97,6 +121,7 @@ export default function MainMenu({ sources, source, openId, onSearch, slim = nul
 
   return (
     <SlimContext.Provider value={slim}>
+    <ListsContext.Provider value={lists}>
     <nav className={styles.menu} data-slim={slim ? '' : undefined} aria-label={t('workspace.menu.label')}>
       {/* Above the device: it spans them all. Without one, the pages below are the Overview's own. */}
       {(source || overview) && (
@@ -147,6 +172,7 @@ export default function MainMenu({ sources, source, openId, onSearch, slim = nul
       </div>
       <Account />
     </nav>
+    </ListsContext.Provider>
     </SlimContext.Provider>
   );
 }
@@ -180,8 +206,8 @@ function DeviceItems({ source }: { source: WorkspaceSource }) {
         items={[
           { key: 'map', to: tab('map'), label: mapNav(t).label, icon: 'map' },
           { key: 'nodes', to: tab('nodes'), label: t('nodes.title'), icon: 'radioSignal', alsoOn: [at('node/*')] },
-          { key: 'channels', to: tab('channels'), label: t('channels.title'), icon: 'channels', unread: sum(unread?.channels), alsoOn: [at('channel/*')], list: true },
-          { key: 'dms', to: tab('dms'), label: t('workspace.menu.messages'), icon: 'messages', unread: sum(unread?.directMessages), alsoOn: [at('dm/*')], list: true },
+          { key: 'channels', to: tab('channels'), label: t('channels.title'), icon: 'channels', unread: sum(unread?.channels), alsoOn: [at('channel/*')], list: true, sub: <MenuList kind="channels" source={source} /> },
+          { key: 'dms', to: tab('dms'), label: t('workspace.menu.messages'), icon: 'messages', unread: sum(unread?.directMessages), alsoOn: [at('dm/*')], list: true, sub: <MenuList kind="dms" source={source} /> },
           { key: 'dashboard', to: tab('dashboard'), label: t('nav.dashboard'), icon: 'dashboard' },
           ...toolItems.filter((i) => i.key !== 'security'),
         ]}
@@ -232,9 +258,9 @@ function MeshCoreItems({ source }: { source: WorkspaceSource }) {
         items={[
           { key: 'map', to: tab('map'), label: mapNav(t).label, icon: 'map' },
           { key: 'nodes', to: tab('nodes'), label: t('nodes.title'), icon: 'radioSignal', alsoOn: at('node/*') },
-          { key: 'channels', to: channel === undefined ? tab('channels') : view('channels', `channel/${channel}`), label: t('channels.title'), icon: 'channels', unread: lists.unreadChannels.size, alsoOn: at('channels', 'channel/*'), list: channel !== undefined },
-          { key: 'rooms', to: room === undefined ? view('rooms') : view('rooms', `room/${encodeURIComponent(room)}`), label: t('meshcore.nav.rooms', 'Rooms'), icon: 'users', unread: lists.unread.unreadRooms.size, alsoOn: at('rooms', 'room/*'), list: room !== undefined },
-          { key: 'dms', to: tab('dms'), label: t('workspace.menu.messages'), icon: 'messages', unread: lists.unreadDms.size, alsoOn: at('dm/*') },
+          { key: 'channels', to: channel === undefined ? tab('channels') : view('channels', `channel/${channel}`), label: t('channels.title'), icon: 'channels', unread: lists.unreadChannels.size, alsoOn: at('channels', 'channel/*'), list: channel !== undefined, sub: <MenuList kind="channels" source={source} /> },
+          { key: 'rooms', to: room === undefined ? view('rooms') : view('rooms', `room/${encodeURIComponent(room)}`), label: t('meshcore.nav.rooms', 'Rooms'), icon: 'users', unread: lists.unread.unreadRooms.size, alsoOn: at('rooms', 'room/*'), list: room !== undefined, sub: <MenuList kind="rooms" source={source} /> },
+          { key: 'dms', to: tab('dms'), label: t('workspace.menu.messages'), icon: 'messages', unread: lists.unreadDms.size, alsoOn: at('dm/*'), sub: <MenuList kind="dms" source={source} /> },
           { key: 'dashboard', to: tab('dashboard'), label: t('nav.dashboard'), icon: 'dashboard' },
           { key: 'info', to: view('info'), label: t('nav.info'), icon: 'info' },
           { key: 'packets', to: view('packets'), label: t('nav.packet_monitor'), icon: 'list' },
@@ -356,9 +382,13 @@ function OverviewDevice({ source: s, receiveOnly }: { source: WorkspaceSource; r
   );
 }
 
+/** Which list an entry's page has. */
+const LIST_OF: Record<string, ListKind> = { channels: 'channels', dms: 'dms', rooms: 'rooms' };
+
 function Group({ title, items, pathname, after }: { title: string; items: Item[]; pathname: string; after?: ReactNode }) {
   const { t } = useTranslation();
   const slim = useContext(SlimContext);
+  const lists = useContext(ListsContext);
   const shown = items.filter((i): i is Item & { to: string } => i.to !== null);
   if (shown.length === 0) return null;
   return (
@@ -368,6 +398,9 @@ function Group({ title, items, pathname, after }: { title: string; items: Item[]
         {shown.map((i) => {
           const on = [i.to, ...(i.alsoOn ?? [])].some((p) => matchPath(p, pathname));
           const unread = i.unread ?? 0;
+          if (on && !slim && i.sub && lists?.open && lists.open === LIST_OF[i.key]) {
+            return <OpenEntry key={i.key} item={i} to={i.to} unread={unread} kind={lists.open} onColumn={lists.onColumn} />;
+          }
           return (
             <li key={i.key}>
               <Link
@@ -387,6 +420,91 @@ function Group({ title, items, pathname, after }: { title: string; items: Item[]
         {after && <li>{after}</li>}
       </ul>
     </section>
+  );
+}
+
+/**
+ * The open section's entry with its list under it: the entry still leads to the
+ * section; beside it, Show as a column (where there is room) and an arrow that
+ * hides the list for now, when the entry shows the unread count again.
+ */
+function OpenEntry({ item, to, unread, kind, onColumn }: { item: Item; to: string; unread: number; kind: ListKind; onColumn?: () => void }) {
+  const { t } = useTranslation();
+  const [hidden, setHidden] = useState(false);
+  return (
+    <li>
+      <div className={styles.openRow}>
+        <Link
+          to={to}
+          className={`${frame.row} ${styles.openEntry}`}
+          aria-current="true"
+          aria-label={hidden && unread > 0 ? t('workspace.shell.device_unread', { name: item.label, count: unread }) : undefined}
+        >
+          <UiIcon name={item.icon} size={18} />
+          <span className={frame.label}>{item.label}</span>
+          {hidden && unread > 0 && <Badge count={unread} />}
+        </Link>
+        {onColumn && (
+          <button type="button" className={styles.entryButton} onClick={onColumn} aria-label={t('workspace.menu.show_column')} title={t('workspace.menu.show_column')}>
+            <UiIcon name="panelLeftOpen" size={16} />
+          </button>
+        )}
+        <button
+          type="button"
+          className={styles.entryButton}
+          aria-expanded={!hidden}
+          aria-label={t(`workspace.menu.${hidden ? 'show' : 'hide'}_${kind}`)}
+          onClick={() => setHidden((h) => !h)}
+        >
+          <UiIcon name={hidden ? 'chevronRight' : 'chevronDown'} size={16} />
+        </button>
+      </div>
+      {!hidden && <div className={styles.sub}>{item.sub}</div>}
+    </li>
+  );
+}
+
+/** The list under an entry in the menu: the same rows as the column (ListPane). */
+function MenuList({ kind, source }: { kind: ListKind; source: WorkspaceSource }) {
+  const { t } = useTranslation();
+  const lists = useContext(ListsContext);
+  const tab = useDeviceTab(source);
+  const label = t(kind === 'channels' ? 'channels.title' : kind === 'rooms' ? 'meshcore.nav.rooms' : 'workspace.menu.messages');
+  const all = kind === 'dms' && lists && (
+    <li>
+      <button type="button" className={`${listStyles.row} ${styles.allRow}`} onClick={lists.onPeek}>
+        <span className={listStyles.hash} aria-hidden="true" />
+        <span className={listStyles.name}>{t('workspace.menu.all_conversations')}</span>
+      </button>
+    </li>
+  );
+  if (source.type === 'meshcore') {
+    return (
+      <Suspense fallback={null}>
+        <MeshCoreSidebar source={source} only={kind} inMenu={{ label, limit: kind === 'dms' ? MENU_DMS : undefined, after: all }} />
+      </Suspense>
+    );
+  }
+  if (kind === 'channels') return <ChannelList sourceId={source.id} sourceType={source.type} label={label} />;
+  const start = tab('dms');
+  return (
+    <DmList
+      sourceId={source.id}
+      label={label}
+      limit={MENU_DMS}
+      keepUnread
+      before={
+        start && (
+          <li>
+            <NavLink to={start} end className={({ isActive }) => `${listStyles.row} ${isActive ? listStyles.on : ''}`}>
+              <span className={listStyles.hash} aria-hidden="true"><UiIcon name="plus" size={14} /></span>
+              <span className={listStyles.name}>{t('workspace.shell.message_a_node')}</span>
+            </NavLink>
+          </li>
+        )
+      }
+      after={all}
+    />
   );
 }
 

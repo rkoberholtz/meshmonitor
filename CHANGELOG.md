@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Added
+- Workspace: on Channels, Messages and Rooms the open section's list sits under its entry in the main menu, and the page takes the width the list column used. Messages lists the 8 newest conversations plus any unread, then All conversations…, which opens the column for that visit. Show as a column (beside the entry) brings the column back and is saved for the viewer (`workspace.lists`); the column's fold button puts the list back in the menu. An arrow hides the list for now, and the entry shows its unread count again. Below 1100 px the list is always in the menu; the slim menu on an upright tablet, and phones, are unchanged.
+
 ## [4.18.4-rc1-ui.1] - 2026-12-20
 
 The fork's first numbered release: image `ghcr.io/rkoberholtz/meshmonitor:4.18.4-rc1-ui.1`. Changes in this fork, on top of upstream 4.18.4-rc1 and upstream's `main` through #6900 (dependency updates and workflow hardening).
