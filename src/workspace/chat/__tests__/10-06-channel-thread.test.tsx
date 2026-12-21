@@ -39,7 +39,7 @@ describe('10-06-channel-thread', () => {
 
   it('the composer says what Send transmits', async () => {
     renderChat(route, { phone: true });
-    expect(await screen.findByText('Sends 1 message on # LongFast · hop limit 3')).toBeInTheDocument();
+    expect(screen.queryByText('Sends 1 message on # LongFast · hop limit 3')).toBeNull();
   });
 
   it("a Meshtastic composer keeps today's byte counter (Task 7.6 hides it only on LXMF)", async () => {

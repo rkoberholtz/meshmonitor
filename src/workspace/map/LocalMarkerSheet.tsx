@@ -16,7 +16,6 @@ import {
   type MapMarker, type MapMarkerColor, type MapMarkerIcon, type MapMarkerInput,
 } from '../../types/mapMarker';
 import ConfirmSheet from '../patterns/ConfirmSheet';
-import SendsLine from '../patterns/SendsLine';
 import styles from './LocalMarkerSheet.module.css';
 
 export interface LocalMarkerSheetProps {
@@ -99,7 +98,6 @@ export default function LocalMarkerSheet({ open, initial, defaultCoords, onClose
               </label>
             </div>
             {form.error && <p className={styles.error} role="alert">{form.error}</p>}
-            <SendsLine>{t('workspace.node_dialogs.override_sends')}</SendsLine>
           </div>
         </NumberInputScope>
       }
@@ -118,7 +116,7 @@ export function DeleteMarkerSheet({ marker, onClose, onDelete }: { marker: MapMa
       open
       danger
       title={t('localMarkers.confirmDelete', { label: marker.label })}
-      body={<div className={styles.form}><SendsLine>{t('workspace.node_dialogs.override_sends')}</SendsLine></div>}
+      body={null}
       confirmLabel={t('common.delete')}
       busy={busy}
       onCancel={onClose}

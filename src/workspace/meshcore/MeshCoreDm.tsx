@@ -103,7 +103,6 @@ function Conversation({ peer, draft }: { peer: string; draft: string | null }) {
         )
       }
       noteText={receiveOnly ? t('meshcore.receive_only.control_tooltip') : null}
-      sends={t('workspace.meshcore.sends_dm', { name })}
       sendsReaction={t('workspace.meshcore.sends_dm_reaction', { name })}
       sendsResend={(left) => t('workspace.meshcore.sends_dm_resend', { name, left, max: RESEND_MAX })}
       scope=""

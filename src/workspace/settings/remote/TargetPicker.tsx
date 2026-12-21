@@ -12,7 +12,6 @@ import { UiIcon } from '../../../components/icons';
 import { filterNodes } from '../../../components/admin-commands/nodeOptionsUtils';
 import { useTxStatus } from '../../../hooks/useTxStatus';
 import { appBasename } from '../../../init';
-import SendsLine from '../../patterns/SendsLine';
 import Sheet from '../../patterns/Sheet';
 import { useIsPhone } from '../../shell/useIsPhone';
 import { updateRemote, useRemoteEntry, type RemoteNode } from './remoteTargetStore';
@@ -119,7 +118,6 @@ export default function TargetPickerSheet({ sourceId, nodes, local, deviceName }
           })}
         </ul>
         <p className={styles.help}>{passkeyLine(t, entry.node, entry.passkey)}</p>
-        <SendsLine>{t('workspace.settings.remote.picker_sends')}</SendsLine>
       </div>
     </Sheet>
     </>

@@ -261,7 +261,6 @@ export default function FiltersCategory({ sourceId }: CategoryProps) {
           // A new rule is a change from the start; Discard closes the editor.
           changes={changes}
           page={t('workspace.meshcore.settings.filters')}
-          sends={t('workspace.settings.savebar.sends_nothing')}
           saveLabel={t('common.save', 'Save')}
           saving={busy}
           blocked={!canWrite}

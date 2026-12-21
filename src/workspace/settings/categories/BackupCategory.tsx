@@ -21,7 +21,6 @@ import { formatBackupSize, formatBackupTimestamp, useBackupManagement } from '..
 import { useAuth } from '../../../contexts/AuthContext';
 import { useSource } from '../../../contexts/SourceContext';
 import ConfirmSheet from '../../patterns/ConfirmSheet';
-import SendsLine from '../../patterns/SendsLine';
 import StateView from '../../patterns/StateView';
 import SettingGroup from '../kit/SettingGroup';
 import SettingNumber from '../kit/SettingNumber';
@@ -171,7 +170,6 @@ export function BackupBody({ sourceId, readOnly }: { sourceId: string; readOnly:
           )}
           {/* Restore writes the backup to this node over its connection. */}
           <div className={styles.footnote}>
-            <SendsLine>{t('workspace.settings.savebar.sends_nothing')}</SendsLine>
           </div>
         </SettingGroup>
       </NumberInputScope>
@@ -192,7 +190,6 @@ export function BackupBody({ sourceId, readOnly }: { sourceId: string; readOnly:
             <>
               <p className={pages.para}>{t('backup_management.confirm_restore_meshtastic', { filename: pending.filename })}</p>
               <BackupRestoreSummary protocol="meshtastic" summary={pending.summary} legacyAck={legacyAck} onLegacyAck={setLegacyAck} />
-              <SendsLine>{t('workspace.settings.savebar.sends_nothing')}</SendsLine>
             </>
           )
         }
@@ -253,7 +250,7 @@ function ReloadGroup() {
         id="maintenance.backup.reload"
         label={t('workspace.settings.maintenance.reload_title')}
         help={t('workspace.settings.maintenance.reload_help', { device: sourceName })}
-        sends={<SendsLine>{t('workspace.settings.maintenance.sends_reload')}</SendsLine>}
+       
       >
         <button type="button" className={pages.button} onClick={() => void saves.reload()} disabled={state.isReloading}>
           <UiIcon name="refresh" size={16} /> {t(state.isReloading ? 'config.reloading' : 'config.reload_config')}

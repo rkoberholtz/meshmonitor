@@ -353,7 +353,6 @@ export function ReactionsCategory({ sourceId, readOnly }: CategoryProps) {
       <McDock
         changes={draft.changed.map((k) => labels[k])}
         page={t('workspace.meshcore.settings.reactions')}
-        sends={t('workspace.settings.savebar.sends_nothing')}
         saveLabel={t('common.save', 'Save')}
         saving={saving}
         blocked={off}
@@ -471,7 +470,6 @@ export function RequiredRepeatersCategory({ sourceId, readOnly }: CategoryProps)
       <McDock
         changes={changes}
         page={t('workspace.meshcore.settings.required_repeaters')}
-        sends={t('workspace.settings.savebar.sends_nothing')}
         saveLabel={t('common.save', 'Save')}
         saving={saving}
         blocked={off}
@@ -509,7 +507,6 @@ export function NotificationsCategory({ readOnly: _readOnly }: CategoryProps) {
       <McDock
         changes={draft.changed.length ? [label] : []}
         page={t('nav.notifications')}
-        sends={t('workspace.settings.savebar.sends_nothing')}
         saveLabel={t('common.save', 'Save')}
         saving={false}
         blocked={false}

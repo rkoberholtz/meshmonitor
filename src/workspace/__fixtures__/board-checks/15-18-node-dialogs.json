@@ -9,8 +9,7 @@
     "Keep the node",
     "Delete Node",
     "Purge from Device AND Database",
-    "tracked asset",
-    "Sends"
+    "tracked asset"
   ],
   "absent": [
     "shown together"

@@ -14,8 +14,7 @@
     "Restore",
     "Channel slot",
     "empty",
-    "Replace and join",
-    "Sends"
+    "Replace and join"
   ],
   "absent": [],
   "source": "checks/s10.json"

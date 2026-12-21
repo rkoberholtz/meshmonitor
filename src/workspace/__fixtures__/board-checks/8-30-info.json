@@ -7,8 +7,7 @@
     "Battery",
     "Noise floor",
     "RTC drift",
-    "Sync",
-    "Sends"
+    "Sync"
   ],
   "absent": [],
   "source": "checks/s08.json"

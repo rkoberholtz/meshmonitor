@@ -176,7 +176,7 @@ export function BuiltinView({ b, result, onSaved, sourceId, receiveOnly, pausedN
           </p>
         )}
         {!canWrite && <p className={styles.note} role="status">{t('automation.insufficient_permissions', 'Insufficient permissions')}</p>}
-        <SendsLine>{sends ?? t('workspace.settings.savebar.sends_nothing')}</SendsLine>
+        {sends && <SendsLine>{sends}</SendsLine>}
         {top?.(part)}
         {groups.map((g, gi) =>
           g.fields.length === 0 && !g.title ? null : (
@@ -687,7 +687,6 @@ function RunNowExtra({ saved, canWrite, reload, kind }: ExtraProps & { kind: 'di
           {busy ? t(`${k}.running`) : t(`${k}.run_now`)}
         </button>
       </div>
-      <SendsLine>{distance ? t('workspace.meshcore.auto.distance_run_sends') : t('workspace.meshcore.auto.favorite_run_sends')}</SendsLine>
       <ConfirmSheet
         open={confirm}
         title={t(`${k}.run_now`)}

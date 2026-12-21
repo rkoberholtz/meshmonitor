@@ -8,7 +8,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { UiIcon } from '../../components/icons';
 import { useSettings } from '../../contexts/SettingsContext';
-import SendsLine from '../patterns/SendsLine';
 import Sheet from '../patterns/Sheet';
 import type { TapbackEmoji } from '../../components/EmojiPickerModal';
 import { CUSTOM_EMOJI_MAX_LENGTH, tapbackSet } from './messageActions';
@@ -26,7 +25,7 @@ export interface EmojiPickerSheetProps {
   isAllowed?(emoji: string): boolean;
 }
 
-export default function EmojiPickerSheet({ sends, onPick, onClose, emojis, isAllowed }: EmojiPickerSheetProps) {
+export default function EmojiPickerSheet({ onPick, onClose, emojis, isAllowed }: EmojiPickerSheetProps) {
   const { t } = useTranslation();
   const { tapbackEmojis } = useSettings();
   const [showCustom, setShowCustom] = useState(false);
@@ -110,7 +109,6 @@ export default function EmojiPickerSheet({ sends, onPick, onClose, emojis, isAll
         </form>
       )}
       <div className={styles.sends}>
-        <SendsLine>{sends}</SendsLine>
       </div>
     </Sheet>
   );

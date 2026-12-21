@@ -23,7 +23,6 @@ import { useToast } from '../../../components/ToastContainer';
 import apiService from '../../../services/api';
 import type { Channel } from '../../../types/device';
 import { MODEM_PRESET_NAMES } from '../../../utils/loraFrequency';
-import SendsLine from '../../patterns/SendsLine';
 import { useReadOnly } from '../kit/useFieldRegistry';
 import { useSharedDeviceConfig } from '../sharedDeviceConfig';
 import { useSettingsHeader } from '../settingsDock';
@@ -217,7 +216,6 @@ export default function ShareImportPage({ base, sourceId, channels, onImported }
             </div>
           </div>
         )}
-        <SendsLine>{t('workspace.settings.savebar.sends_nothing')}</SendsLine>
       </section>
 
       <section className={styles.card} aria-labelledby="share-import">
@@ -311,7 +309,6 @@ export default function ShareImportPage({ base, sourceId, channels, onImported }
               </button>
             </div>
             <p className={styles.infoHelp}>{t('workspace.settings.channels.import_note', { device: sourceName })}</p>
-            <SendsLine>{t('workspace.settings.savebar.sends_nothing')}</SendsLine>
           </>
         )}
         {meshcore && (

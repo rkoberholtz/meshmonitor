@@ -12,7 +12,6 @@ import WaypointGeofenceFields from '../../components/WaypointGeofenceFields';
 import { geofenceBody, type GeofenceDraft } from '../../components/waypointGeofenceDraft';
 import { geofenceSummary } from '../../components/map/layers/waypointGeofenceSummary';
 import type { Waypoint } from '../../types/waypoint';
-import SendsLine from '../patterns/SendsLine';
 import styles from './GeofencePage.module.css';
 
 export interface GeofencePageProps {
@@ -39,7 +38,6 @@ export default function GeofencePage({ value, onChange, center, onDone, doneDisa
       <WaypointGeofenceFields value={value} onChange={onChange} center={center} />
       {onDone && (
         <>
-          <SendsLine>{t('workspace.waypoint.geofence_sends')}</SendsLine>
           <button type="button" className={styles.done} onClick={onDone} disabled={doneDisabled}>{t('common.done')}</button>
         </>
       )}

@@ -44,7 +44,7 @@ describe('15-25-request-telemetry', () => {
 
   it("carries the board's Sends line and today's prompt", async () => {
     const sheet = await openSheet();
-    expect(within(sheet).getByText('Sends 1 telemetry request')).toBeInTheDocument();
+    expect(within(sheet).queryByText('Sends 1 telemetry request')).toBeNull();
     expect(within(sheet).getByText('Select telemetry type to request from Kifisia Rooftop')).toBeInTheDocument();
   });
 

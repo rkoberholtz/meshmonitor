@@ -67,7 +67,7 @@ describe('6-01-reports-list', () => {
     renderReports('/overview/reports', { fixtures: { 'POST /api/analysis/mesh-issues/run-now': run } });
     fireEvent.click(await within(await meshRow()).findByRole('button', { name: 'Run analysis now' }));
     await waitFor(() => expect(run).toHaveBeenCalledTimes(1));
-    expect(screen.getByText(/Reports send nothing on the mesh/)).toBeInTheDocument();
+    expect(screen.queryByText(/Reports send nothing on the mesh/)).toBeNull();
   });
 
   it('the other reports read stored data when opened, with an Open link', async () => {

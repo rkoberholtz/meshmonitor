@@ -35,7 +35,6 @@ import { PacketList, PacketTable } from '../overview/PacketStream';
 import { PACKET_COLUMNS, packetKey, type PacketColumnId } from '../overview/packetRows';
 import ConfirmSheet from '../patterns/ConfirmSheet';
 import RowMenu, { type RowMenuItem } from '../patterns/RowMenu';
-import SendsLine from '../patterns/SendsLine';
 import Sheet from '../patterns/Sheet';
 import { useIsPhone } from '../shell/useIsPhone';
 import { PacketFilters, PacketFiltersSheetBody, PacketSearch } from './PacketFilters';
@@ -187,7 +186,6 @@ function DevicePackets({ sourceId, deviceName }: { sourceId: string; deviceName:
         <>
           {/* The server has no per-device clear: say that it clears every device's log. */}
           <p>{t('workspace.packets.clear_every_device', { device: deviceName })}</p>
-          <SendsLine>{t('workspace.packets.sends_nothing')}</SendsLine>
         </>
       }
       confirmLabel={t('packet_monitor.clear_all')}

@@ -17,7 +17,6 @@ import { PasswordField } from '../../../components/shared/config/PasswordField';
 import { useRepeaterSettingsDraft, type DraftKey } from '../../../components/MeshCore/hooks/useRepeaterSettingsDraft';
 import type { RepeaterSettingsSnapshot } from '../../../components/MeshCore/hooks/useMeshCore';
 import { getRepeaterSettingDef } from '../../../utils/meshcoreRepeaterSettings';
-import SendsLine from '../../patterns/SendsLine';
 import type { CategoryProps } from '../../settings/categories';
 import SettingGroup from '../../settings/kit/SettingGroup';
 import SettingNumber from '../../settings/kit/SettingNumber';
@@ -84,7 +83,6 @@ function Dock({ draft, page, numbers }: { draft: Draft; page: string; numbers: R
     <McDock
       changes={changes}
       page={page}
-      sends={t('workspace.meshcore.settings.sends_repeater')}
       saveLabel={t('meshcore.repeater.save')}
       saving={draft.saving}
       blocked={draft.locked || numbers.invalid || draft.secretInvalid}
@@ -314,7 +312,6 @@ export function RepeaterClockCategory(_props: CategoryProps) {
           help={
             <>
               {t('meshcore.repeater.clock_hint', "Sets the repeater clock to this server's time. A repeater clock only moves forward, so a clock that runs ahead cannot be set back.")}
-              <SendsLine>{t('workspace.settings.savebar.sends_nothing')}</SendsLine>
               {result === 'ok' && (
                 <span className={styles.ok} role="status">
                   <UiIcon name="check" size={14} /> {t('meshcore.repeater.clock_synced', 'Clock synced')}

@@ -110,7 +110,7 @@ describe('12-03-share-import', () => {
     renderSettings(`${g2}/settings/channels/share`, { fixtures });
     await decode();
     const card = screen.getByRole('region', { name: 'Import' });
-    expect(within(card).getByText('Sends nothing on the mesh')).toBeInTheDocument();
+    expect(within(card).queryByText('Sends nothing on the mesh')).toBeNull();
   });
 
   it('Import sends today\'s one import request for the pasted URL', async () => {

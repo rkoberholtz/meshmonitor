@@ -15,7 +15,6 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { UiIcon } from '../../components/icons';
 import type { MeshMessage } from '../../types/message';
-import SendsLine from '../patterns/SendsLine';
 import { ACTION_ICON, ACTION_LABEL, ACTION_TITLE, type MessageActionItem, type MessageActionKind } from './messageActions';
 import styles from './MessageHoverBar.module.css';
 
@@ -129,7 +128,6 @@ export default function MessageHoverBar({ message, items, onAction }: MessageHov
                 <span>{t(ACTION_LABEL[i.kind])}</span>
               </button>
               {i.reason && <p className={styles.reason}>{i.reason}</p>}
-              {i.sends && <div className={styles.sends}><SendsLine>{i.sends}</SendsLine></div>}
             </div>
           ))}
         </div>

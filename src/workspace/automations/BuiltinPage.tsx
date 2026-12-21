@@ -1007,7 +1007,6 @@ function WelcomeParts({ sourceId, p }: ExtraProps) {
           {busy ? t('automation.auto_welcome.marking') : t('automation.auto_welcome.mark_all_welcomed')}
         </button>
       </div>
-      <SendsLine>{t('workspace.settings.savebar.sends_nothing')}</SendsLine>
     </section>
   );
 }
@@ -1299,7 +1298,6 @@ function DistanceParts({ sourceId, p, nodes, localNodeNum }: ExtraProps) {
             {busy ? t('automation.distance_delete.running') : t('automation.distance_delete.run_now')}
           </button>
         </div>
-        <SendsLine>{t('workspace.meshcore.auto.distance_run_sends')}</SendsLine>
       </section>
       <section className={styles.section} aria-label={t('automation.distance_delete.activity_log')}>
         <h2 className={styles.sectionTitle}>{t('automation.distance_delete.activity_log')}</h2>

@@ -37,7 +37,7 @@ describe('15-24-geofence', () => {
     renderChat(mapRoute, { phone: true });
     const page = within(await openGeofence());
     expect(page.getByRole('combobox', { name: 'Shape' })).toHaveValue('both');
-    expect(page.getByText('Goes out with the waypoint when you tap Create; nothing extra is sent')).toBeInTheDocument();
+    expect(page.queryByText('Goes out with the waypoint when you tap Create; nothing extra is sent')).toBeNull();
     fireEvent.click(page.getByRole('checkbox', { name: 'Alert when a node leaves' }));
     fireEvent.click(page.getByRole('button', { name: 'Done' }));
     const editor = await screen.findByRole('dialog', { name: 'Edit waypoint' });

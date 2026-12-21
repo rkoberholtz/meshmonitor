@@ -78,12 +78,7 @@ export default function Composer(props: ComposerProps) {
   const off = !!disabledReason;
 
   const name = target.kind === 'channel' ? `# ${target.name}` : target.name;
-  const sends =
-    props.sends ??
-    (target.kind === 'channel'
-      ? [t('workspace.chat.sends_channel', { channel: target.name }),
-          ...(props.hopLimit ? [t('workspace.chat.hop_limit', { count: props.hopLimit })] : [])].join(' · ')
-      : t('workspace.chat.sends_dm', { name: target.name }));
+  const sends = props.sends;
   const chipTitle = (title: string) => disabledReason ?? title;
 
   return (
@@ -166,7 +161,7 @@ export default function Composer(props: ComposerProps) {
         />
       </div>
       {disabledReason && <p className={styles.reason} role="note">{disabledReason}</p>}
-      <SendsLine>{sends}</SendsLine>
+      {sends && <SendsLine>{sends}</SendsLine>}
       {translateOpen && (
         <TranslateComposerSheet
           onClose={() => setTranslateOpen(false)}

@@ -111,7 +111,7 @@ describe('the simple radio pages (s8n4: Name, TX power, Telemetry)', () => {
     const field = await screen.findByRole('textbox', { name: 'Name' });
     expect(log.writes).toHaveLength(0);
     fireEvent.change(field, { target: { value: 'Heltec Athens' } });
-    expect(screen.getByText('Writes the name to the radio; your next advert carries it. Sends nothing on the mesh.')).toBeInTheDocument();
+    expect(screen.queryByText('Writes the name to the radio; your next advert carries it. Sends nothing on the mesh.')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Save name' }));
     await waitFor(() => expect(writes(log, '/config/name')).toHaveLength(1));
     expect(writes(log, '/config/name')[0].body).toEqual({ name: 'Heltec Athens' });

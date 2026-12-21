@@ -9,8 +9,7 @@
     "EU_868",
     "QR Code",
     "Copy",
-    "Share",
-    "Sends nothing on the mesh"
+    "Share"
   ],
   "absent": [],
   "source": "checks/s12.json"

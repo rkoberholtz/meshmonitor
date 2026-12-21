@@ -32,7 +32,6 @@ import { useSourceStatuses } from '../../../hooks/useDashboardData';
 import type { ObserverBrokerStatus } from '../../../services/api';
 import { formatRelativeTime } from '../../../utils/datetime';
 import ConfirmSheet from '../../patterns/ConfirmSheet';
-import SendsLine from '../../patterns/SendsLine';
 import type { CategoryProps } from '../../settings/categories';
 import SettingGroup from '../../settings/kit/SettingGroup';
 import SettingRow from '../../settings/kit/SettingRow';
@@ -298,7 +297,6 @@ export default function ObserverCategory({ sourceId }: CategoryProps) {
                   {key.busy === 'clear' ? t('meshcore.observer.clearing', 'Clearing…') : t('meshcore.observer.clear_button', 'Clear stored key')}
                 </button>
               </span>
-              <SendsLine>{t('workspace.meshcore.settings.sends_observer_key')}</SendsLine>
               {manualOpen && (
                 <span className={styles.block}>
                   <label className={styles.field}>
@@ -412,7 +410,6 @@ export default function ObserverCategory({ sourceId }: CategoryProps) {
       <McDock
         changes={draft.hasChanges ? [t('meshcore.observer.group_brokers', 'Brokers')] : []}
         page={t('meshcore.observer.title')}
-        sends={t('workspace.meshcore.settings.sends_observer')}
         saveLabel={t('common.save', 'Save')}
         saving={draft.isSaving}
         blocked={!canEditBrokers}

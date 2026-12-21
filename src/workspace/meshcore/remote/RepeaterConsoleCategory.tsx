@@ -105,7 +105,6 @@ export default function RepeaterConsoleCategory({ sourceId }: CategoryProps) {
             timeoutHint={s.resumed ? t('meshcore.remoteConsole.resumed_timeout_hint') : undefined}
             onDangerCommand={(command, send) => setDanger({ command, send })}
           />
-          <SendsLine>{t('workspace.meshcore.remote.sends_command', { name })}</SendsLine>
         </section>
         <HistoryPanel target={target.publicKey} sourceId={sourceId} />
       </div>

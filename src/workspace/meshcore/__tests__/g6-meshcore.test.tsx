@@ -50,8 +50,8 @@ describe('g6-meshcore', () => {
     await screen.findByRole('heading', { level: 1, name: 'Lycabettus Repeater' });
     fireEvent.click(screen.getByRole('button', { name: 'Ask the node' }));
     const panel = await screen.findByRole('tabpanel');
-    expect(panel).toHaveTextContent('Sends 1 zero-hop ping; only in direct range');
-    expect(panel).toHaveTextContent(/Sends 1 trace along the path/);
+    expect(panel).not.toHaveTextContent('Sends 1 zero-hop ping; only in direct range');
+    expect(panel).not.toHaveTextContent(/Sends 1 trace along the path/);
     expect(panel).toHaveTextContent('Sends 1 path request flood; the reply sets the path');
     fireEvent.click(within(panel).getByRole('button', { name: 'Trace path' }));
     await waitFor(() => expect(log.writes.filter((w) => w.path.endsWith('/trace-path'))).toHaveLength(1));

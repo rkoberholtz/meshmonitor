@@ -40,7 +40,7 @@ describe('16-06-quiet-nodes', () => {
     expect(sheet).toHaveTextContent('Test bench T-Beam, Lycabettus Hiker from MeshMonitor');
     expect(sheet).toHaveTextContent('Lycabettus Hiker from Station G2’s node list too (Test bench T-Beam is in MeshMonitor only)');
     expect(sheet).toHaveTextContent('Are you sure you want to delete 2 node(s)? This cannot be undone.');
-    expect(sheet).toHaveTextContent('Sends nothing on the mesh');
+    expect(sheet).not.toHaveTextContent('Sends nothing on the mesh');
     expect(within(sheet).queryByRole('textbox')).toBeNull();
     expect(nonGets()).toEqual([]);
   });

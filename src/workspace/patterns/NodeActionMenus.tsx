@@ -81,6 +81,7 @@ export interface NodeMenuItem {
   icon: UiIconName;
   label: string;
   hint?: string;
+  /** Only where the request floods or repeats (a routine one-off request carries no line). */
   sends?: string;
   reason?: string;
   busy?: boolean;
@@ -118,8 +119,8 @@ function OtherMenus(props: NodeActionMenusProps) {
   const groups: Groups = {
     ...(props.protocol === 'meshcore' && {
       ask: [
-        off('ping', 'radioSignal', t('meshcore.contact_details.ping_zero_hop_button', 'Ping (0 hop)'), t('workspace.node_menu.sends_ping')),
-        off('trace', 'route', t('meshcore.contact_details.trace_path_button', 'Trace Path'), t('workspace.node_menu.sends_trace_path')),
+        off('ping', 'radioSignal', t('meshcore.contact_details.ping_zero_hop_button', 'Ping (0 hop)')),
+        off('trace', 'route', t('meshcore.contact_details.trace_path_button', 'Trace Path')),
         off('discover', 'refresh', t('meshcore.contact_details.discover_path_button'), t('workspace.node_menu.sends_discover_path')),
       ],
     }),
@@ -163,10 +164,6 @@ function MeshtasticMenus(props: NodeActionMenusProps) {
   const name = node.user?.longName || node.user?.shortName || nodeId;
 
   const slots = useMemo(() => channels.filter((c) => isSlot(c.id)), [channels]);
-  const channelName = (id: number) => {
-    const c = slots.find((ch) => ch.id === id);
-    return c?.displayName || c?.name || (id === 0 ? t('channels.primary') : t('channels.channel_fallback', { channelNum: id }));
-  };
   // The node's channel: what the server falls back to (resolveDestinationChannel), sent explicitly.
   const nodeChannel = isSlot(node.channel) ? node.channel : 0;
   const [traceChannel, setTraceChannel] = useState<number | ''>('');
@@ -190,7 +187,6 @@ function MeshtasticMenus(props: NodeActionMenusProps) {
       icon: 'route',
       label: t('messages.traceroute_button'),
       hint: t('workspace.node_menu.traceroute_hint'),
-      sends: t('workspace.node_menu.sends_traceroute'),
       reason: askReason('traceroute'),
       busy: tracerouteLoading === nodeId,
       channel: { slots, label: t('messages.traceroute_channel'), value: traceChannel, autoLabel: t('workspace.node_menu.channel_auto'), onChange: setTraceChannel },
@@ -201,7 +197,6 @@ function MeshtasticMenus(props: NodeActionMenusProps) {
       icon: 'key',
       label: t('messages.exchange_node_info'),
       hint: t('workspace.node_menu.nodeinfo_hint'),
-      sends: t('workspace.node_menu.sends_nodeinfo', { channel: channelName(infoChannel === '' ? nodeChannel : infoChannel) }),
       reason: askReason('messages'),
       busy: actions.loading.nodeInfo === nodeId,
       channel: { slots, label: t('messages.exchange_node_info_channel'), value: infoChannel, onChange: setInfoChannel },
@@ -211,7 +206,6 @@ function MeshtasticMenus(props: NodeActionMenusProps) {
       id: 'position',
       icon: 'location',
       label: t('messages.exchange_position'),
-      sends: t('workspace.node_menu.sends_position', { channel: channelName(positionChannel === '' ? nodeChannel : positionChannel) }),
       reason: askReason('messages'),
       busy: actions.loading.position === nodeId,
       channel: { slots, label: t('messages.exchange_position_channel'), value: positionChannel, onChange: setPositionChannel },
@@ -222,7 +216,6 @@ function MeshtasticMenus(props: NodeActionMenusProps) {
       icon: 'telemetry',
       label: t('messages.request_telemetry'),
       hint: t('workspace.node_menu.telemetry_hint'),
-      sends: t('workspace.node_menu.sends_telemetry'),
       reason: askReason('messages'),
       busy: actions.loading.telemetry === nodeId,
       run: () => setDialog('telemetry'),
@@ -232,7 +225,6 @@ function MeshtasticMenus(props: NodeActionMenusProps) {
       icon: 'network',
       label: t('messages.request_neighbor_info'),
       hint: t('messages.request_neighbor_info_title'),
-      sends: t('workspace.node_menu.sends_neighbors'),
       reason: askReason('traceroute'),
       busy: actions.loading.neighborInfo === nodeId,
       run: () => void actions.requestNeighborInfo(node.nodeNum),
@@ -242,7 +234,6 @@ function MeshtasticMenus(props: NodeActionMenusProps) {
       icon: 'search',
       label: t('messages.scan_for_admin'),
       hint: t('workspace.node_menu.scan_hint'),
-      sends: t('workspace.node_menu.sends_scan'),
       reason: askReason('settings'),
       busy: scanning,
       run: () => {

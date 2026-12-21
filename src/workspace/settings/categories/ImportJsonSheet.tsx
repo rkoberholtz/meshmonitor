@@ -6,7 +6,6 @@
 import { useState, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useChannelActions } from '../../../components/configuration/channelSlots';
-import SendsLine from '../../patterns/SendsLine';
 import Sheet from '../../patterns/Sheet';
 import styles from './SettingsPages.module.css';
 import bar from '../RadioSaveBar.module.css';
@@ -79,7 +78,6 @@ export default function ImportJsonSheet({ slot, sourceId, onClose, onImported, r
           <pre className={styles.preview}>{content}</pre>
         </div>
       )}
-      <SendsLine>{remote?.sends ?? t('workspace.settings.savebar.sends_nothing')}</SendsLine>
     </Sheet>
   );
 }

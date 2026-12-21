@@ -91,7 +91,6 @@ export default function MeshCoreChannelThread({ idx }: { idx: number }) {
       noteText={noteText}
       missing={!ch.listPending && !channel}
       hideComposer={!channel}
-      sends={ch.scope.send ? t('workspace.meshcore.sends_scoped', { scope: ch.scope.send }) : t('workspace.meshcore.sends_unscoped')}
       sendsReaction={t('workspace.meshcore.sends_reaction', { channel: name })}
       sendsResend={(left) => t('workspace.meshcore.sends_resend', { left, max: RESEND_MAX })}
       scope={ch.scope.send}

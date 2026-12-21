@@ -4,8 +4,7 @@
     "Paste a Meshtastic contact link",
     "Cancel",
     "Add node",
-    "Imported",
-    "Sends nothing"
+    "Imported"
   ],
   "absent": [
     "until the node is heard"

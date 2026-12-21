@@ -15,7 +15,6 @@ import { UiIcon } from '../../components/icons';
 import type { AnalysisReportId } from '../../components/Analysis/analysisReports';
 import { useReportDefs, type ExtraReportId } from './extraReports';
 import { useMeshIssuesReport } from '../../components/Analysis/meshIssues/useMeshIssuesReport';
-import SendsLine from '../patterns/SendsLine';
 import { useIsPhone } from '../shell/useIsPhone';
 import ReportFrame from './ReportFrame';
 import { useReportsBase } from './reportsPaths';
@@ -169,7 +168,6 @@ export default function ReportsList() {
         <UiIcon name="info" size={14} />
         <span>{t('workspace.reports.footnote_run')}</span>
       </p>
-      <SendsLine>{t('workspace.reports.footnote_sends')}</SendsLine>
     </ReportFrame>
   );
 }

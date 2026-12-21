@@ -39,7 +39,6 @@ import apiService, { ApiError } from '../../../services/api';
 import ConfirmSheet from '../../patterns/ConfirmSheet';
 import DangerZone from '../../patterns/DangerZone';
 import OneTimeReveal from '../../patterns/OneTimeReveal';
-import SendsLine from '../../patterns/SendsLine';
 import type { CategoryProps } from '../../settings/categories';
 import { useSettingsHeader } from '../../settings/settingsDock';
 import { DeviceNotes, McDock, McPage } from './mcShared';
@@ -153,7 +152,6 @@ export function ContactList({ sourceId }: { sourceId: string }) {
             <span className={styles.rowText}>
               <span className={styles.rowLabel}>{t('workspace.meshcore.settings.push_title')}</span>
               <span className={styles.muted}>{t('meshcore.contact_sync.push_hint')}</span>
-              <SendsLine>{t('workspace.meshcore.settings.sends_push')}</SendsLine>
             </span>
             <button type="button" className={styles.button} disabled={nodesOff || c.pushing} onClick={() => void c.handlePush()}>
               {c.pushing ? t('meshcore.contact_sync.pushing') : t('meshcore.contact_sync.push_button')}
@@ -165,7 +163,6 @@ export function ContactList({ sourceId }: { sourceId: string }) {
             <span className={styles.rowText}>
               <span className={styles.rowLabel}>{t('meshcore.contact_sync.remove_button')}</span>
               <span className={styles.muted}>{t('meshcore.contact_sync.remove_hint')}</span>
-              <SendsLine>{t('workspace.meshcore.settings.sends_remove')}</SendsLine>
             </span>
             <button type="button" className={styles.button} disabled={nodesOff || c.removing || c.removable === 0} onClick={() => c.setConfirmRemove(true)}>
               {t('workspace.meshcore.settings.remove_ellipsis')}
@@ -203,7 +200,6 @@ export function ContactList({ sourceId }: { sourceId: string }) {
           <>
             <p className={styles.para}>{t('meshcore.contact_sync.remove_confirm', { removable: c.removable, kept: c.kept })}</p>
             <p className={styles.muted}>{t('meshcore.contact_sync.remove_confirm_note')}</p>
-            <SendsLine>{t('workspace.meshcore.settings.sends_remove')}</SendsLine>
           </>
         }
         confirmLabel={c.removing ? t('meshcore.contact_sync.removing') : t('meshcore.contact_sync.remove_confirm_button')}
@@ -256,7 +252,6 @@ function NodePurge({ sourceId }: { sourceId: string }) {
       <div className={styles.card}>
         <span className={styles.rowLabel}>{t('meshcore.node_purge.button', 'Purge non-favourite nodes')}</span>
         <span className={styles.muted}>{t('meshcore.node_purge.description', 'Remove stored nodes from MeshMonitor for this source. The radio and its contact list are not touched.')}</span>
-        <SendsLine>{t('workspace.meshcore.settings.sends_purge')}</SendsLine>
         {!d.canWriteNodes && <span className={styles.muted}>{t('meshcore.node_purge.needs_nodes_write', 'This needs the Nodes write permission on this source.')}</span>}
         <span>
           <button type="button" className={styles.button} disabled={!d.canWriteNodes || busy !== null} onClick={() => void open()}>
@@ -272,7 +267,6 @@ function NodePurge({ sourceId }: { sourceId: string }) {
             <p className={styles.para}>
               {t('meshcore.node_purge.dialog_message', 'This permanently deletes {{count}} non-favourite nodes from MeshMonitor for this source. Favourites are kept, and the radio is not changed.', { count: count ?? 0 })}
             </p>
-            <SendsLine>{t('workspace.meshcore.settings.sends_purge')}</SendsLine>
           </>
         }
         confirmLabel={busy === 'purge' ? t('meshcore.node_purge.purging', 'Purging…') : t('meshcore.node_purge.confirm', 'Delete {{count}} nodes', { count: count ?? 0 })}
@@ -365,12 +359,10 @@ function Backups({ sourceId }: { sourceId: string }) {
             ))}
           </ul>
         )}
-        <SendsLine>{t('workspace.meshcore.settings.sends_backup')}</SendsLine>
       </div>
       <McDock
         changes={b.hasChanges ? [t('backup_management.auto_title')] : []}
         page={t('workspace.meshcore.settings.backups')}
-        sends={t('workspace.meshcore.settings.sends_backup_schedule')}
         saveLabel={t('backup_management.save_settings')}
         saving={b.isSavingSettings}
         blocked={!canWrite || b.numberScope.invalid}
@@ -385,7 +377,6 @@ function Backups({ sourceId }: { sourceId: string }) {
             <>
               <p className={styles.para}>{t('backup_management.confirm_restore_meshcore', { filename: pending.filename })}</p>
               <BackupRestoreSummary protocol="meshcore" summary={pending.summary} legacyAck={legacyAck} onLegacyAck={setLegacyAck} />
-              <SendsLine>{t('workspace.settings.savebar.sends_nothing')}</SendsLine>
             </>
           )
         }
@@ -461,7 +452,6 @@ function DeviceDanger() {
   const showExport = caps.keyExport && isAdmin;
   const showReset = caps.factoryReset && isAdmin;
   const keyValid = /^[0-9a-fA-F]{128}$/.test(keyDraft.trim());
-  const sends = <SendsLine>{t('workspace.settings.savebar.sends_nothing')}</SendsLine>;
 
   const close = () => {
     setOpen(null);
@@ -547,7 +537,6 @@ function DeviceDanger() {
             {btn('factoryReset', t('workspace.meshcore.settings.factory_reset_ellipsis'), busy || !!resetBlocked || word === '', resetBlocked)}
           </div>
         )}
-        {sends}
       </DangerZone>
 
       {exportedKey && (
@@ -568,7 +557,6 @@ function DeviceDanger() {
         body={
           <>
             <p className={styles.para}>{t('meshcore.config.reboot_dialog_message', { name: local?.name ?? t('meshcore.config.this_device') })}</p>
-            {sends}
           </>
         }
         confirmLabel={t('meshcore.config.reboot_button')}
@@ -583,7 +571,6 @@ function DeviceDanger() {
         body={
           <>
             <p className={styles.para}>{t('meshcore.config.power_off_dialog_body', { name: shown })}</p>
-            {sends}
           </>
         }
         confirmWord={word}
@@ -618,7 +605,6 @@ function DeviceDanger() {
             </label>
             {keyDraft.trim() !== '' && !keyValid && <p className={styles.error}>{t('meshcore.config.import_key_invalid')}</p>}
             {keyError && <p className={styles.error} role="alert">{keyError}</p>}
-            {sends}
           </>
         }
         confirmWord={word}
@@ -658,7 +644,6 @@ function DeviceDanger() {
               </button>
             </p>
             {overNetwork && <p className={styles.warn}>{t('meshcore.factory_reset.network_warning')}</p>}
-            {sends}
           </>
         }
         confirmWord={word}

@@ -148,14 +148,14 @@ export default function RepeaterSettingsCategory(_props: CategoryProps) {
               <UiIcon name="chevronRight" size={20} />
             </button>
           ) : (
-            <AclManager run={(c) => target.actions.sendCliCommand(target.publicKey, c)} sends={t('workspace.meshcore.remote.sends_acl', { name: target.name })} disabled={off} />
+            <AclManager run={(c) => target.actions.sendCliCommand(target.publicKey, c)} disabled={off} />
           )}
         </div>
       </NumberInputScope>
       {isPhone && (
         <Sheet open={aclOpen} onClose={() => setAclOpen(false)} title={t('workspace.meshcore.remote.access_list')} side="bottom">
           <div className={styles.sheet} data-phone="">
-            <AclManager run={(c) => target.actions.sendCliCommand(target.publicKey, c)} sends={t('workspace.meshcore.remote.sends_acl', { name: target.name })} disabled={off} heading={false} />
+            <AclManager run={(c) => target.actions.sendCliCommand(target.publicKey, c)} disabled={off} heading={false} />
           </div>
         </Sheet>
       )}

@@ -15,7 +15,6 @@
     "meshtastic --dest !7c3e10a2",
     "Send",
     "Set Time",
-    "Sends",
     "Reboot",
     "0–60 s",
     "Purge Node Database",

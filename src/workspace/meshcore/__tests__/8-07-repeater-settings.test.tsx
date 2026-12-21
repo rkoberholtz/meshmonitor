@@ -133,7 +133,7 @@ describe('8-07-repeater-settings', () => {
     const { log } = renderMeshCore(route, { meshcore: { adminSession: true } });
     await resume();
     const acl = screen.getByRole('region', { name: 'Manage access list' });
-    expect(within(acl).getByText('Apply: sends 1 setperm command to Lycabettus Repeater')).toBeInTheDocument();
+    expect(within(acl).queryByText('Apply: sends 1 setperm command to Lycabettus Repeater')).toBeNull();
     fireEvent.change(within(acl).getByLabelText('Public key (64 hex)'), { target: { value: MC.nikos } });
     fireEvent.click(within(acl).getByRole('button', { name: 'Apply' }));
     await waitFor(() => expect(log.writes.filter((w) => w.path === `${ADMIN}/cli`)).toHaveLength(1));

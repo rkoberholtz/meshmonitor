@@ -11,7 +11,6 @@ import { useTranslation } from 'react-i18next';
 import { UiIcon } from '../../components/icons';
 import type { MeshCoreContact } from '../../utils/meshcoreHelpers';
 import { joinPathHops, parsePathHops, pathHashBytesOf, repeaterHopOptions, resolveHop, type PathHop } from '../../utils/meshcorePath';
-import SendsLine from '../patterns/SendsLine';
 import { useIsPhone } from '../shell/useIsPhone';
 import styles from './ContactPage.module.css';
 
@@ -171,7 +170,7 @@ export default function PathEditor({ outPath, contacts, onSave, reason, onSaved 
         {t('workspace.meshcore.path_warning')}
       </p>
       {error && <p className={styles.error} role="alert">{error}</p>}
-      {reason ? <p className={styles.reason}>{reason}</p> : <SendsLine>{t('workspace.meshcore.sends_set_path')}</SendsLine>}
+      {reason ? <p className={styles.reason}>{reason}</p> : null}
     </div>
   );
 }

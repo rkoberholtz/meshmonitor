@@ -139,7 +139,7 @@ function Overview({ table, results, setSaved }: ReturnType<typeof useBuiltins>) 
         <div className={own.text}>
           <p className={own.title}>{b.title}</p>
           <p className={own.summary}>{loading ? t('common.loading', 'Loading…') : v ? (isOn ? b.summary(v) : t('workspace.meshcore.auto.off')) : '—'}</p>
-          {v && (b.transmits ? <SendsLine>{sendsText(b, v)}</SendsLine> : <SendsLine>{t('workspace.settings.savebar.sends_nothing')}</SendsLine>)}
+          {v && b.transmits && <SendsLine>{sendsText(b, v)}</SendsLine>}
         </div>
         {b.enabledKey && v ? (
           <input
@@ -168,7 +168,7 @@ function Overview({ table, results, setSaved }: ReturnType<typeof useBuiltins>) 
         <div className={own.text}>
           <p className={own.title}>{r.name}</p>
           <p className={own.summary}>{r.sources === null ? t('workspace.meshcore.auto.all_devices') : t('workspace.meshcore.auto.devices_count', { count: r.sources.length })}</p>
-          <SendsLine>{transmits ? t('workspace.meshcore.auto.rule_sends') : t('workspace.settings.savebar.sends_nothing')}</SendsLine>
+          {transmits && <SendsLine>{t('workspace.meshcore.auto.rule_sends')}</SendsLine>}
         </div>
         <input type="checkbox" role="switch" className={kit.switch} aria-label={r.name} checked={r.enabled} disabled={!canWriteRules || ruleBusy !== null} aria-busy={ruleBusy === r.id || undefined} onChange={() => void toggleRule(r)} />
         <Link className={styles.iconButton} to={ruleUrl(r.id)} title={r.name}>

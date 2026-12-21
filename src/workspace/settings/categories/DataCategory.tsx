@@ -27,7 +27,6 @@ import { logger } from '../../../utils/logger';
 import OutlierCleanupPage from '../../misc/OutlierCleanupPage';
 import ConfirmSheet from '../../patterns/ConfirmSheet';
 import DangerZone from '../../patterns/DangerZone';
-import SendsLine from '../../patterns/SendsLine';
 import SettingGroup from '../kit/SettingGroup';
 import { useReadOnly } from '../kit/useFieldRegistry';
 import type { CategoryProps } from '../categories';
@@ -181,7 +180,6 @@ function DataRows({ sourceId }: { sourceId: string }) {
           {t('workspace.settings.data.scope', { device: sourceName ?? '' })} {t('settings.danger_zone_description')}
         </span>
       </p>
-      <SendsLine>{t('workspace.settings.savebar.sends_nothing')}</SendsLine>
 
       <DangerZone
         title={

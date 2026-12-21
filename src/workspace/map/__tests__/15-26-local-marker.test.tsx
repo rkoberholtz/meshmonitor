@@ -54,7 +54,7 @@ describe('15-26-local-marker', () => {
     fireEvent.click(pin);
     fireEvent.click(within(document.querySelector<HTMLElement>('.leaflet-popup')!).getByRole('button', { name: 'Delete' }));
     const confirm = within(await screen.findByRole('dialog', { name: 'Delete local marker "Site B"?' }));
-    expect(confirm.getByText('Sends nothing on the mesh')).toBeInTheDocument();
+    expect(confirm.queryByText('Sends nothing on the mesh')).toBeNull();
     fireEvent.click(confirm.getByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(sent(`/api/sources/${SOURCE_IDS.g2}/markers/9`, 'DELETE')).toHaveLength(1));
   });

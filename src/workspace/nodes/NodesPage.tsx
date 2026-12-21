@@ -45,7 +45,6 @@ import { isLowBattery, isNewToday, tileTitle } from '../dashboard/healthTiles';
 import { useChatRuntime } from '../chat/useChatRuntime';
 import { MapSearch } from '../map/MapToolbar';
 import { themeColors } from '../map/themeColors';
-import SendsLine from '../patterns/SendsLine';
 import StateView from '../patterns/StateView';
 import { useIsPhone } from '../shell/useIsPhone';
 import ColumnPicker from './ColumnPicker';
@@ -315,7 +314,7 @@ function Nodes({ sourceId, deviceName }: { sourceId: string; deviceName: string 
         <ImportContactUrlModal
           sourceId={sourceId}
           onClose={() => setImportOpen(false)}
-          note={<SendsLine>{t('workspace.nodes.import_sends', { device: deviceName })}</SendsLine>}
+         
           onImported={(node, alreadyKnown) => {
             // As Classic: the server wrote the row; the poll brings it in.
             void queryClient.invalidateQueries({ queryKey: sourcePollQueryKey(sourceId) });

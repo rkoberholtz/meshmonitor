@@ -109,7 +109,7 @@ describe('send over MQTT with no radio', () => {
     const ours = 'Running one now, should be 2 hops via Hymettus';
     fireEvent.contextMenu((await screen.findByText(ours)).closest('[data-message-id]') as HTMLElement);
     const sheet = await screen.findByRole('dialog', { name: /^You · / });
-    expect(sheet).toHaveTextContent('Sends 1 new copy to Kifisia Rooftop over MQTT');
+    expect(sheet).not.toHaveTextContent('Sends 1 new copy to Kifisia Rooftop over MQTT');
     expect(sheet.textContent).not.toMatch(/ACK/);
   });
 

@@ -171,7 +171,7 @@ describe('6-07-nodeinfo-enrichment', () => {
     await waitFor(() => expect(confirm).not.toBeDisabled());
     fireEvent.submit(sheet.querySelector('form')!);
     expect(copy).not.toHaveBeenCalled();
-    expect(within(sheet).getByText("Sends 1 NodeInfo request on the node's channel")).toBeInTheDocument();
+    expect(within(sheet).queryByText("Sends 1 NodeInfo request on the node's channel")).toBeNull();
     fireEvent.click(confirm);
     await waitFor(() => expect(copy).toHaveBeenCalledTimes(1));
     expect(String(copy.mock.calls[0][0])).toContain(`/api/nodes/${0xa1b2c305}/copy-nodeinfo`);

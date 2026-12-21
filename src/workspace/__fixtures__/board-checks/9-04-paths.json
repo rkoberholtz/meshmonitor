@@ -13,8 +13,7 @@
     "Nothing here is stored",
     "Query",
     "is reachable",
-    "known path",
-    "Sends"
+    "known path"
   ],
   "absent": [],
   "source": "checks/s09.json"

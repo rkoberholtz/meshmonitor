@@ -15,8 +15,7 @@
     "Teal",
     "never sent to the mesh",
     "Delete waypoint",
-    "broadcast",
-    "Sends"
+    "broadcast"
   ],
   "absent": [],
   "source": "checks/s15.json"

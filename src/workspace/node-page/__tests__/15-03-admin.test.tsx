@@ -73,7 +73,7 @@ describe('15-03-admin', () => {
   it('Save stores the note in MeshMonitor for this device, and sends nothing', async () => {
     renderChat(route, { fixtures: { 'POST /api/nodes/:id/notes': () => ({ success: true }) } });
     const box = await screen.findByRole('textbox', { name: 'Notes' }, { timeout: 5000 });
-    expect(screen.getByText(/sends nothing/)).toBeInTheDocument();
+    expect(screen.queryByText(/sends nothing/)).toBeNull();
     fireEvent.change(box, { target: { value: 'New antenna' } });
     fireEvent.click(within(screen.getByRole('region', { name: 'Notes' })).getByRole('button', { name: 'Save' }));
     await waitFor(() => {

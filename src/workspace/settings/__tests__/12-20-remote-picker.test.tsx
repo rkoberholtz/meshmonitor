@@ -33,7 +33,7 @@ describe('12-20-remote-picker', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Remote node/ }, T));
     const sheet = await screen.findByRole('dialog', { name: 'Configuring' }, T);
     expect(within(sheet).getByRole('button', { name: /Hilltop Relay/ })).toHaveAttribute('aria-pressed', 'true');
-    expect(within(sheet).getByText('Picking a node sends nothing; each category then reads from it')).toBeInTheDocument();
+    expect(within(sheet).queryByText('Picking a node sends nothing; each category then reads from it')).toBeNull();
     expectBoard('12-20-remote-picker', document.body);
   });
 

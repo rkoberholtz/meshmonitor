@@ -12,7 +12,6 @@ import type { TelemetryMode } from '../../../components/MeshCore/hooks/useMeshCo
 import { NumberInputScope } from '../../../components/common/NumberInputScope';
 import { useNumberInputScope } from '../../../components/common/numberInputScopeContext';
 import { LocationPinPicker } from '../../../components/map/LocationPinPicker';
-import SendsLine from '../../patterns/SendsLine';
 import type { CategoryProps } from '../../settings/categories';
 import SettingGroup from '../../settings/kit/SettingGroup';
 import SettingNumber from '../../settings/kit/SettingNumber';
@@ -61,7 +60,6 @@ export function NameCategory(_props: CategoryProps) {
       <McDock
         changes={changed ? [label] : []}
         page={label}
-        sends={t('workspace.meshcore.settings.sends_name')}
         saveLabel={t('meshcore.config.save_name')}
         saving={saving}
         blocked={!d.connected || !d.canWriteConfig || !name.trim()}
@@ -136,7 +134,7 @@ export function LocationCategory(_props: CategoryProps) {
             <SettingNumber value={lo} min={-180} max={180} step={0.000001} readOnly={off} onChange={setLon} />
           </SettingRow>
           {!d.isRepeater && (
-            <SettingRow id="meshcore.advLoc" label={t('meshcore.config.advert_loc_policy')} help={<SendsLine>{t('workspace.meshcore.settings.sends_adv_loc')}</SendsLine>}>
+            <SettingRow id="meshcore.advLoc" label={t('meshcore.config.advert_loc_policy')}>
               <SettingToggle checked={advLocOn} readOnly={!d.connected || !d.canWriteConfig || savingAdvLoc} onChange={(v) => void toggleAdvLoc(v)} />
             </SettingRow>
           )}
@@ -158,7 +156,6 @@ export function LocationCategory(_props: CategoryProps) {
       <McDock
         changes={changes}
         page={t('workspace.meshcore.settings.location')}
-        sends={t('workspace.meshcore.settings.sends_location')}
         saveLabel={t('meshcore.config.save_location', 'Save location')}
         saving={saving}
         blocked={!d.connected || !d.canWriteConfig || numbers.invalid}
@@ -211,7 +208,6 @@ export function TxPowerCategory(_props: CategoryProps) {
       <McDock
         changes={changed ? [label] : []}
         page={t('workspace.meshcore.settings.tx_power')}
-        sends={t('workspace.meshcore.settings.sends_tx_power')}
         saveLabel={t('meshcore.config.save_tx_power', 'Save TX power')}
         saving={saving}
         blocked={!d.connected || !d.canWriteConfig || numbers.invalid || power < 1 || power > max}
@@ -279,7 +275,6 @@ export function TelemetryCategory(_props: CategoryProps) {
       <McDock
         changes={changed.map((r) => t(r.labelKey))}
         page={t('meshcore.config.telemetry')}
-        sends={t('workspace.meshcore.settings.sends_telemetry')}
         saveLabel={t('meshcore.config.save_telemetry')}
         saving={saving}
         blocked={off}

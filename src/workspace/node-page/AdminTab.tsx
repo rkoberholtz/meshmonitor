@@ -36,7 +36,6 @@ import { formatRelativeTime } from '../../utils/datetime';
 import { usePublicInstanceView } from '../../hooks/usePublicInstanceView';
 import DmBanners from '../chat/DmBanners';
 import { nodeIdOf, nodeNameOf } from '../nodes/nodeColumns';
-import SendsLine from '../patterns/SendsLine';
 import MergeIdentitySheet from './dialogs/MergeIdentitySheet';
 import { useIsPhone } from '../shell/useIsPhone';
 import { Fact, Facts } from './Facts';
@@ -131,7 +130,6 @@ export default function AdminTab({ sourceId, node, messages }: AdminTabProps) {
                   disabled={notes.notesSaving}
                 />
                 <div className={styles.cardFoot}>
-                  <SendsLine>{t('workspace.node.notes_sends')}</SendsLine>
                   <button type="button" className={styles.primary} onClick={() => void notes.handleSaveNotes()} disabled={notes.notesSaving || !notes.notesDirty}>
                     {notes.notesSaving ? t('common.saving', 'Saving…') : t('common.save', 'Save')}
                   </button>

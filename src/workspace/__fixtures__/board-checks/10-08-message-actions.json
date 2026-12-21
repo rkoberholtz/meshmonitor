@@ -7,8 +7,7 @@
     "Resend",
     "Details",
     "Copy",
-    "Delete",
-    "Sends"
+    "Delete"
   ],
   "absent": [],
   "source": "checks/s10.json"

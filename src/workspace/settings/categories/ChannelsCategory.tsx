@@ -34,7 +34,6 @@ import { useSource } from '../../../contexts/SourceContext';
 import { usePoll } from '../../../hooks/usePoll';
 import type { Channel } from '../../../types/device';
 import { formatPrecisionAccuracy } from '../../../utils/distance';
-import SendsLine from '../../patterns/SendsLine';
 import StateView from '../../patterns/StateView';
 import { useIsPhone } from '../../shell/useIsPhone';
 import { useReadOnly } from '../kit/useFieldRegistry';
@@ -243,7 +242,6 @@ function ChannelList({ base, sourceId, channels, onChannelsUpdated, remote }: Li
                 <span className={bar.sub}>{t('workspace.settings.channels.reorder_note', { device: sourceName })}</span>
               </div>
             </div>
-            <SendsLine>{t('workspace.settings.savebar.sends_nothing')}</SendsLine>
             <div className={bar.buttons}>
               <button type="button" className={bar.secondary} disabled={reorder.isReordering} onClick={() => { reorder.cancel(); finish(); }}>
                 {t('common.cancel')}

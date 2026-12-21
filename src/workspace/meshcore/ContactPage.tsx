@@ -175,9 +175,9 @@ export default function ContactPage({ publicKey, tab }: { publicKey: string; tab
 
   const groups: NodeMenuGroups = {
     ask: [
-      { id: 'ping', icon: 'activity', label: t('workspace.meshcore.ping'), sends: t('workspace.meshcore.sends_ping'),
+      { id: 'ping', icon: 'activity', label: t('workspace.meshcore.ping'),
         reason: sendReason('nodes'), busy: a.pinging, run: () => void a.runPing() },
-      { id: 'trace', icon: 'route', label: t('workspace.meshcore.trace_path'), sends: t(a.autoReturn ? 'workspace.meshcore.sends_trace_return' : 'workspace.meshcore.sends_trace'),
+      { id: 'trace', icon: 'route', label: t('workspace.meshcore.trace_path'),
         reason: traceReason, busy: a.tracing, run: () => void a.runTrace() },
       { id: 'discover', icon: 'refresh', label: t('meshcore.contact_details.discover_path_button'), sends: t('workspace.meshcore.sends_discover_path'),
         reason: sendReason('nodes'), busy: a.discovering, run: () => void a.runDiscover() },
@@ -240,7 +240,6 @@ export default function ContactPage({ publicKey, tab }: { publicKey: string; tab
   const notInRadio = isCompanion && contact.onDevice === false && (
     <div className={styles.card}>
       <MeshCoreNotOnDeviceNotice key={pk} publicKey={pk} onAddToDevice={actions.addContactToDevice} canAdd={!radioReason('nodes')} />
-      <SendsLine>{t('workspace.meshcore.sends_add_to_radio')}</SendsLine>
     </div>
   );
 
@@ -301,7 +300,7 @@ export default function ContactPage({ publicKey, tab }: { publicKey: string; tab
         <p className={styles.muted}>
           {t('meshcore.remote_cli.warning', 'This contact could run any command on this radio, including reboot and radio settings, and every command makes this radio reply over the air.')}
         </p>
-        {cliReason ? <p className={styles.reason}>{cliReason}</p> : <SendsLine>{t('workspace.meshcore.sends_add_to_radio')}</SendsLine>}
+        {cliReason ? <p className={styles.reason}>{cliReason}</p> : null}
         {a.cliError && <p className={styles.error} role="alert">{a.cliError}</p>}
       </div>
     );
@@ -449,7 +448,6 @@ export default function ContactPage({ publicKey, tab }: { publicKey: string; tab
         title={t('workspace.meshcore.reset_path')}
         body={<>
           <p>{t('workspace.meshcore.reset_path_confirm', { name })}</p>
-          <SendsLine>{t('workspace.meshcore.sends_reset_path')}</SendsLine>
         </>}
         confirmLabel={t('workspace.meshcore.reset_path')}
         busy={a.resetting}
@@ -465,7 +463,6 @@ export default function ContactPage({ publicKey, tab }: { publicKey: string; tab
         title={t('workspace.meshcore.share_contact')}
         body={<>
           <p>{t('workspace.meshcore.share_confirm', { name })}</p>
-          <SendsLine>{t('workspace.meshcore.sends_share')}</SendsLine>
         </>}
         confirmLabel={t('workspace.meshcore.share_contact')}
         busy={a.sharing}
@@ -610,7 +607,7 @@ function PathCard({ contact, contacts, a, isPhone, ago, discoverReason, resetRea
             <UiIcon name="refresh" size={16} />
             {t('workspace.meshcore.reset_path')}
           </button>
-          {resetReason ? <p className={styles.reason}>{resetReason}</p> : <SendsLine>{t('workspace.meshcore.sends_reset_path')}</SendsLine>}
+          {resetReason ? <p className={styles.reason}>{resetReason}</p> : null}
           {a.resetError && <p className={styles.error} role="alert">{a.resetError}</p>}
         </div>
       </div>
@@ -654,7 +651,7 @@ function AskCard({ a, contacts, selfKey, outPath, pingReason, traceReason, resul
         </button>
         <div className={styles.askText}>
           {ping && a.ping && <PingResult ping={ping} at={clock(a.ping.at)} />}
-          {pingReason ? <p className={styles.reason}>{pingReason}</p> : <SendsLine>{t('workspace.meshcore.sends_ping')}</SendsLine>}
+          {pingReason ? <p className={styles.reason}>{pingReason}</p> : null}
         </div>
       </div>
       <div className={styles.askRow}>
@@ -670,7 +667,7 @@ function AskCard({ a, contacts, selfKey, outPath, pingReason, traceReason, resul
             <input type="checkbox" checked={a.autoReturn} disabled={a.tracing} onChange={(e) => a.setAutoReturn(e.target.checked)} />
             {t('meshcore.contact_details.trace_auto_return', 'Auto return path')}
           </label>
-          {traceReason ? <p className={styles.reason}>{traceReason}</p> : <SendsLine>{t(a.autoReturn ? 'workspace.meshcore.sends_trace_return' : 'workspace.meshcore.sends_trace')}</SendsLine>}
+          {traceReason ? <p className={styles.reason}>{traceReason}</p> : null}
         </div>
       </div>
       {a.trace && <TraceChain a={a} contacts={contacts} selfKey={selfKey} outPath={outPath} />}

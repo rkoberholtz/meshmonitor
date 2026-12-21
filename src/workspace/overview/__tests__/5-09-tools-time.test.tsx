@@ -35,7 +35,7 @@ describe('5-09-tools-time', () => {
       'Measure', 'Link Profile', 'Site Planner', 'Add Waypoint', 'Add Local Marker',
     ]);
     expect(within(sheet).getByText('One at a time. Pick one, then tap the map.')).toBeInTheDocument();
-    expect(within(sheet).getByText('Sends a waypoint on the channel you pick · Virtual sends nothing')).toBeInTheDocument();
+    expect(within(sheet).queryByText('Sends a waypoint on the channel you pick · Virtual sends nothing')).toBeNull();
   });
 
   it('picking a tool closes the sheet and starts it; picking another stops the first', async () => {
@@ -83,7 +83,7 @@ describe('5-09-tools-time', () => {
     expect(await screen.findByText('Click the map to place the waypoint. Nothing is sent until you save.')).toBeInTheDocument();
     fireEvent.click(document.querySelector('.leaflet-container')!, { clientX: 300, clientY: 200 });
     const sheet = await screen.findByRole('dialog', { name: 'New waypoint' }, { timeout: 5000 });
-    expect(within(sheet).getByText(/^Sends 1 waypoint on /)).toBeInTheDocument();
+    expect(within(sheet).queryByText(/^Sends 1 waypoint on /)).toBeNull();
     expect(vi.mocked(fetch).mock.calls.filter(([, i]) => (i?.method ?? 'GET') !== 'GET')).toEqual([]);
   });
 });

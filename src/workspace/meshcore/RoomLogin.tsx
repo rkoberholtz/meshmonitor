@@ -89,13 +89,11 @@ export default function RoomLogin({ room, name }: { room: Room; name: string }) 
             </button>
           )}
         </div>
-        {!login.progress && <SendsLine>{t('workspace.meshcore.sends_login_press', { room: name })}</SendsLine>}
+        
         {login.progress && (
           <div className={styles.progress}>
             <MeshCoreLoginProgress progress={login.progress} onCancel={() => void login.cancel()} />
-            <SendsLine>
-              {max > 0 ? t('workspace.meshcore.sends_login', { room: name, max }) : t('workspace.meshcore.sends_login_press', { room: name })}
-            </SendsLine>
+            {max > 0 && <SendsLine>{t('workspace.meshcore.sends_login', { room: name, max })}</SendsLine>}
           </div>
         )}
         {(login.noReply || waiting) && (

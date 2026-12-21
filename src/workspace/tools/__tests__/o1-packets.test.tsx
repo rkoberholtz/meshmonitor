@@ -99,7 +99,7 @@ describe('o1-packets', () => {
     const sheet = await screen.findByRole('dialog', { name: 'Clear all packets' });
     // The server has no per-device clear (#6365): the words say it clears every device, not this one.
     expect(sheet).toHaveTextContent('Clears the packet log of every device on this server, not only Station G2. This cannot be undone.');
-    expect(sheet).toHaveTextContent('Sends nothing on the mesh');
+    expect(sheet).not.toHaveTextContent('Sends nothing on the mesh');
     expect(nonGets()).toEqual([]);
     const confirm = within(sheet).getByRole('button', { name: 'Clear all packets' });
     await act(async () => {

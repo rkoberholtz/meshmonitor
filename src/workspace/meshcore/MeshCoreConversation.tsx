@@ -96,7 +96,8 @@ export interface MeshCoreConversationProps {
   missing?: boolean;
   hideComposer?: boolean;
   /** What Send, a reaction and a resend transmit. */
-  sends: string;
+  /** A note under the compose box, where one is needed. */
+  sends?: string;
   sendsReaction: string;
   sendsResend(left: number): string;
   /** The scope the heard-by sheet names for a message without its own. */

@@ -102,8 +102,8 @@ describe('12-11-remote-node-cli', () => {
 
   it('Reboot goes to the remote node after today’s delay; Purge types PURGE', async () => {
     renderSettings(page('maintenance/danger'), { fixtures: remoteFixtures() });
-    expect(await screen.findAllByText('Sends 1 admin packet to Hilltop Relay over the mesh', {}, T)).not.toHaveLength(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Reboot Device' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Reboot Device' }, T));
+    expect(screen.queryAllByText('Sends 1 admin packet to Hilltop Relay over the mesh')).toHaveLength(0);
     let sheet = await screen.findByRole('dialog', { name: 'Reboot the device?' }, T);
     fireEvent.change(within(sheet).getByLabelText('Reboot delay (seconds)'), { target: { value: '30' } });
     expect(within(sheet).getByText(/It will reboot in 30 seconds/)).toBeInTheDocument();

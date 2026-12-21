@@ -21,7 +21,6 @@
     "Permanently delete 37 readings? This cannot be undone.",
     "Yes, delete",
     "Cancel",
-    "Sends nothing on the mesh",
     "⌘,"
   ],
   "absent": [
