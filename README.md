@@ -10,9 +10,9 @@
 
 **Image** (amd64 and arm64), built by [`fork-image.yml`](.github/workflows/fork-image.yml):
 
-- `ghcr.io/rkoberholtz/meshmonitor:latest`: the newest numbered release.
+- `ghcr.io/rkoberholtz/meshmonitor:latest`: the newest changes on `develop`, rebuilt on every push.
 - `ghcr.io/rkoberholtz/meshmonitor:<version>`, such as `4.18.4-rc1-ui.1`: one release, never replaced. Pin one to choose when you update, and to go back to it if a newer one misbehaves. The [CHANGELOG](CHANGELOG.md) lists each release.
-- `ghcr.io/rkoberholtz/meshmonitor:edge`: the `develop` branch as it stands, for trying changes before a release.
+- `ghcr.io/rkoberholtz/meshmonitor:edge`: the same build as `latest`; a build started by hand from another branch updates only `edge`.
 
 The fork follows upstream's unreleased `main`, and going back to an older release does not undo a database upgrade, so back up your data before you switch or update. The in-app update check is off in this image, because it follows upstream's releases.
 
