@@ -9,34 +9,15 @@
 }
 
 .button {
+  composes: button from '../../patterns/Button.module.css';
   flex: 1 1 0;
   min-width: 0;
-  min-height: 44px;
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 0 10px;
-  border: 1px solid var(--color-surface);
-  border-radius: 10px;
-  background: var(--color-bg-raised);
-  color: var(--color-text);
-  font: inherit;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
 }
 
 .button[aria-pressed='true'] {
   background: var(--color-accent);
   border-color: var(--color-accent);
   color: var(--color-accent-text);
-}
-
-.button:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 1px;
 }
 
 .badge {

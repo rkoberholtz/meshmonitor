@@ -94,9 +94,7 @@ export default function ManageUser(props: ManageUserProps) {
           aria-label={t('users.password_locked')}
           className={styles.switch}
           onClick={props.onTogglePasswordLocked}
-        >
-          <span className={styles.knob} />
-        </button>
+        />
       </Row>
     </>
   );

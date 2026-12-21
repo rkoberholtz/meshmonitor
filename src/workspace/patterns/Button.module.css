@@ -1,0 +1,103 @@
+/*
+ * The one Workspace button (#6365 consistency pass): four kinds and two sizes.
+ * Page modules reuse these with `composes:` so a "Cancel" looks the same
+ * everywhere; a page class adds layout only (margin, width, alignment).
+ *
+ * Secondary is the base: a filled surface with a border. At most one Primary
+ * per screen or dialog; Cancel is always Secondary; Danger is an outline and
+ * the final "Delete…" of a confirm is Danger solid.
+ */
+.button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.button:hover:not(:disabled) {
+  background: var(--ws-hover-control);
+  color: var(--color-text);
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.button > [data-ui-icon],
+.button > svg {
+  flex: none;
+}
+
+.primary {
+  composes: button;
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+.primary:hover:not(:disabled) {
+  border-color: var(--color-accent-hover);
+  background: var(--color-accent-hover);
+  color: var(--on-accent-hover);
+}
+
+.danger {
+  composes: button;
+  border-color: var(--color-error);
+  background: transparent;
+  color: var(--ws-error-text);
+}
+.danger:hover:not(:disabled) {
+  background: var(--color-surface);
+  color: var(--ws-error-text);
+}
+
+.dangerSolid {
+  composes: button;
+  border-color: var(--color-error);
+  background: var(--color-error);
+  color: var(--on-error);
+}
+.dangerSolid:hover:not(:disabled) {
+  background: var(--color-error);
+  color: var(--on-error);
+  filter: brightness(1.08);
+}
+
+.plain {
+  composes: button;
+  border-color: transparent;
+  background: transparent;
+}
+
+.small {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+/* Phones: every button is a 44 px touch target. */
+@media (max-width: 767.98px) {
+  .button,
+  .small {
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 15px;
+  }
+}

@@ -114,7 +114,7 @@
 }
 
 .page[data-phone] .scope {
-  margin: 12px 16px 0;
+  margin: 0 16px;
 }
 
 /* Above a radio page whose config was never read from the radio. */
@@ -142,29 +142,18 @@
 }
 
 /* Phone: the page's own bar, with Back to the list or the group (b-set-p4, 12-22). */
+/* Where the shared PhoneHeader bar sits; it draws its own look. */
 .bar {
   position: sticky;
   top: var(--app-header-height); /* below the status bar / cutout (#6804) */
   z-index: 5;
-  height: 56px;
-  padding: 0 8px;
-  border-bottom: 1px solid var(--color-surface);
-  background: var(--color-bg-raised);
 }
 
-.back {
-  gap: 4px;
-  padding: 0 8px;
-  color: var(--ws-accent-text);
-  font-size: 17px;
-  text-decoration: none;
+.phoneHead {
+  padding-inline: 16px;
 }
 
-.barTitle {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-}
+
 
 .body {
   margin-top: 8px;

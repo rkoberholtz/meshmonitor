@@ -10,6 +10,7 @@ import { expectBoard } from '../../test/boardChecks';
 import { ToastProvider } from '../../../components/ToastContainer';
 import WorkspaceShell from '../../shell/WorkspaceShell';
 import LayoutPage from '../LayoutPage';
+import { phoneHeaderBar } from '../../test/phoneHeader';
 
 function renderPhone() {
   return renderWorkspace(
@@ -33,7 +34,7 @@ describe('s3-layout', () => {
 
   it('heads the page with a back link to You and the desktop note is not shown', async () => {
     renderPhone();
-    const head = (await screen.findByRole('heading', { name: 'Layout' })).closest('header')!;
+    const head = phoneHeaderBar(await screen.findByRole('heading', { name: 'Layout' }));
     expect(within(head).getByRole('link', { name: 'You' })).toHaveAttribute('href', '/you');
     expect(screen.queryByText(/Only you · on every browser/)).toBeNull();
   });

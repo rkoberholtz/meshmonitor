@@ -12,7 +12,6 @@
  * its sheet's state and today's request body. Nothing here transmits on the mesh.
  */
 import { useCallback, useEffect, useId, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import api from '../../../services/api';
 import { logger } from '../../../utils/logger';
@@ -25,7 +24,7 @@ import type { AdminUser, PermissionSource } from '../../../components/users/user
 import { useIsPhone } from '../../shell/useIsPhone';
 import ConfirmSheet from '../../patterns/ConfirmSheet';
 import Sheet from '../../patterns/Sheet';
-import bar from '../../patterns/PhoneBar.module.css';
+import { PhoneHeader } from '../../patterns/PhoneHeader';
 import { useInstallToolBack } from '../../server/serverEntries';
 import StateView from '../../patterns/StateView';
 import ManageUser from './ManageUser';
@@ -61,13 +60,7 @@ function PhoneHead() {
   const { t } = useTranslation();
   const back = useInstallToolBack();
   return (
-    <header className={`${bar.bar} ${styles.phoneHead}`}>
-      <Link to={back.to} className={`${bar.back} ${styles.back}`}>
-        <UiIcon name="back" size={20} />
-        <span className={bar.label}>{back.label}</span>
-      </Link>
-      <h1 className={`${bar.title} ${styles.phoneTitle}`}>{t('users.title')}</h1>
-    </header>
+    <PhoneHeader className={styles.phoneHead} back={{ to: back.to, label: back.label }} title={t('users.title')} />
   );
 }
 

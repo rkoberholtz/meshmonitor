@@ -176,8 +176,9 @@ export default function LoraCategory({ target }: CategoryProps) {
     >
       <SettingToggle checked={s.overrideDutyCycle} onChange={s.setOverrideDutyCycle} />
     </SettingRow>,
-    <SettingRow key="paFanDisabled" id="lora.paFanDisabled" label={t('lora_config.pa_fan_disabled')} help={t('lora_config.pa_fan_disabled_description')} was={was('paFanDisabled')}>
-      <SettingToggle checked={s.paFanDisabled} onChange={s.setPaFanDisabled} />
+    <SettingRow key="paFanDisabled" id="lora.paFanDisabled" label={t('workspace.settings.lora.pa_fan')} help={t('workspace.settings.lora.pa_fan_description')} was={was('paFanDisabled')}>
+      {/* Shown positively (INVERTED_KEYS): on is the fan running. */}
+      <SettingToggle checked={!s.paFanDisabled} onChange={(v) => s.setPaFanDisabled(!v)} />
     </SettingRow>,
     // The phone board moves Ignore MQTT out of Transmit (b-set-p2).
     ...(isPhone ? [ignoreMqtt] : []),

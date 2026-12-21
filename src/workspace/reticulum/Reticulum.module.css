@@ -110,9 +110,6 @@
 }
 
 /* Buttons. */
-.button,
-.plainButton,
-.primary,
 .iconButton,
 .segmentButton {
   min-height: 36px;
@@ -127,25 +124,14 @@
   cursor: pointer;
   white-space: nowrap;
 }
-
-.button {
-  border: 1px solid var(--color-border);
-  background: transparent;
-  color: var(--color-text);
-}
-
 .plainButton {
-  border: 0;
-  background: transparent;
-  color: var(--ws-accent-text);
-  font-weight: 600;
+  composes: plain from '../patterns/Button.module.css';
 }
-
+.button {
+  composes: button from '../patterns/Button.module.css';
+}
 .primary {
-  border: 0;
-  background: var(--color-accent);
-  color: var(--color-accent-text);
-  font-weight: 600;
+  composes: primary from '../patterns/Button.module.css';
 }
 
 .iconButton {
@@ -157,23 +143,16 @@
   color: var(--color-text-subtle);
 }
 
-.button:hover,
 .iconButton:hover {
   background: var(--ws-hover-control);
   color: var(--color-text);
 }
 
-.button:disabled,
-.plainButton:disabled,
-.primary:disabled,
 .iconButton:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-.button:focus-visible,
-.plainButton:focus-visible,
-.primary:focus-visible,
 .iconButton:focus-visible,
 .segmentButton:focus-visible,
 .segment:focus-visible,

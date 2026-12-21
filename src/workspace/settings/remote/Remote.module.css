@@ -250,39 +250,13 @@
   flex-basis: 100%;
 }
 
-.primary,
-.button {
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 0 16px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--color-text);
-  font: inherit;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
 .primary {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-accent-text);
+  composes: primary from '../../patterns/Button.module.css';
+}
+.button {
+  composes: button from '../../patterns/Button.module.css';
 }
 
-.primary:disabled,
-.button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.primary:focus-visible,
-.button:focus-visible,
 .more:focus-visible,
 .actionRow:focus-visible {
   outline: 2px solid var(--color-accent);

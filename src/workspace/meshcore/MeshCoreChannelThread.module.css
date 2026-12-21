@@ -1,6 +1,6 @@
 /* A MeshCore channel's per-message parts (8-01, 8-19): Sent as, Route details, the heard-by box. */
 .plain {
-  border-color: transparent;
+  composes: plain from '../patterns/Button.module.css';
 }
 
 .scopeRow {

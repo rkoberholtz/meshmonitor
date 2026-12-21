@@ -1,0 +1,135 @@
+/*
+ * The one phone page header (#6365 consistency pass).
+ * Large: a 52 px bar (Back with the parent's name, actions) and the page's
+ * 24 px heading under it; once the heading scrolls under the bar, the title
+ * (17 px) takes the parent's place. Compact: an 18 px title and one subtitle
+ * line inside the bar, for conversations, the map and live packets.
+ * A page's own class on the bar sets only where it sits (sticky, margins).
+ */
+.bar {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 52px;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--color-surface);
+  background: var(--color-bg-raised);
+}
+.bar[data-form='compact'] {
+  min-height: 60px;
+}
+
+.back {
+  box-sizing: border-box;
+  flex: 0 1 auto;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 8px 0 4px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ws-accent-text);
+  font: inherit;
+  font-size: 17px;
+  text-decoration: none;
+  cursor: pointer;
+  overflow: hidden;
+}
+.back > [data-ui-icon] {
+  flex: none;
+}
+.back:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+.parent {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+/* The name stays the link's accessible name but is not drawn when it does not
+   fit, or while the title holds the bar. */
+.back[data-fits='false'] .parent,
+.bar[data-stuck] .parent {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.barTitle {
+  display: none;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 17px;
+  font-weight: 600;
+}
+.bar[data-stuck] .barTitle {
+  display: block;
+}
+.spacer {
+  flex: 1 1 0;
+}
+.bar[data-stuck] .spacer {
+  display: none;
+}
+
+.end {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 44px;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 0 10px;
+}
+.title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.compactText {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 8px;
+}
+.compactTitle {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 18px;
+  font-weight: 700;
+}
+.compactSubtitle {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}

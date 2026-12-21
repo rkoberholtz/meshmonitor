@@ -41,7 +41,7 @@
 
 .page[data-phone] .title {
   flex: 1;
-  font-size: 20px;
+  font-size: 18px;
   text-align: center;
 }
 
@@ -54,7 +54,6 @@
   color: var(--color-text-subtle);
 }
 
-.button,
 .iconButton,
 .chip {
   box-sizing: border-box;
@@ -70,11 +69,8 @@
   white-space: nowrap;
   cursor: pointer;
 }
-
 .button {
-  min-height: 36px;
-  padding: 0 14px;
-  border-radius: 10px;
+  composes: button from '../patterns/Button.module.css';
 }
 
 .iconButton {
@@ -116,7 +112,6 @@
   font-size: 0.9em;
 }
 
-.button:focus-visible,
 .iconButton:focus-visible,
 .chip:focus-visible,
 .sort:focus-visible,

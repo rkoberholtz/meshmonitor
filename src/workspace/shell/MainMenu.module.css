@@ -260,13 +260,11 @@
   color: var(--color-text-muted);
 }
 
-
 /* The devices on the Overview, as the switcher lists them. */
 .device {
   gap: 8px;
   padding: 4px 4px 4px 6px;
 }
-
 
 .deviceText {
   flex: 1;

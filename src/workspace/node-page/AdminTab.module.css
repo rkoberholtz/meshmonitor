@@ -77,29 +77,11 @@
 }
 
 .primary {
-  min-height: 36px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--color-accent);
-  color: var(--color-accent-text);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
+  composes: primary from '../patterns/Button.module.css';
 }
 
 .admin[data-phone] .primary {
   min-height: 44px;
-}
-
-.primary:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.primary:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
 }
 
 .readOnly {

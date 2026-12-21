@@ -44,7 +44,6 @@
   color: var(--color-text-subtle);
 }
 
-.button,
 .filter {
   height: 36px;
   box-sizing: border-box;
@@ -61,17 +60,10 @@
   font-weight: 600;
   cursor: pointer;
 }
-
-.button:hover:not(:disabled) {
-  background: var(--ws-hover);
+.button {
+  composes: button from '../patterns/Button.module.css';
 }
 
-.button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.button:focus-visible,
 .select:focus-visible {
   outline: 2px solid var(--color-accent);
 }
@@ -311,26 +303,7 @@
 /* Phone bar: layout from patterns/PhoneBar. */
 .phoneHead {
   flex: none;
-  min-height: 56px;
   margin: 0 -12px;
-  padding: 0 4px;
-  border-bottom: 1px solid var(--color-surface);
-  background: var(--color-bg-sunken);
-}
-
-.back {
-  gap: 6px;
-  padding: 0 8px;
-  border-radius: 10px;
-  color: var(--ws-accent-text);
-  font-size: 17px;
-  text-decoration: none;
-}
-
-.phoneTitle {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
 }
 
 .iconLink {
@@ -344,7 +317,6 @@
   color: var(--color-text);
 }
 
-.back:focus-visible,
 .iconLink:focus-visible {
   outline: 2px solid var(--color-accent);
 }

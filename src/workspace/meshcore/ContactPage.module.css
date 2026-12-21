@@ -102,30 +102,11 @@ button.segment {
 }
 
 .button {
-  min-height: 36px;
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 0 16px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--color-text);
-  font: inherit;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
+  composes: button from '../patterns/Button.module.css';
 }
 
 .button[data-quiet] {
   border-color: transparent;
-}
-
-.button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
 }
 
 .link {
@@ -305,13 +286,6 @@ button.segment {
   gap: 2px;
 }
 
-.switch {
-  width: 44px;
-  height: 24px;
-  flex: none;
-  accent-color: var(--color-accent);
-}
-
 .historyRow {
   display: flex;
   flex-direction: column;
@@ -349,4 +323,8 @@ button.segment {
 
 .stack[data-phone] .pair {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.switch {
+  composes: switch from '../patterns/Switch.module.css';
 }

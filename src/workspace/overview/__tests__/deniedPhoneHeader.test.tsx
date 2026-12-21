@@ -8,6 +8,7 @@ import type { ReactNode } from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import { renderUsers } from './renderUsers';
+import { phoneHeaderBar } from '../../test/phoneHeader';
 
 vi.mock('../../../contexts/WebSocketContext', async (orig) => ({
   ...(await orig<object>()),
@@ -20,14 +21,14 @@ describe('phone header on a denied page', () => {
   it('Users: the denial sits under a header with Back to Overview', async () => {
     renderUsers('/overview/users', { phone: true, permissions: NOBODY });
     expect(await screen.findByText('Access denied. Admin privileges required.', {}, { timeout: 5000 })).toBeInTheDocument();
-    const header = screen.getByRole('heading', { name: 'Users' }).closest('header') as HTMLElement;
+    const header = phoneHeaderBar(screen.getByRole('heading', { name: 'Users' }));
     expect(within(header).getByRole('link', { name: /Overview/ })).toHaveAttribute('href', '/overview');
   });
 
   it('Audit log: the denial sits under a header with Back to Overview', async () => {
     renderUsers('/overview/audit', { phone: true, permissions: NOBODY });
     expect(await screen.findByText('You do not have permission to view audit logs.', {}, { timeout: 5000 })).toBeInTheDocument();
-    const header = screen.getByRole('heading', { name: 'Audit Log' }).closest('header') as HTMLElement;
+    const header = phoneHeaderBar(screen.getByRole('heading', { name: 'Audit Log' }));
     expect(within(header).getByRole('link', { name: /Overview/ })).toHaveAttribute('href', '/overview');
   });
 

@@ -66,24 +66,7 @@
 }
 
 .button {
-  box-sizing: border-box;
-  min-height: 36px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  background: none;
-  color: var(--color-text);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.button:hover:not(:disabled) {
-  background: var(--ws-hover);
+  composes: button from '../patterns/Button.module.css';
 }
 
 .button[aria-pressed='true'] {
@@ -95,12 +78,6 @@
   color: var(--ws-danger-text);
 }
 
-.button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.button:focus-visible,
 .textLink:focus-visible,
 .iconButton:focus-visible {
   outline: 2px solid var(--color-accent);
@@ -170,7 +147,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 20px;
+  font-size: 18px;
 }
 
 .iconButton,

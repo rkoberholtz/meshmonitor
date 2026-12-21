@@ -136,35 +136,20 @@
   gap: 8px;
 }
 
-.primary,
-.button,
-.plain,
-.danger,
-.dangerSolid {
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 14px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--color-text);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
 .primary {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-accent-text);
+  composes: primary from '../../patterns/Button.module.css';
 }
-
+.button {
+  composes: button from '../../patterns/Button.module.css';
+}
 .plain {
-  border-color: transparent;
+  composes: plain from '../../patterns/Button.module.css';
+}
+.danger {
+  composes: danger from '../../patterns/Button.module.css';
+}
+.dangerSolid {
+  composes: dangerSolid from '../../patterns/Button.module.css';
 }
 
 .button[data-active] {
@@ -173,22 +158,6 @@
   color: var(--color-accent-text);
 }
 
-.danger {
-  border-color: var(--color-error);
-  color: var(--ws-error-text);
-}
-
-.dangerSolid {
-  border-color: var(--color-error);
-  background: var(--color-error);
-  color: var(--on-error);
-}
-
-.primary:disabled,
-.button:disabled,
-.plain:disabled,
-.danger:disabled,
-.dangerSolid:disabled,
 .segment:disabled,
 .icon:disabled,
 .value:disabled {
@@ -196,11 +165,6 @@
   cursor: not-allowed;
 }
 
-.primary:focus-visible,
-.button:focus-visible,
-.plain:focus-visible,
-.danger:focus-visible,
-.dangerSolid:focus-visible,
 .segment:focus-visible,
 .icon:focus-visible,
 .value:focus-visible,
@@ -278,12 +242,6 @@
 
 .select {
   width: auto;
-}
-
-.switch {
-  width: 44px;
-  height: 24px;
-  accent-color: var(--color-accent);
 }
 
 .map {
@@ -752,4 +710,8 @@
 
 .page[data-phone] .console :where(button, input, select) {
   min-height: 44px;
+}
+
+.switch {
+  composes: switch from '../../patterns/Switch.module.css';
 }

@@ -50,21 +50,11 @@
 }
 
 .textButton {
+  composes: plain from '../patterns/Button.module.css';
   flex: none;
-  min-height: 36px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--color-text);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
 }
 
 .iconButton:hover,
-.textButton:hover,
 .bell:hover {
   background: var(--ws-hover-control);
   color: var(--color-text);
@@ -72,7 +62,6 @@
 
 .device:focus-visible,
 .iconButton:focus-visible,
-.textButton:focus-visible,
 .bell:focus-visible,
 .loadMore:focus-visible,
 .emptyLink:focus-visible {

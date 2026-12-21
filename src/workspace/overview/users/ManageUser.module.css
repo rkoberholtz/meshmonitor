@@ -107,67 +107,15 @@
   color: var(--on-success);
 }
 
-.button,
-.danger {
+.button {
+  composes: button from '../../patterns/Button.module.css';
   flex: none;
-  min-height: 36px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  background: none;
-  color: var(--color-text);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
 }
-
 .danger {
-  border-color: var(--color-error);
-  color: var(--ws-error-text);
-}
-
-.button:disabled,
-.danger:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.switch {
+  composes: danger from '../../patterns/Button.module.css';
   flex: none;
-  width: 52px;
-  height: 30px;
-  padding: 3px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--color-surface);
-  cursor: pointer;
 }
 
-.knob {
-  display: block;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--color-text);
-  transition: transform 0.15s;
-}
-
-.switch[aria-checked='true'] {
-  background: var(--color-accent);
-}
-
-.switch[aria-checked='true'] .knob {
-  transform: translateX(22px);
-  background: var(--color-accent-text);
-}
-
-.button:focus-visible,
-.danger:focus-visible,
-.switch:focus-visible,
 .navRow:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
@@ -225,4 +173,8 @@
 .navValue {
   font-size: 14px;
   color: var(--color-text-subtle);
+}
+
+.switch {
+  composes: switch from '../../patterns/Switch.module.css';
 }

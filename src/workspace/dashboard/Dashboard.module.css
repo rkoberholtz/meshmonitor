@@ -37,40 +37,15 @@
 }
 
 /* Header controls */
-.button,
 .textButton {
-  box-sizing: border-box;
-  min-height: 36px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 0 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  background: var(--color-bg-raised);
-  color: var(--color-text);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
+  composes: plain from '../patterns/Button.module.css';
 }
-
-.button:disabled,
-.textButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.button {
+  composes: button from '../patterns/Button.module.css';
 }
 
 .primary {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-accent-text);
-}
-
-.textButton {
-  border-color: transparent;
-  background: none;
-  color: var(--ws-accent-text);
+  composes: primary from '../patterns/Button.module.css';
 }
 
 .page[data-phone] .button,

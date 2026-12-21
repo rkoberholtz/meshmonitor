@@ -560,24 +560,7 @@
 }
 
 .dangerButton {
-  min-height: 44px;
-  border: 1px solid var(--color-error);
-  border-radius: 12px;
-  background: none;
-  color: var(--ws-error-text);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.dangerButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.dangerButton:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+  composes: danger from '../patterns/Button.module.css';
 }
 
 .bullets {

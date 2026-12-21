@@ -81,7 +81,7 @@ const mb = (k: string, d: string): L => [`meshbeacon_config.${k}`, d];
 const CASES: Case[] = [
   {
     path: 'device/device', section: 'device',
-    labels: p('device_config', ['device_role', 'node_info_broadcast', 'timezone', 'rebroadcast_mode', 'buzzer_mode', 'double_tap_as_button', 'disable_triple_click', 'led_heartbeat_disabled', 'button_gpio', 'buzzer_gpio']),
+    labels: [...p('device_config', ['device_role', 'node_info_broadcast', 'timezone', 'rebroadcast_mode', 'buzzer_mode', 'double_tap_as_button', 'button_gpio', 'buzzer_gpio']), 'workspace.settings.device.triple_click', 'workspace.settings.device.led_heartbeat'],
     change: { label: 'device_config.rebroadcast_mode', value: '2' },
   },
   {

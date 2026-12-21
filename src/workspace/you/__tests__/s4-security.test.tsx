@@ -9,6 +9,7 @@ import { screen, within } from '@testing-library/react';
 import { expectBoard } from '../../test/boardChecks';
 import SecurityPage from '../SecurityPage';
 import { renderAccount } from './accountHarness';
+import { phoneHeaderBar } from '../../test/phoneHeader';
 
 describe('s4-security', () => {
   it('s4-security shows the board', async () => {
@@ -20,7 +21,7 @@ describe('s4-security', () => {
 
   it('leads back to You and on to Change Password', async () => {
     renderAccount(<SecurityPage />, '/you/security', { phone: true });
-    const head = (await screen.findByRole('heading', { level: 1, name: 'Sign-in & security' })).parentElement!;
+    const head = phoneHeaderBar(await screen.findByRole('heading', { level: 1, name: 'Sign-in & security' }));
     expect(within(head).getByRole('link', { name: 'You' })).toHaveAttribute('href', '/you');
     expect(await screen.findByRole('link', { name: /Change Password/ })).toHaveAttribute('href', '/you/password');
     expect(screen.queryByRole('complementary')).toBeNull();

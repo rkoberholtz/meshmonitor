@@ -209,21 +209,7 @@
 }
 
 .btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 36px;
-  box-sizing: border-box;
-  padding: 0 14px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 8px;
-  background: none;
-  color: var(--color-text);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
+  composes: button from '../patterns/Button.module.css';
 }
 
 .card > .btn,
@@ -238,12 +224,6 @@
   color: var(--color-accent-text);
 }
 
-.btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.btn:focus-visible,
 .link:focus-visible,
 .footerLink:focus-visible {
   outline: 2px solid var(--color-accent);
