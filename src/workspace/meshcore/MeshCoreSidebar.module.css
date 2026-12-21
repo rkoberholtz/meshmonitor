@@ -209,3 +209,13 @@
 .meta + .dot {
   margin-left: 0;
 }
+
+/* Under its entry in the main menu, where the entry is its heading. */
+.lists[data-variant='menu'] .section {
+  margin: 0;
+}
+
+/* ListPane's fold button sits right after the heading's ⋯, not halfway to it. */
+.heading .headingMenu ~ * {
+  margin-left: 4px;
+}

@@ -35,6 +35,8 @@ function renderMenu(route: string, { prefs = { 'workspace.navigation': 'menu' },
 }
 
 const menu = () => screen.findByRole('navigation', { name: 'Main' });
+/** Lists in a column beside the menu (useListPlacement); the default is under their entry, in menuLists.test. */
+const COLUMN = { 'workspace.navigation': 'menu', 'workspace.lists': 'column' };
 const rail = () => screen.queryByRole('navigation', { name: 'Devices' });
 
 beforeEach(() => localStorage.clear());
@@ -64,7 +66,7 @@ describe('the labelled main menu', () => {
     ['channel/0', 'Channels'],
     ['dms', 'Messages'],
   ])('opens the list beside %s and keeps its entry current', async (page, title) => {
-    renderMenu(`${G2}/${page}`);
+    renderMenu(`${G2}/${page}`, { prefs: COLUMN });
     expect(await screen.findByRole('complementary', { name: title })).toBeInTheDocument();
     expect(within(await menu()).getByRole('link', { name: new RegExp(`^${title}`) })).toHaveAttribute('aria-current', 'page');
   });
@@ -282,7 +284,7 @@ describe('a MeshCore device’s menu', () => {
     ['channel/1', 'Channels', 'athens', 'Athens Room'],
     ['room/7c22aa01', 'Rooms', 'Athens Room', 'athens'],
   ])('%s has its list beside it, and only that one', async (page, title, has, hasNot) => {
-    renderMc(page);
+    renderMc(page, { prefs: COLUMN });
     // Asked again each time: the rows are drawn anew when the live data replaces the first answer.
     const pane = () => screen.getByRole('complementary', { name: title });
     await waitFor(() => expect(within(pane()).getByRole('link', { name: new RegExp(has) })).toBeInTheDocument(), { timeout: 8000 });

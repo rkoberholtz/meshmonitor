@@ -29,9 +29,11 @@ interface ChannelListProps {
   onNavigate?: () => void;
   /** Phone rows (52 px, board c-home-e1) on the device Home. */
   large?: boolean;
+  /** Names the list: set where it sits in the main menu, under its entry. */
+  label?: string;
 }
 
-export default function ChannelList({ sourceId, sourceType, onNavigate, large }: ChannelListProps) {
+export default function ChannelList({ sourceId, sourceType, onNavigate, large, label }: ChannelListProps) {
   const { t } = useTranslation();
   const { hasPermission } = useAuth();
   // The page's poll cache, read without fetching.
@@ -59,7 +61,7 @@ export default function ChannelList({ sourceId, sourceType, onNavigate, large }:
   );
 
   return (
-    <ul className={styles.list}>
+    <ul className={styles.list} aria-label={label}>
       {ids.map((id) => {
         const count = unread?.channels[id] ?? 0;
         const name = channelLabel(t, poll?.channels?.find((c) => c.id === id), id, entries);
