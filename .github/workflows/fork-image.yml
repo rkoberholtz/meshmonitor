@@ -4,14 +4,18 @@ name: Fork image
 # on a GitHub release, which also starts the desktop, LXC and bridge builds, so
 # the fork publishes from its own tags instead and leaves that file untouched.
 #
+#   push to develop (or Run workflow on develop)
+#     -> ghcr.io/<owner>/<repo>:edge and :latest, the newest committed changes
+#   Run workflow (another branch) -> ghcr.io/<owner>/<repo>:edge only, for trying a build
 #   git tag fork-v4.18.4-ui.1 && git push origin fork-v4.18.4-ui.1
-#     -> ghcr.io/<owner>/<repo>:4.18.4-ui.1 and :latest
-#   Run workflow (any branch) -> ghcr.io/<owner>/<repo>:edge, for trying a build
+#     -> ghcr.io/<owner>/<repo>:4.18.4-ui.1, a fixed version to pin or go back to
 #
-# A version tag is never replaced: publish a new version instead.
+# A version tag is never replaced: publish a new version instead. A version
+# tag does not move :latest, which follows develop.
 
 on:
   push:
+    branches: [develop]
     tags: ['fork-v*']
   workflow_dispatch:
 
@@ -36,7 +40,7 @@ jobs:
     outputs:
       image: ${{ steps.meta.outputs.image }}
       version: ${{ steps.meta.outputs.version }}
-      release: ${{ steps.meta.outputs.release }}
+      latest: ${{ steps.meta.outputs.latest }}
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
@@ -56,7 +60,7 @@ jobs:
           IMAGE="$REGISTRY/$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             case "$GITHUB_REF_NAME" in
-              fork-v*) VERSION="${GITHUB_REF_NAME#fork-v}"; RELEASE=true ;;
+              fork-v*) VERSION="${GITHUB_REF_NAME#fork-v}" ;;
               *) echo "::error::Only fork-v* tags are published"; exit 1 ;;
             esac
             if ! grep -qF "## [$VERSION]" CHANGELOG.md; then
@@ -67,12 +71,14 @@ jobs:
             fi
           else
             VERSION=edge
-            RELEASE=false
           fi
+          # :latest follows develop, as :edge does; a version tag leaves it alone.
+          LATEST=false
+          if [ "$GITHUB_REF" = "refs/heads/develop" ]; then LATEST=true; fi
           {
             echo "image=$IMAGE"
             echo "version=$VERSION"
-            echo "release=$RELEASE"
+            echo "latest=$LATEST"
           } >> "$GITHUB_OUTPUT"
 
   # Each platform builds on its own native runner; upstream's QEMU build of
@@ -167,8 +173,8 @@ jobs:
         env:
           IMAGE: ${{ needs.meta.outputs.image }}
           VERSION: ${{ needs.meta.outputs.version }}
-          RELEASE: ${{ needs.meta.outputs.release }}
+          LATEST: ${{ needs.meta.outputs.latest }}
         run: |
           TAGS=(-t "$IMAGE:$VERSION")
-          if [ "$RELEASE" = "true" ]; then TAGS+=(-t "$IMAGE:latest"); fi
+          if [ "$LATEST" = "true" ]; then TAGS+=(-t "$IMAGE:latest"); fi
           docker buildx imagetools create "${TAGS[@]}" "$IMAGE:$VERSION-amd64" "$IMAGE:$VERSION-arm64"
