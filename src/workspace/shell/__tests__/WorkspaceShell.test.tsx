@@ -145,9 +145,9 @@ describe('DeviceSidebar', () => {
     expect(within(side).getByText('Connected · !a1b2c300')).toBeInTheDocument();
     const links = within(side).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')]);
     expect(links).toEqual([
+      ['Dashboard', '/source/src-g2/dashboard'],
       ['Map', '/source/src-g2/map'],
       ['Nodes12 online', '/source/src-g2/nodes'],
-      ['Dashboard', '/source/src-g2/dashboard'],
       ['Automation', '/source/src-g2/automation'],
       ['Device Configuration', '/source/src-g2/settings'],
       // More tools… is a closed group here (Task 8.5): Info, Packet Monitor and Security inside.

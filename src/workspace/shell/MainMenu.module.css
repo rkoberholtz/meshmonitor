@@ -12,15 +12,6 @@
   z-index: 20;
 }
 
-.overview {
-  flex: none;
-  margin: 0 12px 8px;
-}
-
-.menu[data-slim] .overview {
-  margin: 0 6px 4px;
-}
-
 .switcher {
   flex: none;
   display: flex;

@@ -139,9 +139,9 @@ export default function DeviceSidebar({ mode, source, onNavigate, onSearch, onFo
   // Device mode.
   const active = source.live?.activeNodeCount;
   const tools: Array<Row & { key: string }> = [
+    { key: 'dashboard', to: '', label: t('nav.dashboard'), icon: 'dashboard' },
     { key: 'map', to: '', label: mapNav(t).label, icon: 'map' },
     { key: 'nodes', to: '', label: t('nodes.title'), icon: 'radioSignal', count: active !== undefined ? t('workspace.shell.online_count', { count: active }) : undefined, alsoOn: '/source/:sourceId/node/*' },
-    { key: 'dashboard', to: '', label: t('nav.dashboard'), icon: 'dashboard' },
     { key: 'automation', to: '', label: t('nav.automation'), icon: 'bot' },
     { key: 'config', to: '', label: deviceConfigurationNav(t).label, icon: 'configuration' },
     { key: 'tools', to: '', label: t('workspace.shell.more_tools'), icon: 'activity' },

@@ -56,6 +56,22 @@ describe('the labelled main menu', () => {
     expect(screen.queryByRole('complementary')).toBeNull();
   });
 
+  it.each([`${G2}/nodes`, '/overview'])('puts Overview at the foot, just above Global Settings (%s)', async (route) => {
+    renderMenu(route);
+    const nav = await menu();
+    const links = within(nav).getAllByRole('link');
+    const at = links.findIndex((a) => a.textContent === 'Overview');
+    expect(links[at + 1]).toHaveAccessibleName('Global Settings');
+    // Nothing comes before the device switcher.
+    expect(nav.firstElementChild).toBe(within(nav).getByRole('button', { name: /switch device/ }));
+  });
+
+  it('puts Dashboard at the top of a device’s Monitor list', async () => {
+    renderMenu(`${G2}/nodes`);
+    const pages = within(await menu()).getByRole('list', { name: 'Monitor' });
+    expect(within(pages).getAllByRole('link')[0]).toHaveTextContent(/^Dashboard/);
+  });
+
   it('counts unread channels and messages on their own rows', async () => {
     renderMenu(`${G2}/nodes`);
     expect(await within(await menu()).findByRole('link', { name: 'Channels, 2 unread' })).toBeInTheDocument();
@@ -91,7 +107,7 @@ describe('the labelled main menu', () => {
     expect(button).toHaveAccessibleName('All devices, switch device');
     const pages = within(nav).getByRole('list', { name: 'Monitor' });
     // The most used first, then the rest by name, with nothing folded under More.
-    expect(within(pages).getAllByRole('link').map((a) => a.textContent).slice(0, 5)).toEqual(['Map', 'Messages', 'Telemetry', 'Packets', 'Dashboard']);
+    expect(within(pages).getAllByRole('link').map((a) => a.textContent).slice(0, 5)).toEqual(['Dashboard', 'Map', 'Messages', 'Telemetry', 'Packets']);
     expect(within(pages).getAllByRole('link').length).toBeGreaterThan(5);
     expect(within(pages).getByRole('link', { name: 'Map' })).toHaveAttribute('aria-current', 'page');
     expect(within(pages).queryByRole('button', { name: 'More' })).toBeNull();
@@ -165,12 +181,12 @@ describe('the labelled main menu', () => {
     expect(within(list).getAllByRole('link').map((a) => a.textContent)).toEqual(['Automation Engine']);
   });
 
-  it('opens the device list at its own side, devices only, with the Overview above it in the menu', async () => {
+  it('opens the device list at its own side, devices only, with the Overview below it in the menu', async () => {
     renderMenu(`${G2}/nodes`);
     const overview = within(await menu()).getByRole('link', { name: 'Overview' });
     const button = within(await menu()).getByRole('button', { name: /switch device/ });
     expect(overview).toHaveAttribute('href', '/overview');
-    expect(overview.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(overview.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
     fireEvent.click(button);
     const list = await screen.findByRole('dialog', { name: 'Devices' });
     expect(list).toHaveAttribute('data-side', 'left');
@@ -275,6 +291,8 @@ describe('a MeshCore device’s menu', () => {
     expect(within(nav).getByRole('heading', { name: 'Monitor' })).toBeInTheDocument();
     expect(within(nav).getByRole('heading', { name: 'Configure' })).toBeInTheDocument();
     expect(names(nav)).toEqual(expect.arrayContaining(['Map', 'Nodes', 'Channels', 'Rooms', 'Messages', 'Dashboard', 'Info', 'Packet Monitor', 'Device Configuration', 'Automation', 'Notifications', 'Security']));
+    const pages = within(nav).getByRole('list', { name: 'Monitor' });
+    expect(within(pages).getAllByRole('link')[0]).toHaveTextContent(/^Dashboard/);
     // Settings are a row, so there is no gear; nothing hides under More tools….
     expect(within(nav).queryByRole('link', { name: 'Settings' })).toBeNull();
     expect(within(nav).queryByRole('button', { name: 'More tools…' })).toBeNull();

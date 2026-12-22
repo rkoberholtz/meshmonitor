@@ -125,17 +125,6 @@ export default function MainMenu({ sources, source, openId, onSearch, slim = nul
     <SlimContext.Provider value={slim}>
     <ListsContext.Provider value={lists}>
     <nav className={styles.menu} data-slim={slim ? '' : undefined} aria-label={t('workspace.menu.label')}>
-      {/* Above the device: it spans them all. Without one, the pages below are the Overview's own. */}
-      {(source || overview) && (
-        <Link
-          to="/overview"
-          className={`${slim ? styles.slimRow : frame.row} ${styles.overview} ${all ? styles.overviewOn : ''}`}
-          aria-current={all ? 'true' : undefined}
-        >
-          <UiIcon name="globe" size={slim ? 20 : 18} />
-          <span className={slim ? styles.slimLabel : frame.label}>{t('workspace.shell.overview')}</span>
-        </Link>
-      )}
       <button
         type="button"
         className={styles.switcher}
@@ -172,7 +161,7 @@ export default function MainMenu({ sources, source, openId, onSearch, slim = nul
         {source ? <DeviceItems key={source.id} source={source} /> : <OverviewItems />}
         {all && !slim && <OverviewDevices sources={sources} />}
       </div>
-      <Account />
+      <Account overview={source || overview ? { on: all } : null} />
     </nav>
     </ListsContext.Provider>
     </SlimContext.Provider>
@@ -206,11 +195,11 @@ function DeviceItems({ source }: { source: WorkspaceSource }) {
         title={t('workspace.menu.monitor')}
         pathname={pathname}
         items={[
+          { key: 'dashboard', to: tab('dashboard'), label: t('nav.dashboard'), icon: 'dashboard' },
           { key: 'map', to: tab('map'), label: mapNav(t).label, icon: 'map' },
           { key: 'nodes', to: tab('nodes'), label: t('nodes.title'), icon: 'radioSignal', alsoOn: [at('node/*')] },
           { key: 'channels', to: tab('channels'), label: t('channels.title'), icon: 'channels', unread: sum(unread?.channels), alsoOn: [at('channel/*')], list: true, sub: <MenuList kind="channels" source={source} /> },
           { key: 'dms', to: tab('dms'), label: t('workspace.menu.messages'), icon: 'messages', unread: sum(unread?.directMessages), alsoOn: [at('dm/*')], list: true, sub: <MenuList kind="dms" source={source} /> },
-          { key: 'dashboard', to: tab('dashboard'), label: t('nav.dashboard'), icon: 'dashboard' },
           ...toolItems.filter((i) => i.key !== 'security'),
         ]}
       />
@@ -258,12 +247,12 @@ function MeshCoreItems({ source }: { source: WorkspaceSource }) {
         title={t('workspace.menu.monitor')}
         pathname={pathname}
         items={[
+          { key: 'dashboard', to: tab('dashboard'), label: t('nav.dashboard'), icon: 'dashboard' },
           { key: 'map', to: tab('map'), label: mapNav(t).label, icon: 'map' },
           { key: 'nodes', to: tab('nodes'), label: t('nodes.title'), icon: 'radioSignal', alsoOn: at('node/*') },
           { key: 'channels', to: channel === undefined ? tab('channels') : view('channels', `channel/${channel}`), label: t('channels.title'), icon: 'channels', unread: lists.unreadChannels.size, alsoOn: at('channels', 'channel/*'), list: channel !== undefined, sub: <MenuList kind="channels" source={source} /> },
           { key: 'rooms', to: room === undefined ? view('rooms') : view('rooms', `room/${encodeURIComponent(room)}`), label: t('meshcore.nav.rooms', 'Rooms'), icon: 'users', unread: lists.unread.unreadRooms.size, alsoOn: at('rooms', 'room/*'), list: room !== undefined, sub: <MenuList kind="rooms" source={source} /> },
           { key: 'dms', to: tab('dms'), label: t('workspace.menu.messages'), icon: 'messages', unread: lists.unreadDms.size, alsoOn: at('dm/*'), sub: <MenuList kind="dms" source={source} /> },
-          { key: 'dashboard', to: tab('dashboard'), label: t('nav.dashboard'), icon: 'dashboard' },
           { key: 'info', to: view('info'), label: t('nav.info'), icon: 'info' },
           { key: 'packets', to: view('packets'), label: t('nav.packet_monitor'), icon: 'list' },
         ]}
@@ -284,7 +273,7 @@ function MeshCoreItems({ source }: { source: WorkspaceSource }) {
 }
 
 /** The all-devices pages, by name: these first, then the rest. */
-const MONITOR = ['map', 'messages', 'telemetry', 'packets', 'dashboard'];
+const MONITOR = ['dashboard', 'map', 'messages', 'telemetry', 'packets'];
 
 function OverviewItems() {
   const { t } = useTranslation();
@@ -496,8 +485,11 @@ export function Badge({ count }: { count: number }) {
   return <span className={styles.badge} aria-hidden="true">{count > 99 ? '99+' : count}</span>;
 }
 
-/** The viewer's account (or Login) and, for whoever can open something there, Global Settings. */
-export function Account() {
+/**
+ * The menu's foot: what spans every device. The Overview (when the menu offers it),
+ * Global Settings for whoever can open something there, then the viewer's account (or Login).
+ */
+export function Account({ overview = null }: { overview?: { on: boolean } | null }) {
   const { t } = useTranslation();
   const { authStatus } = useAuth();
   const [loginOpen, setLoginOpen] = useState(false);
@@ -517,6 +509,16 @@ export function Account() {
   });
   return (
     <div className={styles.foot}>
+      {overview && (
+        <Link
+          to="/overview"
+          className={`${row} ${overview.on ? styles.overviewOn : ''}`}
+          aria-current={overview.on ? 'true' : undefined}
+        >
+          <UiIcon name="globe" size={slim ? 20 : 18} />
+          <span className={label}>{t('workspace.shell.overview')}</span>
+        </Link>
+      )}
       {(user?.isAdmin || install.length > 0) && (
         <Link {...link('/server', !!matchPath('/server/*', pathname) || isInstallToolPath(pathname))}>
           <UiIcon name={settings.icon} size={slim ? 20 : 18} />
