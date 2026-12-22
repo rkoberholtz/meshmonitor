@@ -6,10 +6,13 @@
  *   (Review Focus 2). The server's list is not filtered by permission.
  * - Enabled sources first, in API order (Server › Devices order); disabled ones
  *   after them, marked `disabled`, for the callers that list them.
- * - `unread`: DMs from `/unread-by-source`, plus the open device's channel
- *   unread (`/unread-counts?sourceId=`, the query its own page polls).
- *   shortcut: other devices count DMs only; Phase 2 decides whether channel
- *   unread for every device is worth one poll per source.
+ * - `unread`: everything unread on the device except muted channels and DMs.
+ *   Meshtastic family: DMs and channel messages from `/unread-by-source`
+ *   (one request for every device; MQTT left out where the viewer hides it),
+ *   or for the open device its own `/unread-counts?sourceId=`, the query its
+ *   page polls. Replies are channel messages, so they count once. MeshCore:
+ *   the unread conversations `MeshCoreUnreadProbes` counts in the page, since
+ *   its read markers live in the browser.
  */
 import { useMemo } from 'react';
 import { matchPath, useLocation } from 'react-router-dom';
@@ -18,6 +21,8 @@ import { appBasename } from '../../init';
 import { useDashboardSources, useFailedSourceStatuses, useSourceStatuses, type DashboardSource, type SourceStatus } from '../../hooks/useDashboardData';
 import { useUnreadBySource } from '../../hooks/useUnreadBySource';
 import { useUnreadCounts } from '../../hooks/useUnreadCounts';
+import { readLocalShowMqttMessages } from '../../contexts/showMqttMessagesPreference';
+import { useMeshCoreUnreadTotals } from './meshcoreUnreadTotals';
 import { useShellMapPreferences, useShowMqttMessages } from './shellUnread';
 import { SOURCEY_RESOURCES } from '../../types/permission';
 
@@ -50,7 +55,7 @@ function statusOf(source: DashboardSource, live: SourceStatus | null, failed: bo
 }
 
 /** The viewer's `unreadIndicatorEnabled` (Classic's map preference): true until it says otherwise. */
-function useUnreadIndicatorEnabled(): { on: boolean; settled: boolean; includeReplies: boolean } {
+export function useUnreadIndicatorEnabled(): { on: boolean; settled: boolean; includeReplies: boolean } {
   const { data, isPending } = useShellMapPreferences();
   return { on: data?.unreadIndicatorEnabled !== false, settled: !isPending, includeReplies: data?.unreadIncludeReplies === true };
 }
@@ -75,7 +80,13 @@ export function useWorkspaceSources(): { sources: WorkspaceSource[]; isLoading: 
   const failed = useFailedSourceStatuses(readable.map((s) => s.id));
   const signedIn = authStatus?.authenticated === true;
   const { on: badges, settled: prefsSettled, includeReplies } = useUnreadIndicatorEnabled();
-  const { data: dms } = useUnreadBySource({ baseUrl: appBasename, enabled: signedIn && badges && prefsSettled, includeReplies });
+  const { data: mapPrefs } = useShellMapPreferences();
+  const excludeMqtt = useMemo(
+    () => readable.map((s) => s.id).filter((id) => !(mapPrefs?.showMqttMessagesBySource?.[id] ?? readLocalShowMqttMessages(id))),
+    [readable, mapPrefs],
+  );
+  const { data: dms } = useUnreadBySource({ baseUrl: appBasename, enabled: signedIn && badges && prefsSettled, includeReplies, includeChannels: true, excludeMqtt });
+  const meshcore = useMeshCoreUnreadTotals();
   const openReadable = readable.some((s) => s.id === openId);
   const showMqtt = useShowMqttMessages(openId);
   const { data: openCounts } = useUnreadCounts({ baseUrl: appBasename, sourceId: openId, excludeMqtt: !showMqtt, enabled: signedIn && openReadable });
@@ -84,15 +95,22 @@ export function useWorkspaceSources(): { sources: WorkspaceSource[]; isLoading: 
     const ordered = [...readable.filter((s) => s.enabled), ...readable.filter((s) => !s.enabled)];
     return ordered.map((s): WorkspaceSource => {
       const live = statuses.get(s.id) ?? null;
-      const channelUnread =
-        badges && s.id === openId && openCounts ? Object.values(openCounts.channels ?? {}).reduce((a, n) => a + n, 0) : 0;
-      const dmUnread = !badges ? 0 : dms?.sources[s.id]?.directMessages ?? 0;
-      const replyUnread = !badges || (s.id === openId && openCounts) ? 0 : dms?.sources[s.id]?.channelReplies ?? 0;
+      const own = s.id === openId && openCounts;
+      const counts = dms?.sources[s.id];
+      const channelUnread = !badges
+        ? 0
+        : own
+          ? Object.values(openCounts.channels ?? {}).reduce((a, n) => a + n, 0)
+          : counts?.channels ?? 0;
+      const dmUnread = !badges ? 0 : counts?.directMessages ?? 0;
+      const replyUnread = !badges || own ? 0 : counts?.channelReplies ?? 0;
+      const meshcoreUnread = badges ? meshcore.get(s.id) ?? 0 : 0;
       return {
         ...s,
         live,
         status: statusOf(s, live, failed.has(s.id)),
-        unread: dmUnread + channelUnread + replyUnread,
+        // A reply is a channel message: counted once, by whichever count holds it.
+        unread: dmUnread + Math.max(channelUnread, replyUnread) + meshcoreUnread,
         dmUnread,
         replyUnread,
         abbrev: abbrevOf(s.name),
@@ -100,7 +118,7 @@ export function useWorkspaceSources(): { sources: WorkspaceSource[]; isLoading: 
         colorToken: `var(--device-${((data ?? []).indexOf(s) % 8) + 1})`,
       };
     });
-  }, [readable, statuses, failed, dms, openId, openCounts, data, badges]);
+  }, [readable, statuses, failed, dms, openId, openCounts, data, badges, meshcore]);
 
   return { sources, isLoading, openId };
 }

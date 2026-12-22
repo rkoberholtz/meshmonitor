@@ -63,7 +63,8 @@ import ConfigBanner from '../patterns/ConfigBanner';
 import ShellRouteBoundary from './ShellRouteBoundary';
 import { useIsNarrowDesktop, useIsPhone } from './useIsPhone';
 import { ShellDevicesContext } from './shellDevices';
-import { useWorkspaceSources } from './useWorkspaceSources';
+import { useUnreadIndicatorEnabled, useWorkspaceSources } from './useWorkspaceSources';
+import MeshCoreUnreadProbes from './MeshCoreUnreadProbes';
 import styles from './WorkspaceShell.module.css';
 import { isMeshCoreMqttFedSourceType } from '../../utils/meshcoreSourceTypes';
 
@@ -145,6 +146,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
   // The list opened as a column for this visit only, as "<device>:<list>"; leaving it ends the visit.
   const [peek, setPeek] = useState<string | null>(null);
   const { sources, openId, isLoading: sourcesLoading } = useWorkspaceSources();
+  const { on: unreadBadges } = useUnreadIndicatorEnabled();
   const { data: allSources } = useDashboardSources();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -353,6 +355,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
 
   return (
     <ShellDevicesContext.Provider value={{ sources, loading: sourcesLoading, home, openSearch, openSettingsSearch, overviewDrafts: overviewDrafts.current }}>
+      <MeshCoreUnreadProbes sources={sources} enabled={authStatus?.authenticated === true && unreadBadges} />
       {/* One tree for both layouts: only the chrome changes at 768 px, so the open page stays mounted. */}
       <div className={styles.shell} data-workspace-shell="" style={isPhone ? undefined : frame}>
         {menu && (

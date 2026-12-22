@@ -16,7 +16,7 @@ import { useCsrf } from '../contexts/CsrfContext';
 
 export interface UnreadBySourceData {
   /** Source id -> counts. A source the caller cannot read is absent, not 0. */
-  sources: { [sourceId: string]: { directMessages: number; channelReplies?: number } };
+  sources: { [sourceId: string]: { directMessages: number; channelReplies?: number; channels?: number } };
 }
 
 interface UseUnreadBySourceOptions {
@@ -26,6 +26,10 @@ interface UseUnreadBySourceOptions {
   refetchInterval?: number;
   /** #5254: also count channel replies/tapbacks to the source's own messages. */
   includeReplies?: boolean;
+  /** Also count each source's unread channel messages (`channels`), muted channels left out. */
+  includeChannels?: boolean;
+  /** With `includeChannels`: the sources whose MQTT-relayed channel messages are not counted. */
+  excludeMqtt?: readonly string[];
 }
 
 const EMPTY: UnreadBySourceData = { sources: {} };
@@ -35,11 +39,18 @@ export function useUnreadBySource({
   enabled = true,
   refetchInterval = 15000,
   includeReplies = false,
+  includeChannels = false,
+  excludeMqtt = [],
 }: UseUnreadBySourceOptions = {}) {
+  const hidden = includeChannels ? [...excludeMqtt].sort().join(',') : '';
   return useQuery({
-    queryKey: ['unreadBySource', baseUrl, includeReplies],
+    queryKey: ['unreadBySource', baseUrl, includeReplies, ...(includeChannels ? ['channels', hidden] : [])],
     queryFn: async (): Promise<UnreadBySourceData> => {
-      const query = includeReplies ? '?includeReplies=true' : '';
+      const params = new URLSearchParams();
+      if (includeReplies) params.set('includeReplies', 'true');
+      if (includeChannels) params.set('includeChannels', 'true');
+      if (hidden) params.set('excludeMqtt', hidden);
+      const query = params.size > 0 ? `?${params.toString()}` : '';
       const response = await fetch(`${baseUrl}/api/messages/unread-by-source${query}`, {
         credentials: 'include',
       });

@@ -19,8 +19,8 @@ vi.mock('../../../contexts/WebSocketContext', async (orig) => ({
   WebSocketProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 
-async function openMatrix(user = 'nikos') {
-  renderUsers('/overview/users');
+async function openMatrix(user = 'nikos', opts: Parameters<typeof renderUsers>[1] = {}) {
+  renderUsers('/overview/users', opts);
   await openUser(user);
   fireEvent.click(await screen.findByRole('tab', { name: 'Permissions' }));
   return screen.findByRole('table', { name: 'On each device' }, { timeout: 5000 });
@@ -123,7 +123,9 @@ describe('o4-users', () => {
   });
 
   it('reads each device\'s grants and channels once, per device', async () => {
-    await openMatrix();
+    // The page's reads only: with unread badges off, the shell does not count
+    // MeshCore unread in the background (which reads that device's channels too).
+    await openMatrix('nikos', { fixtures: { 'GET /api/user/map-preferences': () => ({ preferences: { unreadIndicatorEnabled: false } }) } });
     await cell('Node Details & DM', 'Athens MQTT');
     for (const id of Object.values(S)) {
       expect(gets().filter((u) => u === `/api/users/3/permissions?sourceId=${id}`)).toHaveLength(1);

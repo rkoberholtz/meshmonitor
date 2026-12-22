@@ -35,7 +35,15 @@ const active = (r: MuteRule | undefined) => !!r && (r.muteUntil === null || (r.m
 
 export { mcKeys, channelsQuery } from './meshcoreQueries';
 
-export function useMeshCoreLists(sourceId: string, connected: boolean) {
+/** How often a device's DM list is re-read when nothing else refreshes it (`poll`). */
+export const DM_PEERS_POLL_MS = 15000;
+
+/**
+ * `poll`: re-read the DM list on a timer. The open device's page refreshes it
+ * as DMs arrive; a device in the background (the unread count beside the
+ * device switcher) has nothing else to do it.
+ */
+export function useMeshCoreLists(sourceId: string, connected: boolean, { poll = false }: { poll?: boolean } = {}) {
   const { authStatus, hasPermission } = useAuth();
   const signedIn = authStatus?.authenticated === true;
   const scope = { sourceId };
@@ -52,6 +60,7 @@ export function useMeshCoreLists(sourceId: string, connected: boolean) {
   const dmPeers = useQuery({
     queryKey: [...mcKeys.dmPeers(sourceId), connected],
     enabled: canMessages,
+    ...(poll && { refetchInterval: DM_PEERS_POLL_MS }),
     queryFn: async () =>
       (await apiService.get<{ data?: Array<{ publicKey: string; lastMessageAt: number }> }>(`${mc}/messages/dm-peers`))?.data ?? [],
   });

@@ -1537,7 +1537,13 @@ router.get('/unread-by-source', optionalAuth(), async (req, res) => {
   try {
     const userId = req.user?.id ?? null;
     const includeReplies = req.query.includeReplies === 'true';
-    const result: { [sourceId: string]: { directMessages: number; channelReplies?: number } } = {};
+    const includeChannels = req.query.includeChannels === 'true';
+    // The sources whose MQTT-relayed channel messages the caller hides, as their
+    // own page does (`showMqttMessagesBySource`), comma-separated.
+    const excludeMqtt = new Set(
+      typeof req.query.excludeMqtt === 'string' ? req.query.excludeMqtt.split(',').filter(Boolean) : [],
+    );
+    const result: { [sourceId: string]: { directMessages: number; channelReplies?: number; channels?: number } } = {};
 
     // No identity, no per-user read state to report on.
     if (!req.user) {
@@ -1550,6 +1556,23 @@ router.get('/unread-by-source', optionalAuth(), async (req, res) => {
       result[entry.sourceId] = includeReplies
         ? { directMessages: total, channelReplies: entry.replyIds.length }
         : { directMessages: total };
+    }
+
+    // Channel messages, each source counted exactly as `/unread-counts?sourceId=`
+    // counts it: that source's channel grants and mutes (`unreadCountsFor`).
+    if (includeChannels) {
+      const viewer = await loadUnreadViewer(req.user);
+      const ids = viewer.isAdmin
+        ? excludeLookupOnlySources(await databaseService.sources.getAllSources()).map((source) => source.id)
+        : await unreadCandidateSources(viewer);
+      const counted = await Promise.all(
+        ids.map(async (id) => [id, await unreadCountsFor(viewer, id, excludeMqtt.has(id))] as const),
+      );
+      for (const [id, counts] of counted) {
+        const channels = Object.values(counts?.channels ?? {}).reduce((sum, n) => sum + n, 0);
+        if (channels === 0) continue;
+        result[id] = { ...(result[id] ?? { directMessages: 0 }), channels };
+      }
     }
 
     res.json({ sources: result });
