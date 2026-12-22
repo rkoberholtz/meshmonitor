@@ -15,7 +15,7 @@ import styles from './PinsInUseCard.module.css';
 
 /** The category each pin is set in, by the state value that holds it. */
 const SET_IN: Array<[RegExp, string]> = [
-  [/^(button|buzzer)Gpio$/, 'device/device'],
+  [/^(button|buzzer)Gpio$/, 'device/hardware'],
   [/^(rx|tx|gpsEn)Gpio$/, 'device/position'],
   [/^extNotif/, 'modules/extnotif'],
   [/^cannedMsg/, 'modules/cannedmsg'],

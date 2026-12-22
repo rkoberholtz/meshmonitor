@@ -58,7 +58,7 @@ describe('b-set-d1-lora', () => {
     await within(await bar()).findByText('Save & restart');
     expect(screen.getByText('· firmware 2.7.15: saving restarts the node')).toBeInTheDocument();
     expect(screen.getByText('was 3')).toBeInTheDocument();
-    expect(await bar()).toHaveTextContent('2 changes in LoRa and Role and buttons · Node restarts');
+    expect(await bar()).toHaveTextContent('2 changes in LoRa and Role and broadcasts · Node restarts');
     expect(await bar()).toHaveTextContent('Station G2 restarts about 7 s after saving');
     expectBoard('b-set-d1-lora', container);
   });

@@ -287,7 +287,9 @@ export const CATEGORIES: CategoryDef[] = [
   radio('lora', 'workspace.settings.label.lora', lazy(() => import('./LoraCategory.tsx')), { section: 'radio', saveSection: 'lora', remote: 'yes' }),
   radio('channels', 'channels.title', lazy(() => import('./categories/ChannelsCategory.tsx')), { section: 'radio', remote: 'yes' }),
   radio('security', 'workspace.settings.page.keys_admin', lazy(() => import('./categories/SecurityCategory.tsx')), { section: 'security', saveSection: 'security', remote: 'yes' }),
-  radio('device/device', 'workspace.settings.page.role_buttons', lazy(() => import('./categories/DeviceCategory.tsx')), { section: 'hardware', saveSection: 'device', remote: 'yes' }),
+  radio('device/device', 'workspace.settings.page.role_broadcasts', lazy(() => import('./categories/DeviceCategory.tsx')), { section: 'radio', saveSection: 'device', remote: 'yes' }),
+  // The rest of today's Device section; edits queue with Role and broadcasts' as one `device` save.
+  radio('device/hardware', 'workspace.settings.page.buttons_alerts', lazy(() => import('./categories/DeviceHardwareCategory.tsx')), { section: 'hardware', saveSection: 'device', remote: 'yes' }),
   radio('device/position', 'workspace.settings.label.position', lazy(() => import('./categories/PositionCategory.tsx')), { section: 'radio', saveSection: 'position', remote: 'yes' }),
   radio('device/power', 'workspace.settings.label.power', lazy(() => import('./categories/PowerCategory.tsx')), { section: 'hardware', saveSection: 'power' }),
   radio('device/display', 'workspace.settings.page.screen', lazy(() => import('./categories/DisplayCategory.tsx')), { section: 'hardware', saveSection: 'display' }),
@@ -514,6 +516,9 @@ export function categoryIndex(): Array<{ id: string; labelKey: string; keywords:
     for (const k of s.keywords ?? []) set.add(k);
     words.set(id, set);
   }
+  // Today's Device section is two pages here: each finds by its own words.
+  words.set('device/device', new Set(['role', 'rebroadcast', 'nodeinfo', 'node info', 'broadcast', 'interval']));
+  words.set('device/hardware', new Set(['button', 'buzzer', 'led', 'heartbeat', 'timezone', 'clock', 'gpio', 'triple click', 'double tap']));
   return CATEGORIES.filter((c) => BY_ID.get(c.id) === c).map((c) => ({ id: c.id, labelKey: c.labelKey, keywords: [...(words.get(c.id) ?? [])] }));
 }
 

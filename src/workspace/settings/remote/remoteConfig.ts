@@ -31,6 +31,7 @@ export const REMOTE_READS: Readonly<Record<string, LoadConfigType | 'owner' | 'c
   channels: 'channels',
   security: 'security',
   'device/device': 'device',
+  'device/hardware': 'device',
   'device/position': 'position',
   'device/network': 'network',
   'modules/mqtt': 'mqtt',

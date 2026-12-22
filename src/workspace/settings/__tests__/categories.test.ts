@@ -116,7 +116,9 @@ describe('categories', () => {
   it('every category holds at least one of today\'s sections (no empty page)', () => {
     const held = new Set(Object.values(SECTION_TO_CATEGORY));
     // The remote-only pages hold Admin Commands' sections, which these catalogues do not list (Task 5.9).
-    expect(MESHTASTIC.filter((c) => !held.has(c.id) && c.remote !== 'only').map((c) => c.id)).toEqual([]);
+    // Buttons and alerts holds the rest of Device, whose section maps to Role and broadcasts.
+    const shares = (c: (typeof MESHTASTIC)[number]) => MESHTASTIC.some((o) => o !== c && o.saveSection === c.saveSection && held.has(o.id));
+    expect(MESHTASTIC.filter((c) => !held.has(c.id) && c.remote !== 'only' && !(c.saveSection && shares(c))).map((c) => c.id)).toEqual([]);
     expect(CATEGORIES.filter((c) => c.remote === 'only').map((c) => c.id)).toEqual(['node-management', 'remote-console', 'node-settings']);
   });
 
@@ -260,6 +262,18 @@ describe('categories', () => {
       expect(ro('node-display', 'configuration:write')).toBe(true);
       expect(ro('node-display', 'settings:write')).toBe(false);
     });
+  });
+
+  it('splits Device in two: Role and broadcasts under Radio, Buttons and alerts under Hardware, one save', () => {
+    const role = categoryById('device/device')!;
+    const hardware = categoryById('device/hardware')!;
+    expect([role.labelKey, role.section, role.saveSection]).toEqual(['workspace.settings.page.role_broadcasts', 'radio', 'device']);
+    expect([hardware.labelKey, hardware.section, hardware.saveSection]).toEqual(['workspace.settings.page.buttons_alerts', 'hardware', 'device']);
+    const index = categoryIndex();
+    const words = (id: string) => index.find((e) => e.id === id)?.keywords ?? [];
+    expect(words('device/device')).toEqual(expect.arrayContaining(['nodeinfo', 'broadcast', 'role', 'rebroadcast']));
+    expect(words('device/device')).not.toContain('buzzer');
+    expect(words('device/hardware')).toEqual(expect.arrayContaining(['button', 'buzzer', 'led', 'timezone', 'gpio']));
   });
 
   it('categoryIndex lists every category with today\'s keywords', () => {

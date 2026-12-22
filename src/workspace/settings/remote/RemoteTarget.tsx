@@ -33,7 +33,10 @@ import { RemoteTargetContext, useRemoteTargetState, useSetRemoteTarget, type Rem
 import pages from '../categories/SettingsPages.module.css';
 
 /** The sections a remote target sends, by category. */
-const SENT = CATEGORIES.filter((c) => c.saveSection && REMOTE_READS[c.id]).map((c) => [c.saveSection!, c.id] as const);
+// One entry per section: two pages of one section (Device) send it once.
+const SENT = CATEGORIES.filter((c) => c.saveSection && REMOTE_READS[c.id])
+  .filter((c, i, all) => all.findIndex((o) => o.saveSection === c.saveSection) === i)
+  .map((c) => [c.saveSection!, c.id] as const);
 
 const REMOTE_EXTRA: readonly ConfigSaveSection[] = ['mqtt'];
 

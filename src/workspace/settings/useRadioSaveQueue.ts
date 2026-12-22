@@ -68,7 +68,16 @@ export interface RadioSaveQueue {
   rebase(section: ConfigSaveSection): void;
 }
 
-const SECTIONS = CATEGORIES.map((c) => c.saveSection).filter(isQueued);
+const SECTIONS = [...new Set(CATEGORIES.map((c) => c.saveSection).filter(isQueued))];
+
+/** Device's hardware fields, which sit on Buttons and alerts rather than Role and broadcasts. */
+const DEVICE_HARDWARE = new Set<string>(['tzdef', 'buzzerMode', 'doubleTapAsButtonPress', 'disableTripleClick', 'ledHeartbeatDisabled', 'buttonGpio', 'buzzerGpio']);
+
+/** The page a queued change links to: the one holding its first field. */
+function categoryOfChange(section: ConfigSaveSection, keys: readonly string[]): string {
+  if (section === 'device' && keys.length > 0 && keys.every((k) => DEVICE_HARDWARE.has(k))) return 'device/hardware';
+  return CATEGORIES.find((c) => c.saveSection === section)!.id;
+}
 
 /** The save button's words: the strongest restart rule among the queued sections (configRebootRules). */
 export function saveLabel(sections: readonly ConfigSaveSection[], firmware: string | null | undefined): SaveLabel {
@@ -146,7 +155,7 @@ export function useRadioSaveQueueState({ state, saves }: SharedDeviceConfig, { n
     if (keys.length === 0) continue;
     queue.push({
       section,
-      categoryId: CATEGORIES.find((c) => c.saveSection === section)!.id,
+      categoryId: categoryOfChange(section, keys),
       changes: keys.map((k) => ({ field: k, label: fieldLabel(t, section, k), from: base[k], to: state[k] })),
     });
   }

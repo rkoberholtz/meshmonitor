@@ -81,8 +81,13 @@ const mb = (k: string, d: string): L => [`meshbeacon_config.${k}`, d];
 const CASES: Case[] = [
   {
     path: 'device/device', section: 'device',
-    labels: [...p('device_config', ['device_role', 'node_info_broadcast', 'timezone', 'rebroadcast_mode', 'buzzer_mode', 'double_tap_as_button', 'button_gpio', 'buzzer_gpio']), 'workspace.settings.device.triple_click', 'workspace.settings.device.led_heartbeat'],
+    labels: p('device_config', ['device_role', 'node_info_broadcast', 'rebroadcast_mode']),
     change: { label: 'device_config.rebroadcast_mode', value: '2' },
+  },
+  {
+    path: 'device/hardware', section: 'device',
+    labels: [...p('device_config', ['timezone', 'buzzer_mode', 'double_tap_as_button', 'button_gpio', 'buzzer_gpio']), 'workspace.settings.device.triple_click', 'workspace.settings.device.led_heartbeat'],
+    change: { label: 'device_config.double_tap_as_button' },
   },
   {
     path: 'device/position', section: 'position',
@@ -223,13 +228,17 @@ describe('Device and module categories on the row kit (Task 5.6)', () => {
     // Search ids: one prefix per page, `modules.<name>.` or `<device category>.`.
     const ids = registry.result.current.filter((f) => f.categoryId === path).map((f) => f.id);
     const prefix = path.startsWith('modules/') ? `modules.${path.slice('modules/'.length)}.` : `${path.slice('device/'.length)}.`;
+    // One save group on two pages: each page lists only its own fields.
+    if (path === 'device/device') expect(screen.queryByText(english('device_config.buzzer_mode'), { selector: 'label' })).toBeNull();
+    if (path === 'device/hardware') expect(screen.queryByText(english('device_config.node_info_broadcast'), { selector: 'label' })).toBeNull();
     expect(ids.filter((id) => !id.startsWith(prefix))).toEqual([]);
     if (path === 'device/position') expect(ids).toContain('position.pickOnMap');
 
     const control = screen.getByLabelText(english(change.label));
     if (change.value === undefined) fireEvent.click(control);
     else fireEvent.change(control, { target: { value: change.value } });
-    const queuedAs = english(CATEGORIES.find((c) => c.saveSection === section)!.labelKey);
+    // The change is listed under the page that holds the field.
+    const queuedAs = english(categoryById(path)!.labelKey);
     expect(await bar()).toHaveTextContent(`1 change in ${queuedAs}`);
   });
 });
@@ -336,21 +345,21 @@ describe('module gates and checks', () => {
   });
 });
 
-describe('Role and buttons: the pins in use', () => {
+describe('Buttons and alerts: the pins in use', () => {
   it('lists each pin and the page that sets it', async () => {
-    renderSettings(`${g2}/settings/device/device`);
+    renderSettings(`${g2}/settings/device/hardware`);
     const pins = await screen.findByRole('region', { name: 'Pins in use' }, { timeout: 5000 });
     const table = within(pins).getByRole('table');
     expect(within(table).getAllByRole('row').map((r) => r.textContent)).toEqual([
       'GPIOUsed asSet in',
-      `GPIO 4${en['gpio_summary.buzzer_gpio']}Role and buttons`,
-      `GPIO 13${en['gpio_summary.button_gpio']}Role and buttons`,
+      `GPIO 4${en['gpio_summary.buzzer_gpio']}Buttons and alerts`,
+      `GPIO 13${en['gpio_summary.button_gpio']}Buttons and alerts`,
     ]);
-    expect(within(table).getAllByRole('link', { name: 'Role and buttons' })[0]).toHaveAttribute('href', `${g2}/settings/device/device`);
+    expect(within(table).getAllByRole('link', { name: 'Buttons and alerts' })[0]).toHaveAttribute('href', `${g2}/settings/device/hardware`);
   });
 
   it('two uses of one pin are flagged with today\'s warning', async () => {
-    renderSettings(`${g2}/settings/device/device`, { fixtures: all({ moduleConfig: { externalNotification: { enabled: true, output: 4 } } }) });
+    renderSettings(`${g2}/settings/device/hardware`, { fixtures: all({ moduleConfig: { externalNotification: { enabled: true, output: 4 } } }) });
     const pins = await screen.findByRole('region', { name: 'Pins in use' }, { timeout: 5000 });
     expect(await within(pins).findByRole('alert')).toHaveTextContent(en['gpio_summary.conflict_warning']);
   });

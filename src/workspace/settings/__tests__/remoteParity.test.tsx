@@ -110,6 +110,14 @@ describe('M2, M3, M5: what Send and Read say and do', () => {
     expect(await screen.findByText('Sends 1 request to Hilltop Relay over the mesh, plus 1 for a session passkey, 3 hops', {}, T)).toBeInTheDocument();
   });
 
+  it('one read of the device settings opens both Role and broadcasts and Buttons and alerts', async () => {
+    renderSettings(page('device/device'), { fixtures: remoteFixtures() });
+    await readNow();
+    await screen.findByLabelText('Node Info Broadcast Interval (seconds)', {}, T);
+    goTo(page('device/hardware'));
+    expect(await screen.findByLabelText(/Buzzer Mode/, {}, T)).toBeInTheDocument();
+  });
+
   it('two changed categories go out one after another, one command each, in list order', async () => {
     renderSettings(page('device/device'), { fixtures: remoteFixtures() });
     await readNow();
@@ -118,7 +126,7 @@ describe('M2, M3, M5: what Send and Read say and do', () => {
     await readNow();
     fireEvent.change(await screen.findByLabelText('Position Broadcast Interval (seconds)', {}, T), { target: { value: '3600' } });
     const b = await bar();
-    expect(b).toHaveTextContent('2 changes in Role and buttons and Position');
+    expect(b).toHaveTextContent('2 changes in Role and broadcasts and Position');
     fireEvent.click(within(b).getByRole('button', { name: 'Send to node' }));
     await waitFor(() => expect(commands()).toHaveLength(2), T);
     expect(commands().map((c) => c?.command)).toEqual(['setDeviceConfig', 'setPositionConfig']);

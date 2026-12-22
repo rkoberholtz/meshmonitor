@@ -49,8 +49,8 @@ describe('b-set-p1-list', () => {
     expect(modules[0]).toBe('modules');
     expect(modules.slice(1).every((p) => p.startsWith('modules/'))).toBe(true);
     expect(groups.filter(([name]) => name !== 'Modules')).toEqual([
-      ['Radio', ['identity', 'lora', 'channels', 'device/position']],
-      ['Hardware', ['device/device', 'device/power', 'device/display', 'device/network']],
+      ['Radio', ['identity', 'lora', 'channels', 'device/device', 'device/position']],
+      ['Hardware', ['device/hardware', 'device/power', 'device/display', 'device/network']],
       ['Security and privacy', ['security', 'pki-dm', 'anonymous-viewers']],
       ['Display and alerts', ['node-display', 'telemetry', 'notifications', 'packet-monitor']],
       ['Maintenance', ['maintenance/backup', 'data', 'maintenance/danger']],

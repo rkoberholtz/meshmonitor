@@ -2575,10 +2575,10 @@ async function queueLoraAndDevice(page: Page) {
   await page.getByLabel('Modem Preset').selectOption('0');
   await page.getByLabel('Hop Limit').fill('4');
   const nav = page.getByRole('navigation', { name: 'Settings' });
-  await nav.getByRole('link', { name: 'Role and buttons' }).click();
+  await nav.getByRole('link', { name: 'Role and broadcasts' }).click();
   await page.getByLabel(/Rebroadcast Mode/).selectOption('2');
   await nav.getByRole('link', { name: 'LoRa' }).click();
-  await page.getByRole('region', { name: 'Unsaved radio changes' }).getByText(/3 changes in LoRa and Role and buttons/).waitFor();
+  await page.getByRole('region', { name: 'Unsaved radio changes' }).getByText(/3 changes in LoRa and Role and broadcasts/).waitFor();
 }
 
 const ON_24H = { enabled: true, lookbackHours: 24 };

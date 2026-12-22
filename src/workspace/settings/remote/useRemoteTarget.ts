@@ -207,7 +207,10 @@ export function useRemoteTargetState({
 
   const markRead = useCallback(
     (id: string) => {
-      updateRemote(sourceId, (e) => ({ lastRead: { ...e.lastRead, [id]: Date.now() } }));
+      // One read serves every page of the same request (Role and broadcasts, Buttons and alerts).
+      const now = Date.now();
+      const same = Object.keys(REMOTE_READS).filter((k) => REMOTE_READS[k] === REMOTE_READS[id]);
+      updateRemote(sourceId, (e) => ({ lastRead: { ...e.lastRead, ...Object.fromEntries([id, ...same].map((k) => [k, now])) } }));
       const section = sectionOf(id);
       if (section) rebase(section);
     },

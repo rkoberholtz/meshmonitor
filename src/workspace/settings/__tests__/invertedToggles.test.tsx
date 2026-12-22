@@ -31,7 +31,7 @@ const bar = () => screen.findByRole('region', { name: 'Unsaved radio changes' })
 
 describe('positively worded switches for "disabled" firmware flags', () => {
   it('LED heartbeat and Triple-click GPS toggle are on while the firmware flags are off', async () => {
-    renderSettings(`${g2}/settings/device/device`, { fixtures });
+    renderSettings(`${g2}/settings/device/hardware`, { fixtures });
     const led = await screen.findByRole('switch', { name: 'LED heartbeat' }, { timeout: 5000 });
     expect(led).toBeChecked();
     expect(screen.getByRole('switch', { name: 'Triple-click GPS toggle' })).toBeChecked();
@@ -41,7 +41,7 @@ describe('positively worded switches for "disabled" firmware flags', () => {
 
   it('turning LED heartbeat off sends ledHeartbeatDisabled: true, and Review says Off', async () => {
     sent.length = 0;
-    renderSettings(`${g2}/settings/device/device`, { fixtures });
+    renderSettings(`${g2}/settings/device/hardware`, { fixtures });
     const led = await screen.findByRole('switch', { name: 'LED heartbeat' }, { timeout: 5000 });
     fireEvent.click(led);
     expect(led).not.toBeChecked();
