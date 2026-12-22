@@ -35,6 +35,12 @@
   background: var(--color-surface);
 }
 
+/* Another device has something unread: the edge takes the badge's colour, 2 px all round. */
+.switcher[data-unread] {
+  border-color: var(--color-error);
+  box-shadow: 0 0 0 1px var(--color-error);
+}
+
 .switcher:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;

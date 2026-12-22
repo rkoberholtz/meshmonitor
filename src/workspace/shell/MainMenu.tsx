@@ -128,6 +128,7 @@ export default function MainMenu({ sources, source, openId, onSearch, slim = nul
       <button
         type="button"
         className={styles.switcher}
+        data-unread={elsewhere > 0 ? '' : undefined}
         aria-haspopup="dialog"
         aria-label={t('workspace.menu.switch_device', { name }) + (elsewhere > 0 ? t('workspace.shell.unread_suffix', { count: elsewhere }) : '')}
         onClick={() => setSwitching(true)}

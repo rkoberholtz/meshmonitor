@@ -19,6 +19,8 @@ export interface TwoLineRowProps {
   'data-testid'?: string;
   'aria-label'?: string;
   'aria-disabled'?: boolean;
+  /** Set (as '') to mark the row as having something unread; the caller styles it. */
+  'data-unread'?: string;
   className?: string;
 }
 
@@ -39,6 +41,7 @@ export default function TwoLineRow({ leading, title, subtitle, trailing, to, onC
     'data-testid': rest['data-testid'],
     'aria-label': rest['aria-label'],
     'aria-disabled': rest['aria-disabled'] || undefined,
+    'data-unread': rest['data-unread'],
   };
   if (to !== undefined) {
     return <Link to={to} onClick={onClick} {...common}>{inner}</Link>;

@@ -87,6 +87,31 @@ describe('the labelled main menu', () => {
     expect(within(await menu()).getByRole('link', { name: new RegExp(`^${title}`) })).toHaveAttribute('aria-current', 'page');
   });
 
+  it('edges the switcher in the unread colour while another device has something unread', async () => {
+    renderMenu(`${G2}/nodes`);
+    const button = within(await menu()).getByRole('button', { name: /switch device/ });
+    await waitFor(() => expect(button).toHaveAccessibleName(/unread/));
+    expect(button).toHaveAttribute('data-unread');
+  });
+
+  it('edges each device row in the open list that has something unread, as the switcher is edged', async () => {
+    renderMenu(`${G2}/nodes`);
+    fireEvent.click(within(await menu()).getByRole('button', { name: /switch device/ }));
+    const list = await screen.findByRole('dialog', { name: 'Devices' });
+    const row = (name: RegExp) => within(list).getByRole('link', { name });
+    await waitFor(() => expect(row(/^Heltec MeshCore.*2 unread/)).toHaveAttribute('data-unread'));
+    expect(row(/^Rooftop RAK/)).not.toHaveAttribute('data-unread');
+    // The open device shows a check, not its count.
+    expect(row(/^Station G2/)).not.toHaveAttribute('data-unread');
+  });
+
+  it('leaves the switcher plain on the Overview, where each device row has its own count', async () => {
+    renderMenu('/overview');
+    const button = within(await menu()).getByRole('button', { name: /switch device/ });
+    await within(await menu()).findByRole('link', { name: /^Heltec MeshCore.*2 unread/ });
+    expect(button).not.toHaveAttribute('data-unread');
+  });
+
   it('switches device', async () => {
     renderMenu(`${G2}/nodes`);
     fireEvent.click(within(await menu()).getByRole('button', { name: /switch device/ }));

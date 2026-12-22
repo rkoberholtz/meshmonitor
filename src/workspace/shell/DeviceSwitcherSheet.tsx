@@ -89,6 +89,7 @@ function DeviceRow({ source: s, current: open, receiveOnly, onSelect }: { source
   return (
     <TwoLineRow
       aria-label={[s.name, receiveOnly && t('workspace.switcher.receive_only'), line].filter(Boolean).join(', ') + unreadText}
+      data-unread={unreadText ? '' : undefined}
       to={to}
       onClick={onSelect}
       active={current}
