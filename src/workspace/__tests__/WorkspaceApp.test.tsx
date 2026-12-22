@@ -12,6 +12,7 @@ import { renderWorkspace, type RenderWorkspaceOptions } from '../test/renderWork
 import { SOURCE_IDS } from '../__fixtures__/athens';
 import WorkspaceApp from '../WorkspaceApp';
 import { mounts } from './pageStub';
+import { rememberChannel } from '../shell/lastChannel';
 
 // One marker element per provider, so a test can count the sockets a route opens.
 vi.mock('../../contexts/WebSocketContext', () => ({
@@ -149,7 +150,6 @@ describe('WorkspaceApp routes (spec §5.5)', () => {
     [`${g2}/dms`, 'dm-inbox'],
     [`/source/${SOURCE_IDS.mqtt}/dms`, 'dm-inbox'],
     [g2, 'app'],
-    [`${heltec}/channels`, 'meshcore'],
     // A MeshCore channel and room are the Workspace's own screens (Task 7.1); every other view stays re-hosted.
     [`${heltec}/room/r1`, 'meshcore-screen'],
     [`${heltec}/channel/1`, 'meshcore-screen'],
@@ -415,13 +415,26 @@ describe('redirects', () => {
 });
 
 describe('MeshCore and Reticulum views come from the URL', () => {
-  it.each([
-    [`${heltec}/channels`, 'channels'],
-  ])('%s → %s', async (route, view) => {
-    renderAt(route);
-    await expectPage('meshcore');
-    expect(screen.getByTestId('view')).toHaveTextContent(view);
-    expect(realUrl()).toBe(route);
+  it('a MeshCore device\'s Channels opens the channel last open, else the first, as the Workspace\'s own screen', async () => {
+    renderAt(`${heltec}/channels`);
+    await expectPage('meshcore-screen');
+    await waitFor(() => expect(realUrl()).toBe(`${heltec}/channel/0`));
+    expect(mounts.meshcore).toBeUndefined();
+  });
+
+  it('a MeshCore device\'s Channels opens the channel you last had open', async () => {
+    rememberChannel(SOURCE_IDS.heltec, 2);
+    renderAt(`${heltec}/channels`);
+    await waitFor(() => expect(realUrl()).toBe(`${heltec}/channel/2`));
+    expect(mounts.meshcore).toBeUndefined();
+    rememberChannel(SOURCE_IDS.heltec, null);
+  });
+
+  it('on a phone, a MeshCore device\'s Channels is its Home, which lists them', async () => {
+    renderAt(`${heltec}/channels`, { phone: true });
+    await waitFor(() => expect(realUrl()).toBe(heltec));
+    await expectPage('meshcore-screen');
+    expect(mounts.meshcore).toBeUndefined();
   });
 
   it.each([
@@ -489,7 +502,7 @@ describe('MeshCore and Reticulum views come from the URL', () => {
   });
 
   it('a view change from the page navigates', async () => {
-    renderAt(`${heltec}/channels`);
+    renderAt(`${heltec}/rooms`);
     await expectPage('meshcore');
     fireEvent.click(screen.getByText('go-nodes'));
     await waitFor(() => expect(realUrl()).toBe(`${heltec}/map`));
@@ -534,7 +547,7 @@ describe('unknown sources (Review Focus 4)', () => {
 describe('sockets (Ruling N)', () => {
   it.each([
     [`${g2}/channels`, 'channel-thread'],
-    [`${heltec}/channels`, 'meshcore'],
+    [`${heltec}/rooms`, 'meshcore'],
     ['/overview/reports', 'reports-route'],
     ['/', 'overview-map'],
   ])('%s has exactly one WebSocketProvider', async (route, page) => {

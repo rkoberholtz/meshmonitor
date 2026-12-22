@@ -79,6 +79,7 @@ import { isMqttOnlySourceType } from '../../utils/nodeTransport';
 import { BUILTIN_IDS } from '../automations/ids';
 import { isMeshtasticFamily, useDeviceTab } from '../shell/deviceTabs';
 import { useChannelsPath } from '../shell/useChannelsPath';
+import { lastChannel } from '../shell/lastChannel';
 import { INFO_GROUPS, type InfoGroup } from '../tools/deviceTools';
 import StateView from '../patterns/StateView';
 import PhoneDeviceHeader from '../meshcore/PhoneDeviceHeader';
@@ -144,6 +145,8 @@ const SETTINGS_PATH = /^settings(\/|$)/;
 /** MeshCore's native screens (Task 7.1): a channel, a room, the phone Home. */
 const MeshCoreScreen = lazy(() => import('../meshcore/MeshCoreScreen.tsx'));
 const MC_CHANNEL_PATH = /^channel\/(\d+)\/?$/;
+/** A MeshCore device's Channels with none named: the channel last open (else the first), or on a phone its Home, which lists them. */
+const MC_CHANNELS_PATH = /^channels\/?$/;
 const MC_ROOM_PATH = /^room\/([^/]+)\/?$/;
 const MC_DM_PATH = /^dm\/([^/]+)\/?$/;
 /** MeshCore Nodes (Task 7.2); its map is `map`. */
@@ -218,9 +221,15 @@ export default function WorkspaceSource() {
     const mcSecurity = splat.match(SECURITY_PATH);
     // An unknown node tab shows the Overview, and the URL follows.
     const nodeTabKnown = !node?.[2] || MC_NODE_TABS.includes(node[2]);
+    const channelsList = MC_CHANNELS_PATH.test(splat) && visible.includes('channels');
+    const listChannel = channelsList && !isPhone ? (lastChannel(sourceId) ?? 0) : null;
     const screen: MeshCoreScreenKind | null =
       channel && visible.includes('channels')
         ? { kind: 'channel', idx: Number(channel[1]) }
+        : listChannel !== null
+          ? { kind: 'channel', idx: listChannel }
+        : channelsList && isPhone
+          ? { kind: 'home' }
         : room && visible.includes('rooms')
           ? { kind: 'room', key: room[1] }
           : dmTo && visible.includes('dms')
@@ -248,7 +257,17 @@ export default function WorkspaceSource() {
                   : null;
     if (screen) {
       return (
-        <Redirect to={node && !nodeTabKnown ? `${base}/node/${encodeURIComponent(node[1])}` : null}>
+        <Redirect
+          to={
+            node && !nodeTabKnown
+              ? `${base}/node/${encodeURIComponent(node[1])}`
+              : listChannel !== null
+                ? `${base}/channel/${listChannel}`
+                : channelsList
+                  ? base
+                  : null
+          }
+        >
           <Rehost>
             <MeshCoreScreen key={sourceId} sourceId={sourceId} source={source} screen={screen} />
           </Rehost>
