@@ -103,9 +103,12 @@ export function deviceNames(ids: string[], readable: Array<{ id: string; name: s
   return [...named, ...(hidden > 0 ? [t('workspace.rules.other_devices', { count: hidden })] : [])].join(', ');
 }
 
+/** "#athens" for "athens" and for MeshCore's "#athens" alike: one "#", never two. */
+const hashName = (name: string) => `#${name.replace(/^#+/, '')}`;
+
 /** `channelMulti` stores `{ name, protocol? }` (a plain name in older graphs). */
 const channelList = (v: unknown) =>
-  (Array.isArray(v) ? v.map((c) => `#${typeof c === 'string' ? c : String((c as { name?: unknown })?.name ?? '')}`).join(', ') : '');
+  (Array.isArray(v) ? v.map((c) => hashName(typeof c === 'string' ? c : String((c as { name?: unknown })?.name ?? ''))).join(', ') : '');
 
 /** One line saying what a step does (m2's cards), from its saved params. */
 export function stepSummary(block: FormBlock, triggerType: string, t: TFunction, readable: Array<{ id: string; name: string }>): string {
@@ -113,7 +116,7 @@ export function stepSummary(block: FormBlock, triggerType: string, t: TFunction,
   const def = BLOCK_BY_TYPE[block.type];
   switch (block.type) {
     case 'trigger.message': {
-      const where = channelList(p.channels) || (str(p.channelName) ? `#${str(p.channelName)}` : '');
+      const where = channelList(p.channels) || (str(p.channelName) ? hashName(str(p.channelName)) : '');
       return [
         where ? t('workspace.rules.step.message_in', { where }) : t('workspace.rules.step.message'),
         str(p.textContains) && t('workspace.rules.step.containing', { text: str(p.textContains) }),

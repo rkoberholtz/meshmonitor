@@ -39,6 +39,15 @@ describe('rules readers', () => {
     expect(line).not.toContain('secret-token');
   });
 
+  it('names a MeshCore hashtag channel with one "#"', () => {
+    const many = stepSummary({ type: 'trigger.message', params: { channels: [{ name: '#athens', protocol: 'meshcore' }, 'LongFast'] } }, 'trigger.message', t, []);
+    expect(many).toContain('#athens, #LongFast');
+    expect(many).not.toContain('##');
+    const one = stepSummary({ type: 'trigger.message', params: { channelName: '#athens' } }, 'trigger.message', t, []);
+    expect(one).toContain('#athens');
+    expect(one).not.toContain('##');
+  });
+
   it('names only devices the viewer can read', () => {
     const line = stepSummary({ type: 'condition.sourceFilter', params: { sourceIds: ['a', 'b'] } }, 'trigger.message', t, [{ id: 'a', name: 'Station G2' }]);
     expect(line).toContain('Station G2');
