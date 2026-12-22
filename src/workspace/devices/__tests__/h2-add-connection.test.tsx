@@ -74,7 +74,7 @@ describe('step 2: connection', () => {
     expect(heartbeat).toHaveValue(60);
     fireEvent.click(within(dialog).getByRole('radio', { name: 'Repeater' }));
     expect(heartbeat).toHaveValue(0);
-    expect(within(dialog).getByText('Repeaters have no chat. You get their console, stats and neighbours.')).toBeInTheDocument();
+    expect(within(dialog).getByText('Repeaters have no chat. You get their console, stats and neighbors.')).toBeInTheDocument();
   });
 
   it('the Bridge token is a masked field', async () => {

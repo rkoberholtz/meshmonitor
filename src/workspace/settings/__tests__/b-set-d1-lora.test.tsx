@@ -77,7 +77,7 @@ describe('b-set-d1-lora', () => {
     renderSettings(`${g2}/settings/lora`);
     fireEvent.change(await hops(), { target: { value: '6' } });
     goTo(`${g2}/settings/identity`);
-    await screen.findByRole('heading', { level: 1, name: 'Node Identity' });
+    await screen.findByRole('heading', { level: 1, name: 'Node identity' });
     expect(await bar()).toHaveTextContent('1 change in LoRa');
     goTo(`${g2}/settings/lora`);
     await waitFor(() => expect(screen.getByLabelText('Hop Limit')).toHaveValue(6));

@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  *
  * Board 8-05 (desktop): Glyfada Beach, a companion contact, on the node page.
- * Header (Message, Ask the node, Organise, Data; Overview, Telemetry, Links,
+ * Header (Message, Ask the node, Organize, Data; Overview, Telemetry, Links,
  * Position, Admin), the Path card with the inline path editor, Discover path
  * and Reset path; Ping and Trace path with their results; the facts; Not in
  * the radio with Add to radio; Allow CLI; Share contact and Export; Link

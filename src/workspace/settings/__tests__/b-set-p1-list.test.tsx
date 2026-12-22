@@ -72,7 +72,7 @@ describe('b-set-p1-list', () => {
   it('PINNED shows only with pins', async () => {
     renderSettings(`${g2}/settings`, { phone: true });
     const nav = await list();
-    await within(nav).findByRole('link', { name: /Node Identity/ });
+    await within(nav).findByRole('link', { name: /Node identity/ });
     expect(within(nav).queryByRole('list', { name: 'Pinned' })).toBeNull();
   });
 
@@ -83,7 +83,7 @@ describe('b-set-p1-list', () => {
       permissions: { bySource: { [SOURCE_IDS.g2]: { configuration: { read: true, write: false }, settings: { read: true, write: false }, messages: { read: true, write: false } } } },
     });
     const nav = await list();
-    await within(nav).findByRole('link', { name: /Node Identity/ });
+    await within(nav).findByRole('link', { name: /Node identity/ });
     // All of Radio: one badge on the group.
     const radioTitle = within(nav).getByText('Radio').closest('h2')!;
     expect(within(radioTitle).getByText('View only')).toBeInTheDocument();

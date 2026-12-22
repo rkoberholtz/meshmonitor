@@ -1,6 +1,6 @@
 /**
  * Task 4.3 fix round 1 (I1): on a 390×844 phone, the Overview map's bottom
- * dock (Link Profile, Site Planner, GNSS DOP, Time Slider) leaves every
+ * dock (Link Profile, Site Planner, GNSS DOP, Time slider) leaves every
  * control tappable. jsdom computes no layout; a real click (no `force`) fails
  * when another element covers its target.
  */
@@ -9,7 +9,7 @@ import { routeFixtures } from './fixtureRoutes';
 
 test.use({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' });
 
-test('with the Time Slider and GNSS DOP on, the Link Profile drawer\'s last control is tappable', async ({ page }) => {
+test('with the Time slider and GNSS DOP on, the Link Profile drawer\'s last control is tappable', async ({ page }) => {
   await routeFixtures(page);
   await page.goto('/overview/map');
   await page.waitForLoadState('networkidle');

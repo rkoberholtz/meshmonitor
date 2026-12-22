@@ -4,7 +4,7 @@
  * Board 5-09-tools-time (phone): Tools and Time open one sheet. Its Tools
  * list is the desktop menu's (one tool at a time, today's gates, the
  * waypoint's Sends line); picking one closes the sheet so the next tap lands
- * on the map. Its Time section is today's Time Slider switch; the slider is
+ * on the map. Its Time section is today's Time slider switch; the slider is
  * today's, on the map.
  */
 import type { ReactNode } from 'react';
@@ -51,10 +51,10 @@ describe('5-09-tools-time', () => {
     expect(screen.queryByTestId('link-profile-drawer')).toBeNull();
   });
 
-  it('Time opens the same sheet; its Time Slider switch turns today\'s slider on', async () => {
+  it('Time opens the same sheet; its Time slider switch turns today\'s slider on', async () => {
     renderOverview('/overview/map', { phone: true });
     const sheet = await openPhoneSheet('Time');
-    fireEvent.click(within(sheet).getByRole('switch', { name: 'Time Slider' }));
+    fireEvent.click(within(sheet).getByRole('switch', { name: 'Time slider' }));
     expect(storedConfig().timeSlider.enabled).toBe(true);
     fireEvent.click(within(sheet).getByRole('button', { name: 'Close' }));
     expect(screen.getByTestId('time-slider')).toBeInTheDocument();

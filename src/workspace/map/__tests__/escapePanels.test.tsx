@@ -45,10 +45,10 @@ describe('Escape on the desktop map', () => {
   it('an open node menu closes first, then the peek', async () => {
     renderChat(route);
     const peek = await openPeek();
-    fireEvent.click(within(peek).getByRole('button', { name: 'Organise' }));
-    expect(screen.getByRole('group', { name: 'Organise' })).toBeInTheDocument();
+    fireEvent.click(within(peek).getByRole('button', { name: 'Organize' }));
+    expect(screen.getByRole('group', { name: 'Organize' })).toBeInTheDocument();
     escape();
-    await waitFor(() => expect(screen.queryByRole('group', { name: 'Organise' })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('group', { name: 'Organize' })).toBeNull());
     expect(screen.getByRole('complementary', { name: 'Kifisia Rooftop' })).toBeInTheDocument();
     escape();
     await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Kifisia Rooftop' })).toBeNull());

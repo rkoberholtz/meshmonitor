@@ -9,7 +9,7 @@
     "Add Local Marker",
     "Time",
     "(live)",
-    "Time Slider"
+    "Time slider"
   ],
   "absent": [],
   "source": "checks/s05.json"

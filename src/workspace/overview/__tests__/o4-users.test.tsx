@@ -66,9 +66,9 @@ describe('o4-users', () => {
 
   it('View on Map stays reachable: channel cells everywhere, Nodes & map only on MeshCore', async () => {
     await openMatrix();
-    expect(await screen.findByRole('button', { name: 'View on Map: Channel 0 (Primary) on Station G2' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: 'View on Map: Nodes & map on Heltec MeshCore' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.queryByRole('button', { name: 'View on Map: Nodes & map on Station G2' })).toBeNull();
+    expect(await screen.findByRole('button', { name: 'View on map: Channel 0 (Primary) on Station G2' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'View on map: Nodes & map on Heltec MeshCore' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByRole('button', { name: 'View on map: Nodes & map on Station G2' })).toBeNull();
   });
 
   it('a cell cycles None → Read → Write → None and saves each step', async () => {
@@ -117,7 +117,7 @@ describe('o4-users', () => {
     await openMatrix();
     const card = await screen.findByRole('region', { name: 'Across this MeshMonitor' });
     const groups = within(card).getAllByRole('group').map((g) => g.getAttribute('aria-label'));
-    expect(groups).toEqual(['Source Status', 'Info', 'Automations (all rules)', 'Audit Log', 'Security', 'Custom Themes', 'Sources', 'Channel database']);
+    expect(groups).toEqual(['Source status', 'Info', 'Automations (all rules)', 'Audit Log', 'Security', 'Custom themes', 'Sources', 'Channel database']);
     expect(within(within(card).getByRole('group', { name: 'Automations (all rules)' })).getByRole('button', { name: 'Read' }))
       .toHaveAttribute('aria-pressed', 'true');
   });

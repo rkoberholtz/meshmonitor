@@ -34,7 +34,7 @@ describe('f4-node', () => {
     await heading();
     expect(screen.getByRole('link', { name: 'Nodes' })).toHaveAttribute('href', `${g2}/nodes`);
     expect(screen.getByRole('link', { name: 'Message' })).toHaveAttribute('href', `${g2}/dm/!a1b2c301`);
-    for (const menu of ['Ask the node', 'Organise', 'Data']) expect(screen.getByRole('button', { name: menu })).toBeInTheDocument();
+    for (const menu of ['Ask the node', 'Organize', 'Data']) expect(screen.getByRole('button', { name: menu })).toBeInTheDocument();
     expect(screen.getByText(/!a1b2c301/)).toBeInTheDocument();
     expect(screen.getByText('Router')).toBeInTheDocument();
   });

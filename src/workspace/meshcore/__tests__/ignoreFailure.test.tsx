@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * #6365: Ignore on a MeshCore contact's Organise menu dropped a failed
+ * #6365: Ignore on a MeshCore contact's Organize menu dropped a failed
  * request silently (the promise was voided), so nothing said the node was
  * not ignored. A failure now says so.
  */
@@ -19,7 +19,7 @@ describe('Ignore on a MeshCore contact', () => {
       fixtures: { 'POST /api/sources/:id/meshcore/ignored-nodes': () => new Response(JSON.stringify({ success: false, error: 'database is locked' }), { status: 500 }) },
     });
     await screen.findByRole('heading', { level: 1, name: 'Glyfada Beach' });
-    fireEvent.click(screen.getByRole('button', { name: 'Organise' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Organize' }));
     const panel = await screen.findByRole('tabpanel');
     fireEvent.click(within(panel).getByRole('button', { name: 'Ignore' }));
     expect(await screen.findByText(/database is locked|Could not save/)).toBeInTheDocument();

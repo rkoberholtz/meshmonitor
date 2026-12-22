@@ -33,7 +33,7 @@ describe('8-10-maintenance', () => {
   it('8-10-maintenance shows the board', async () => {
     vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel');
     const { container } = renderMeshCore(reset);
-    await openDanger('Factory Reset…');
+    await openDanger('Factory reset…');
     const sheet = await screen.findByRole('dialog', { name: 'Factory reset this device?' });
     fireEvent.change(within(sheet).getByRole('textbox'), { target: { value: 'Heltec Mesh' } });
     expect(within(sheet).getByRole('button', { name: 'Factory Reset' })).toBeDisabled();
@@ -44,7 +44,7 @@ describe('8-10-maintenance', () => {
 
   it('Factory Reset: nothing until the device name is typed and the button pressed, then one request with confirm', async () => {
     const { log } = renderMeshCore(reset);
-    await openDanger('Factory Reset…');
+    await openDanger('Factory reset…');
     const sheet = await screen.findByRole('dialog', { name: 'Factory reset this device?' });
     // Today's first sentence (meshcore.factory_reset.dialog_body).
     expect(within(sheet).getByText('Heltec MeshCore erases its own storage and restarts. This cannot be undone.')).toBeInTheDocument();
@@ -125,7 +125,7 @@ describe('8-10-maintenance', () => {
 
   it('Restore Private Key: the key and the device name, then one import with confirm', async () => {
     const { log } = renderMeshCore(reset);
-    await openDanger('Restore Private Key…');
+    await openDanger('Restore private key…');
     const sheet = await screen.findByRole('dialog', { name: 'Replace the device identity?' });
     const confirm = within(sheet).getByRole('button', { name: 'Import Key' });
     fireEvent.change(within(sheet).getByLabelText('Private key (hex)'), { target: { value: 'cd'.repeat(64) } });
@@ -147,14 +147,14 @@ describe('8-10-maintenance', () => {
     renderMeshCore(reset, { meshcore: { deviceType: 2 } });
     await screen.findByRole('button', { name: 'Reboot Device' });
     // A local repeater offers no factory reset.
-    expect(screen.queryByRole('button', { name: 'Factory Reset…' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Factory reset…' })).toBeNull();
   });
 });
 
 describe('8-27-maintenance', () => {
   it('8-27-maintenance shows the board', async () => {
     const { container } = renderMeshCore(reset, { phone: true });
-    await openDanger('Factory Reset…');
+    await openDanger('Factory reset…');
     const sheet = await screen.findByRole('dialog', { name: 'Factory reset this device?' });
     // On the phone the confirm is a bottom sheet (s8n2).
     expect(sheet.closest('[data-side]')).toHaveAttribute('data-side', 'bottom');

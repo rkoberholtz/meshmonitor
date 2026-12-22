@@ -35,7 +35,7 @@ describe('12-07-modules-index', () => {
     await within(rows).findByText('Traffic Management');
     expect(within(rows).getAllByRole('link').map((a) => a.textContent)).toEqual([
       'Ambient LightingOff', 'Canned MessagesOff', 'Detection SensorOff', 'External NotificationOn', 'MeshBeaconOff',
-      'MQTTOn', 'Neighbor InfoOn', 'Range TestOff', 'Remote HardwareOff', 'Serial ModuleOff', 'Status MessageOff',
+      'MQTTOn', 'Neighbor InfoOn', 'Range TestOff', 'Remote HardwareOff', 'Serial ModuleOff', 'Status messageOff',
       'Store & ForwardOn', 'TelemetryOn', 'Traffic Management',
     ]);
     expect(within(rows).getByRole('link', { name: /^MQTT/ })).toHaveAttribute('href', `${g2}/settings/modules/mqtt`);

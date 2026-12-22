@@ -575,7 +575,7 @@ export const BOARDS: Board[] = [
       await page.getByRole('button', { name: 'Hide the node list' }).click();
       // Markers and controls may lie over the link's middle: send the DOM click to its hit line, as 15-21 does.
       await page.locator('path.neighbor-line + path').first().dispatchEvent('click');
-      await page.getByRole('complementary', { name: 'Neighbour link' }).waitFor();
+      await page.getByRole('complementary', { name: 'Neighbor link' }).waitFor();
     },
   },
   // Task 3.2: the phone map, its peek sheet, the Layers sheet and the neighbour link sheet.
@@ -615,7 +615,7 @@ export const BOARDS: Board[] = [
       // The link runs past the phone viewport, so a pointer click cannot land on it: send the DOM click to
       // its hit line (the invisible companion after it, NEIGHBOR_LINK_HIT_WEIGHT), which Leaflet handles.
       await page.locator('path.neighbor-line + path').first().dispatchEvent('click');
-      await page.getByRole('dialog', { name: /Neighbour link/ }).waitFor();
+      await page.getByRole('dialog', { name: /Neighbor link/ }).waitFor();
     },
   },
   // Task 3.3: Nodes, its Columns picker, the filters (desktop panel, phone sheet) and Add node from URL.
@@ -767,7 +767,7 @@ export const BOARDS: Board[] = [
       await page.getByRole('dialog', { name: 'Merge node history' }).getByText('Rows moved:').waitFor();
     },
   },
-  { id: '15-11-node-menus', size: 'phone', path: '/source/src-g2/node/!a1b2c301', setup: (page) => openNodeTile(page, 'Organise') },
+  { id: '15-11-node-menus', size: 'phone', path: '/source/src-g2/node/!a1b2c301', setup: (page) => openNodeTile(page, 'Organize') },
   {
     id: '15-18-node-dialogs',
     size: 'phone',
@@ -2053,7 +2053,7 @@ export const BOARDS: Board[] = [
     fixtures: MESHCORE(),
     init: macPlatform,
     setup: async (page) => {
-      await page.getByRole('button', { name: 'Factory Reset…' }).click();
+      await page.getByRole('button', { name: 'Factory reset…' }).click();
       const sheet = page.getByRole('dialog', { name: 'Factory reset this device?' });
       await sheet.getByRole('textbox').fill('Heltec Mesh');
     },
@@ -2077,8 +2077,8 @@ export const BOARDS: Board[] = [
     path: '/source/src-heltec/settings/reset',
     fixtures: MESHCORE(),
     setup: async (page) => {
-      await page.getByRole('button', { name: 'Factory Reset…' }).scrollIntoViewIfNeeded();
-      await page.getByRole('button', { name: 'Factory Reset…' }).click();
+      await page.getByRole('button', { name: 'Factory reset…' }).scrollIntoViewIfNeeded();
+      await page.getByRole('button', { name: 'Factory reset…' }).click();
       await page.getByRole('dialog', { name: 'Factory reset this device?' }).getByRole('textbox').fill('Heltec Mesh');
     },
   },
@@ -2673,7 +2673,7 @@ async function mapSettled(page: Page): Promise<void> {
 }
 
 /** The phone node page's tile, opening the Node actions sheet on that tab. */
-async function openNodeTile(page: Page, name: 'Ask the node' | 'Organise' | 'Data'): Promise<void> {
+async function openNodeTile(page: Page, name: 'Ask the node' | 'Organize' | 'Data'): Promise<void> {
   await nodeHeading(page, 'Kifisia Rooftop');
   await page.getByRole('button', { name, exact: true }).click();
   await page.getByRole('dialog', { name: /Node actions/ }).waitFor();

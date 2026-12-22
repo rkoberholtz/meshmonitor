@@ -24,7 +24,7 @@ describe('settings routes', () => {
   it('desktop /settings opens the first category', async () => {
     renderSettings(`${g2}/settings`);
     await waitFor(() => expect(realUrl()).toBe(`${g2}/settings/identity`), { timeout: 5000 });
-    expect(await screen.findByRole('heading', { level: 1, name: 'Node Identity' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Node identity' })).toBeInTheDocument();
     expect(screen.queryByTestId('page-app')).toBeNull();
   });
 
@@ -81,7 +81,7 @@ describe('switching devices', () => {
 describe('the shared device configuration (Ruling DG)', () => {
   it('loads once per device, however many categories are opened', async () => {
     renderSettings(`${g2}/settings/identity`);
-    await screen.findByRole('heading', { level: 1, name: 'Node Identity' }, { timeout: 5000 });
+    await screen.findByRole('heading', { level: 1, name: 'Node identity' }, { timeout: 5000 });
     // Each hop is waited for, so a category that would load the config on mount has mounted before the count is read.
     for (const path of ['lora', 'modules', 'modules/mqtt', 'device/device', 'node-display', 'device/position']) {
       goTo(`${g2}/settings/${path}`);
@@ -93,7 +93,7 @@ describe('the shared device configuration (Ruling DG)', () => {
 
   it('following an old Classic link from inside settings keeps the same instance', async () => {
     renderSettings(`${g2}/settings/identity`);
-    await screen.findByRole('heading', { level: 1, name: 'Node Identity' }, { timeout: 5000 });
+    await screen.findByRole('heading', { level: 1, name: 'Node identity' }, { timeout: 5000 });
     goTo(`${g2}/configuration#config-mqtt`);
     await waitFor(() => expect(realUrl()).toBe(`${g2}/settings/modules/mqtt`));
     goTo(`${g2}/settings#settings-node-display`);
@@ -154,7 +154,7 @@ describe('today\'s gates inside the In MeshMonitor pages', () => {
       fixtures: meshmonitorFixtures(),
     });
     await screen.findByRole('heading', { level: 1, name: 'Direct message encryption' }, { timeout: 5000 });
-    const decrypt = within(await screen.findByRole('region', { name: 'PKI Direct Message Decryption' }));
+    const decrypt = within(await screen.findByRole('region', { name: 'PKI direct message decryption' }));
     expect(await decrypt.findByRole('switch')).toBeDisabled();
     const reliable = within(screen.getByRole('region', { name: 'Reliable PKI' }));
     for (const choice of await reliable.findAllByRole('radio')) expect(choice).toBeEnabled();
@@ -165,13 +165,13 @@ describe('today\'s gates inside the In MeshMonitor pages', () => {
       permissions: { bySource: { [SOURCE_IDS.g2]: { configuration: { read: true, write: true } } } },
       fixtures: meshmonitorFixtures(),
     });
-    expect(await screen.findByRole('region', { name: 'PKI Direct Message Decryption' }, { timeout: 5000 })).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'PKI direct message decryption' }, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Reliable PKI' })).toBeNull();
   });
 
   it('an address from before the pages were joined opens the page that holds it now, at the same row', async () => {
     renderSettings(`${g2}/settings/identity`);
-    await screen.findByRole('heading', { level: 1, name: 'Node Identity' }, { timeout: 5000 });
+    await screen.findByRole('heading', { level: 1, name: 'Node identity' }, { timeout: 5000 });
     for (const [from, to] of [['device', 'device/device'], ['maintenance', 'maintenance/backup'], ['reliable-pki', 'pki-dm']]) {
       goTo(`${g2}/settings/${from}?node=#setting-x`);
       await waitFor(() => expect(realUrl()).toBe(`${g2}/settings/${to}?node=#setting-x`));

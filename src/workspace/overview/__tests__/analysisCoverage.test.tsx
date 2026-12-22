@@ -67,13 +67,13 @@ const WHERE: Record<string, [Place, string] | { notHere: string }> = {
   'All transports': ['bar', 'All transports'],
   'Search nodes': ['bar', 'Filter nodes'],
   'All nodes': ['bar', 'All nodes'],
-  View: { notHere: 'a menu heading: its items are Follow, Auto-zoom, Time Slider and 3D View, below' },
+  View: { notHere: 'a menu heading: its items are Follow, Auto-zoom, Time slider and 3D View, below' },
   Tools: ['bar', 'Tools'],
   Layers: ['bar', 'Layers'],
   Analysis: { notHere: 'a menu heading: its items are the Analysis group of the Layers drawer, below' },
   Follow: ['drawer', 'Follow'],
   'Auto-zoom': ['drawer', 'Auto-zoom'],
-  'Time Slider': ['bar', 'Time Slider'],
+  'Time Slider': ['bar', 'Time slider'],
   '3D View': ['drawer', '3D View'],
   Measure: ['tools', 'Measure'],
   'Link Profile': ['tools', 'Link Profile'],
@@ -261,7 +261,7 @@ const PHONE_TOOLBAR_MOVES: Record<string, [PhonePlace, string]> = {
   'All transports': ['layers', 'All transports'],
   'All nodes': ['layers', 'All nodes'],
   // The Tools sheet's Time section (board 5-09).
-  'Time Slider': ['tools', 'Time Slider'],
+  'Time Slider': ['tools', 'Time slider'],
 };
 
 /** DashboardMap controls placed otherwise on the phone. */

@@ -30,7 +30,7 @@ const trail = () =>
 describe('5-03-time-trails', () => {
   it('5-03-time-trails shows the board', async () => {
     const { container } = renderOverview('/overview/map', { layers: { trails: { enabled: true, lookbackHours: 6 } } });
-    fireEvent.click(await screen.findByRole('button', { name: 'Time Slider' }, { timeout: 5000 }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Time slider' }, { timeout: 5000 }));
     await screen.findByTestId('time-slider');
     fireEvent.click(await trail());
     await within(await screen.findByTestId('analysis-inspector')).findByText('Position Trail');
@@ -39,7 +39,7 @@ describe('5-03-time-trails', () => {
 
   it('Time is today\'s time slider toggle', async () => {
     renderOverview('/overview/map');
-    const time = await screen.findByRole('button', { name: 'Time Slider' }, { timeout: 5000 });
+    const time = await screen.findByRole('button', { name: 'Time slider' }, { timeout: 5000 });
     expect(time).toHaveAttribute('aria-pressed', 'false');
     expect(screen.queryByTestId('time-slider')).toBeNull();
     fireEvent.click(time);

@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  *
  * Boards 9-02 (desktop) and 9-11 (phone): Destinations, native (Task 7.6), and
- * the destination details. Favourite is today's one POST per press
+ * the destination details. Favorite is today's one POST per press
  * (`nodes:write`); search, sort and Copy stay in the browser.
  */
 import { describe, it, expect, vi } from 'vitest';
@@ -36,7 +36,7 @@ describe('9-02-destinations', () => {
     expect(screen.getByRole('button', { name: /Ascending/ })).toBeInTheDocument();
   });
 
-  it('the star sets Favourite: one POST per press', async () => {
+  it('the star sets Favorite: one POST per press', async () => {
     const { log } = renderReticulum(URL_);
     await screen.findByText('Marousi Sideband');
     const row = screen.getByText('Marousi Sideband', { selector: 'strong' }).closest('tr')!;

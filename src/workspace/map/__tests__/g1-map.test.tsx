@@ -58,9 +58,9 @@ describe('g1-map', () => {
     const peek = await openPeek();
     expect(within(peek).getByRole('link', { name: /Message/ })).toHaveAttribute('href', `${g2}/dm/!a1b2c301`);
     expect(within(peek).getByRole('link', { name: /Open node page/ })).toHaveAttribute('href', `${g2}/node/!a1b2c301`);
-    fireEvent.click(within(peek).getByRole('button', { name: 'Organise' }));
+    fireEvent.click(within(peek).getByRole('button', { name: 'Organize' }));
     const sheet = await screen.findByRole('dialog', { name: /Node actions/ });
-    expect(within(sheet).getByRole('tab', { name: 'Organise' })).toHaveAttribute('aria-selected', 'true');
+    expect(within(sheet).getByRole('tab', { name: 'Organize' })).toHaveAttribute('aria-selected', 'true');
     expect(within(sheet).getByRole('button', { name: /Center on Map/ })).toBeInTheDocument();
   });
 
@@ -101,7 +101,7 @@ describe('g1-map', () => {
     await within(head).findByText('Kifisia Rooftop');
     fireEvent.click(within(head).getByRole('button', { name: 'Node actions' }));
     const sheet = await screen.findByRole('dialog', { name: /Node actions/ });
-    fireEvent.click(within(sheet).getByRole('tab', { name: 'Organise' }));
+    fireEvent.click(within(sheet).getByRole('tab', { name: 'Organize' }));
     fireEvent.click(within(sheet).getByRole('button', { name: /Center on Map/ }));
     const peek = await screen.findByRole('dialog', { name: 'Kifisia Rooftop' }, { timeout: 5000 });
     expect(within(peek).getByText('Swipe up for the node page')).toBeInTheDocument();

@@ -5,7 +5,7 @@
  * which the boards draw side by side (note s10n3), each rendered here on its
  * own and checked together:
  * - an MQTT mirror: no composer, today's reason, and a way to the radio; the
- *   board's frame is a DM there, whose header keeps Organise and Data;
+ *   board's frame is a DM there, whose header keeps Organize and Data;
  * - TX disabled: the controls stay, disabled, with today's tooltip;
  * - a guest: the channel, and Login.
  */
@@ -37,7 +37,7 @@ async function mqttMirror(phone: boolean) {
   return container;
 }
 
-/** The board's frame: a DM on the MQTT mirror, with Organise and Data in its header (Task 2.4). */
+/** The board's frame: a DM on the MQTT mirror, with Organize and Data in its header (Task 2.4). */
 async function mqttMirrorDm(phone: boolean) {
   const { container } = renderChat(`/source/${SOURCE_IDS.mqtt}/dm/!a1b2c301`, { phone });
   await screen.findByText(/no radio of its own/);
@@ -90,10 +90,10 @@ describe('read-only states', () => {
     expect(screen.queryByRole('textbox')).toBeNull();
   });
 
-  it('a DM on an MQTT mirror hides the log, the composer and Ask the node; Organise and Data stay', async () => {
+  it('a DM on an MQTT mirror hides the log, the composer and Ask the node; Organize and Data stay', async () => {
     await mqttMirrorDm(false);
     const head = within(screen.getByTestId('dm-header'));
-    expect(head.getByRole('button', { name: 'Organise' })).toBeInTheDocument();
+    expect(head.getByRole('button', { name: 'Organize' })).toBeInTheDocument();
     expect(head.getByRole('button', { name: 'Data' })).toBeInTheDocument();
     expect(head.queryByRole('button', { name: 'Ask the node' })).toBeNull();
     expect(screen.queryByText('Can you run a traceroute to me?')).toBeNull();

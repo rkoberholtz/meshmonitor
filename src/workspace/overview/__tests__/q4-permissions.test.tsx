@@ -39,7 +39,7 @@ describe('q4-permissions', () => {
     expect(await screen.findByText('On Heltec MeshCore')).toBeInTheDocument();
     await waitFor(() => expect(pressed(screen.getByRole('group', { name: 'Node Details & DM' }))).toBe('Read'));
     expect(screen.queryByRole('group', { name: 'Channel 0 (Primary)' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'View on Map: Nodes & map on Heltec MeshCore' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'View on map: Nodes & map on Heltec MeshCore' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('a segment saves only that device\'s set', async () => {

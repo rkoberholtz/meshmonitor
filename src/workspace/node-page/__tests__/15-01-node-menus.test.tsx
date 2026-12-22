@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  *
  * Board 15-01 (desktop): the node page header's three menus, Ask the node,
- * Organise and Data, with today's gates. The board draws the three open
+ * Organize and Data, with today's gates. The board draws the three open
  * together only to fit the canvas (s15n0); in the product one opens at a time
  * (D9c), so the check runs over each menu in turn. Data ends with the
  * "Who can use these" card, today's gates in words.
@@ -32,7 +32,7 @@ const operator = {
   },
 };
 
-type MenuName = 'Ask the node' | 'Organise' | 'Data';
+type MenuName = 'Ask the node' | 'Organize' | 'Data';
 
 async function openPage(opts = {}) {
   renderChat(kifisia, opts);
@@ -49,7 +49,7 @@ function openMenu(name: MenuName) {
 describe('15-01-node-menus', () => {
   it('15-01-node-menus shows the board', async () => {
     await openPage(operator);
-    const names = ['Ask the node', 'Organise', 'Data'] as const;
+    const names = ['Ask the node', 'Organize', 'Data'] as const;
     const texts = names.map((name) => {
       const text = openMenu(name).parentElement!.textContent ?? '';
       fireEvent.click(screen.getByRole('button', { name })); // closes it again
@@ -73,7 +73,7 @@ describe('15-01-node-menus', () => {
     expect(card).toHaveTextContent('traceroute:write · Traceroute, Request Neighbors');
     expect(card).toHaveTextContent('messages:write · Exchange Node Info, Exchange Position, Request Telemetry, Purge Data');
     expect(card).toHaveTextContent('settings:write · Scan for Admin');
-    expect(card).toHaveTextContent('nodes:write · Organise items, Override Position; Copy NodeInfo, with nodes:read on its source');
+    expect(card).toHaveTextContent('nodes:write · Organize items, Override Position; Copy NodeInfo, with nodes:read on its source');
     expect(card).toHaveTextContent('admins only + nodes:write · Merge history…');
   });
 

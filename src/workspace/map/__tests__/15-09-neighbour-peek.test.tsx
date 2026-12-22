@@ -39,7 +39,7 @@ describe('15-09-neighbour-peek', () => {
 
   it('a two-way link shows SNR each way with when it was heard', async () => {
     peek(both);
-    const panel = await screen.findByRole('complementary', { name: 'Neighbour link' });
+    const panel = await screen.findByRole('complementary', { name: 'Neighbor link' });
     expect(panel).toHaveTextContent('Hymettus Relay');
     expect(panel).toHaveTextContent('SNR +4.5 dB');
     expect(panel).toHaveTextContent('SNR -2.0 dB');
@@ -51,7 +51,7 @@ describe('15-09-neighbour-peek', () => {
 
   it('a one-way link says there is no report back', async () => {
     peek(oneWay);
-    const panel = await screen.findByRole('complementary', { name: 'Neighbour link' });
+    const panel = await screen.findByRole('complementary', { name: 'Neighbor link' });
     expect(panel).toHaveTextContent('MQTT');
     expect(panel).toHaveTextContent('SNR -6.5 dB');
     expect(panel).toHaveTextContent('no report back');

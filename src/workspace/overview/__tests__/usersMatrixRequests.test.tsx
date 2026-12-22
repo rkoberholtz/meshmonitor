@@ -86,7 +86,7 @@ describe('Users › one permission change sends exactly today\'s request', () =>
   it('View on Map on a channel cell: Channel 1 on Station G2', async () => {
     const classic = await classicSends(S.g2, () => tick('Channel 1 (gauntlet)', 'View on Map'));
     const sent = await workspaceSends(async () =>
-      fireEvent.click(await screen.findByRole('button', { name: 'View on Map: Channel 1 on Station G2' })));
+      fireEvent.click(await screen.findByRole('button', { name: 'View on map: Channel 1 on Station G2' })));
     expect(sent).toEqual([classic]);
   });
 

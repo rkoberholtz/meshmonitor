@@ -42,7 +42,7 @@ describe('what the settings list says beside its categories', () => {
     renderSettings(`${g2}/settings/lora`);
     await editHops();
     await waitFor(() => expect(editsIn(row(/^LoRa/))).toHaveTextContent('1 edit'));
-    expect(editsIn(row(/^Node Identity/))).toBeNull();
+    expect(editsIn(row(/^Node identity/))).toBeNull();
   });
 
   it('the count goes after Discard', async () => {

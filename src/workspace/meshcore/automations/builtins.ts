@@ -291,7 +291,7 @@ export function builtinTable(t: TFunction, ctx: BuiltinCtx): Builtin[] {
           help: t('automation.auto_ack.cooldown_help', 'seconds (0 = no cooldown)') },
         { kind: 'number', key: 'preSendDelaySeconds', label: t('automation.auto_ack.presend_delay_label', 'Pre-Send Delay'), min: 0, max: 120,
           help: t('automation.auto_ack.presend_delay_help', 'seconds (0 = send immediately, max 120)') },
-        { kind: 'textarea', key: 'ignoredNodes', label: t('meshcore.automation.autoack.node_ignore_list', 'Sender Ignore List'),
+        { kind: 'textarea', key: 'ignoredNodes', label: t('meshcore.automation.autoack.node_ignore_list', 'Sender ignore list'),
           help: t('meshcore.automation.autoack.node_ignore_list_description') },
         { kind: 'textarea', key: 'testMessages', label: t('automation.auto_ack.pattern_testing', 'Pattern Testing') },
       ],

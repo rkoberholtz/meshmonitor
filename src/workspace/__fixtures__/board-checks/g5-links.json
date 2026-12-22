@@ -1,7 +1,7 @@
 {
   "must": [
     "Ask the node",
-    "Organise",
+    "Organize",
     "Data",
     "Traceroute",
     "Neighbor Info",
@@ -9,7 +9,7 @@
     "DMs"
   ],
   "absent": [
-    "Favourite"
+    "Favorite"
   ],
   "source": "written"
 }

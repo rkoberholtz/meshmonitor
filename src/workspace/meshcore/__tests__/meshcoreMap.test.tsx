@@ -76,7 +76,7 @@ describe('MeshCore map page', () => {
     const drawer = await screen.findByTestId('layers-drawer');
     for (const b of within(drawer).getAllByRole('button', { expanded: false })) fireEvent.click(b);
     for (const b of within(drawer).queryAllByRole('button', { name: /more ·/ })) fireEvent.click(b);
-    for (const name of ['Legend', 'Repeater', 'Companion', 'Show only repeaters and routers', 'Hide nodes without a current position advert', 'Paths', 'Neighbours', 'Show Cross-Source Links', 'Position history', 'County lines', 'Show Polar Grid', 'Show Local Markers']) {
+    for (const name of ['Legend', 'Repeater', 'Companion', 'Show only repeaters and routers', 'Hide nodes without a current position advert', 'Paths', 'Neighbors', 'Show Cross-Source Links', 'Position history', 'County lines', 'Show Polar Grid', 'Show Local Markers']) {
       expect(within(drawer).getByRole('switch', { name })).toBeInTheDocument();
     }
     fireEvent.click(within(drawer).getByRole('switch', { name: 'Paths' }));

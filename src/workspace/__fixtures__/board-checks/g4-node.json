@@ -1,7 +1,7 @@
 {
   "must": [
     "Ask the node",
-    "Organise",
+    "Organize",
     "Data",
     "SNR · RSSI",
     "Ch. util",
@@ -12,7 +12,7 @@
     "DMs"
   ],
   "absent": [
-    "Favourite"
+    "Favorite"
   ],
   "source": "written"
 }

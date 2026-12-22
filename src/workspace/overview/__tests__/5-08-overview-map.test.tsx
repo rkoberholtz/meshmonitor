@@ -3,7 +3,7 @@
  *
  * Board 5-08-overview-map (phone): the all-devices map full screen under the
  * tab bar, with Back to the Overview Home and the search pill. Task 4.1 builds
- * this frame; Tools, Time, the Traceroutes / Neighbours chips and the
+ * this frame; Tools, Time, the Traceroutes / Neighbors chips and the
  * inspector hint are the Analysis tools of Tasks 4.2 / 4.3 (s5n1), which own
  * the full expectBoard.
  */
@@ -31,7 +31,7 @@ describe('5-08-overview-map', () => {
   });
 });
 
-const HINT = 'Tap a node, route segment, neighbour link or trail to inspect it';
+const HINT = 'Tap a node, route segment, neighbor link or trail to inspect it';
 
 /** Task 4.3 (Ruling CA): the board's Analysis frame — Tools, Time, Layers, the chips and the inspect hint. */
 describe('5-08-overview-map: Analysis on the phone', () => {

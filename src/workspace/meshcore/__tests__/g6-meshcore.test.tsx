@@ -3,8 +3,8 @@
  *
  * Board g6-meshcore (phone): Lycabettus Repeater's node page. A repeater keeps
  * Log in first (today's console for this node, where the login and the saved
- * password live), then Ask the node, Organise and Data; the tabs Overview,
- * Telemetry, Neighbours and the Console shortcut. Overview: the Path card with
+ * password live), then Ask the node, Organize and Data; the tabs Overview,
+ * Telemetry, Neighbors and the Console shortcut. Overview: the Path card with
  * Discover path and Reset and their lines, and the Repeater facts (Admin login
  * not logged in). Ping lives in Ask the node (note s8n0).
  */
@@ -57,7 +57,7 @@ describe('g6-meshcore', () => {
     await waitFor(() => expect(log.writes.filter((w) => w.path.endsWith('/trace-path'))).toHaveLength(1));
   });
 
-  it('the Neighbours tab reads the stored table and sends nothing until asked', async () => {
+  it('the Neighbors tab reads the stored table and sends nothing until asked', async () => {
     const { log } = renderMeshCore(`${route}/neighbours`, { phone: true });
     expect(await screen.findByText('No neighbours reported.')).toBeInTheDocument();
     expect(screen.getByText('Sends 1 request to the repeater per page, up to 5 pages, one a minute')).toBeInTheDocument();

@@ -53,11 +53,11 @@ for (const size of [
       await expect(page.getByRole('dialog', { name: 'Delete' })).toBeVisible();
       await page.getByRole('dialog', { name: 'Delete' }).getByRole('button', { name: 'Cancel' }).click();
       await page.getByRole('button', { name: 'More for Hiking trails' }).click();
-      const style = page.getByRole('menuitem', { name: 'Colour and style' });
+      const style = page.getByRole('menuitem', { name: 'Color and style' });
       await style.waitFor();
       expect(await hitsItself(style)).toBe(true);
       await style.click();
-      await expect(page.getByRole('dialog', { name: /Colour and style/ })).toBeVisible();
+      await expect(page.getByRole('dialog', { name: /Color and style/ })).toBeVisible();
     });
 
     test('Embed: the last profile\'s Delete opens today\'s confirm', async ({ page }) => {

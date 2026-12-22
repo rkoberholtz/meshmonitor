@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * NodeActionMenus (spec s10n0): Ask the node / Organise / Data with today's
+ * NodeActionMenus (spec s10n0): Ask the node / Organize / Data with today's
  * gates, today's requests and a Sends line on everything that transmits.
  * Meshtastic items are driven through the DM screen, which mounts the
  * providers the node hook needs; the other protocols render on their own.
@@ -31,7 +31,7 @@ const pollWithChannels = (byNode: Record<number, number>) => ({
   nodes: athensFixture.poll.nodes!.map((n) => (n.nodeNum in byNode ? { ...n, channel: byNode[n.nodeNum] } : n)),
 });
 
-async function openMenu(name: 'Ask the node' | 'Organise' | 'Data', opts = {}) {
+async function openMenu(name: 'Ask the node' | 'Organize' | 'Data', opts = {}) {
   renderChat(route, opts);
   const head = await screen.findByTestId('dm-header');
   await within(head).findByText('Kifisia Rooftop');
@@ -140,9 +140,9 @@ describe('gates: an item without permission stays listed, disabled, with its rea
     ['Ask the node', 'Request Neighbors', 'Needs traceroute:write'],
     ['Ask the node', 'Exchange Node Info', 'Needs messages:write'],
     ['Ask the node', 'Scan for Admin', 'Needs settings:write'],
-    ['Organise', 'Add to favorites', 'Needs nodes:write'],
-    ['Organise', 'Ignore Node', 'Needs nodes:write'],
-    ['Organise', 'Hide from Map', 'Needs nodes:write'],
+    ['Organize', 'Add to favorites', 'Needs nodes:write'],
+    ['Organize', 'Ignore Node', 'Needs nodes:write'],
+    ['Organize', 'Hide from Map', 'Needs nodes:write'],
     ['Data', 'Override Position', 'Needs nodes:write'],
     ['Data', 'Copy NodeInfo', 'Needs nodes:write'],
     ['Data', 'Merge history…', 'Admins only, with nodes:write'],
@@ -247,12 +247,12 @@ describe('Purge data', () => {
 });
 
 describe('other protocols', () => {
-  it('an MQTT mirror has no Ask the node; Organise and Data stay', async () => {
+  it('an MQTT mirror has no Ask the node; Organize and Data stay', async () => {
     renderChat(`/source/${SOURCE_IDS.mqtt}/dm/!a1b2c301`);
     const head = await screen.findByTestId('dm-header');
   await within(head).findByText('Kifisia Rooftop');
     expect(within(head).queryByRole('button', { name: 'Ask the node' })).toBeNull();
-    expect(within(head).getByRole('button', { name: 'Organise' })).toBeInTheDocument();
+    expect(within(head).getByRole('button', { name: 'Organize' })).toBeInTheDocument();
     expect(within(head).getByRole('button', { name: 'Data' })).toBeInTheDocument();
   });
 
@@ -269,13 +269,13 @@ describe('other protocols', () => {
 
   it('Reticulum has no asks', async () => {
     renderWorkspace(<NodeActionMenus protocol="reticulum" sourceId={SOURCE_IDS.rns} node={kifisia} variant="tiles" />);
-    await screen.findByRole('group', { name: 'Organise' });
+    await screen.findByRole('group', { name: 'Organize' });
     expect(screen.queryByRole('group', { name: 'Ask the node' })).toBeNull();
   });
 
   it('the buttons variant (phone peek tiles) says each button opens a dialog', async () => {
     renderWorkspace(<NodeActionMenus protocol="reticulum" sourceId={SOURCE_IDS.rns} node={kifisia} variant="buttons" />);
-    const tiles = await screen.findAllByRole('button', { name: /Organise|Data/ });
+    const tiles = await screen.findAllByRole('button', { name: /Organize|Data/ });
     expect(tiles.length).toBeGreaterThan(0);
     for (const tile of tiles) expect(tile).toHaveAttribute('aria-haspopup', 'dialog');
   });
@@ -289,8 +289,8 @@ describe('header menu placement (map peek near the bottom)', () => {
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(rect(top, bottom) as DOMRect);
     vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(contentHeight);
     renderWorkspace(<NodeActionMenus protocol="reticulum" sourceId={SOURCE_IDS.rns} node={kifisia} variant="menus" />);
-    fireEvent.click(screen.getByRole('button', { name: 'Organise' }));
-    return screen.getByRole('group', { name: 'Organise' }).parentElement as HTMLElement;
+    fireEvent.click(screen.getByRole('button', { name: 'Organize' }));
+    return screen.getByRole('group', { name: 'Organize' }).parentElement as HTMLElement;
   }
 
   afterEach(() => vi.restoreAllMocks());
@@ -323,8 +323,8 @@ describe('header menu placement (map peek near the bottom)', () => {
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(rect(40, 70) as DOMRect);
     vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(667);
     renderWorkspace(<NodeActionMenus protocol="reticulum" sourceId={SOURCE_IDS.rns} node={kifisia} variant="menus" />);
-    fireEvent.click(screen.getByRole('button', { name: 'Organise' }));
-    const pop = screen.getByRole('group', { name: 'Organise' }).parentElement as HTMLElement;
+    fireEvent.click(screen.getByRole('button', { name: 'Organize' }));
+    const pop = screen.getByRole('group', { name: 'Organize' }).parentElement as HTMLElement;
     // Floor = 100 - 32 = 68px; above (18) beats below (8), bottom = 100 - 16 - 68.
     await waitFor(() => expect(pop.style.bottom).toBe('16px'));
     expect(pop.style.maxHeight).toBe('min(70vh, 68px)');

@@ -65,7 +65,7 @@ describe('Main', () => {
     expect(within(peek).getByText('!a1b2c301')).toBeInTheDocument();
     expect(within(peek).getByText('Hops')).toBeInTheDocument();
     expect(within(peek).getByRole('link', { name: /Message/ })).toHaveAttribute('href', `${g2}/dm/!a1b2c301`);
-    for (const menu of ['Ask the node', 'Organise', 'Data']) {
+    for (const menu of ['Ask the node', 'Organize', 'Data']) {
       expect(within(peek).getByRole('button', { name: menu })).toBeInTheDocument();
     }
     expect(within(peek).getByRole('link', { name: /Open node page/ })).toHaveAttribute('href', `${g2}/node/!a1b2c301`);
@@ -77,7 +77,7 @@ describe('Main', () => {
     renderChat(route, { anonymous: true, permissions: { bySource: { [SOURCE_IDS.g2]: { nodes: { read: true, write: false } } } } });
     const peek = await openPeek();
     expect(within(peek).queryByRole('link', { name: /Message/ })).toBeNull();
-    expect(within(peek).queryByRole('button', { name: 'Organise' })).toBeNull();
+    expect(within(peek).queryByRole('button', { name: 'Organize' })).toBeNull();
     expect(within(peek).getByRole('link', { name: /Open node page/ })).toBeInTheDocument();
   });
 
@@ -92,8 +92,8 @@ describe('Main', () => {
     renderChat(`${g2}/dm/!a1b2c301`);
     const head = await screen.findByTestId('dm-header');
     await within(head).findByText('Kifisia Rooftop');
-    fireEvent.click(within(head).getByRole('button', { name: 'Organise' }));
-    fireEvent.click(within(screen.getByRole('group', { name: 'Organise' })).getByRole('button', { name: /Center on Map/ }));
+    fireEvent.click(within(head).getByRole('button', { name: 'Organize' }));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Organize' })).getByRole('button', { name: /Center on Map/ }));
     const peek = await screen.findByRole('complementary', { name: 'Kifisia Rooftop' }, { timeout: 5000 });
     expect(within(peek).getByText('!a1b2c301')).toBeInTheDocument();
   });

@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  *
  * Board 8-20 (phone): Glyfada Beach's node page. Back to Nodes and ⋯, the four
- * tiles (Message, Ask the node, Organise, Data), Not in the radio first, the
+ * tiles (Message, Ask the node, Organize, Data), Not in the radio first, the
  * Path card (route chips, Edit path, Discover path and Reset path with their
  * lines), Ping and Trace path. Edit path opens the path editor in a sheet;
  * Data holds Share, Export and Remove (note s8n6).

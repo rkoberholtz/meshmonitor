@@ -75,6 +75,7 @@ Most of it is in the **Workspace** layout (You › Layout). [See every differenc
 - Adding a MeshCore TCP device saves at once instead of waiting for the radio to connect, so a slow radio no longer leaves the Add device screen up, and pressing Save again no longer adds the device twice.
 - MeshCore hashtag channels show one "#" on Overview › Messages and in automation summaries, instead of "##".
 - Opening a MeshCore device from Overview › Messages shows its channel in the Workspace, not the Classic MeshCore page.
+- Workspace text uses sentence case and US spelling (neighbor, favorite, color). Classic's wording is unchanged.
 - [The changelog](CHANGELOG.md) lists every change.
 
 ### Before and after

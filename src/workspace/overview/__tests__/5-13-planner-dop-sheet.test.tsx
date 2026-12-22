@@ -51,7 +51,7 @@ describe('5-13-planner-dop-sheet', () => {
 
   // Fix round 1 (I1): one owner for the bottom of the phone map. Layout is not computed in jsdom, so the
   // structure is asserted: everything at the bottom is in one dock that scrolls as one, the slider at its foot.
-  it('GNSS DOP, the Link Profile drawer and the Time Slider share one bottom dock, the slider last', async () => {
+  it('GNSS DOP, the Link Profile drawer and the Time slider share one bottom dock, the slider last', async () => {
     renderOverview('/overview/map', { phone: true, config: { timeSlider: { ...DEFAULT_CONFIG.timeSlider, enabled: true } } });
     const layers = within(await openPhoneSheet('Layers'));
     fireEvent.click(layers.getByRole('switch', { name: 'GNSS DOP' }));

@@ -109,7 +109,7 @@ describe('I2: Delete asks first', () => {
   it.each([
     ['auto-responder', 'Remove Trigger', /The trigger is removed from the list now and deleted when you save\. weather \{location\}/],
     ['timer-triggers', 'Remove timer?', /The trigger is removed from the list now and deleted when you save\. Morning net/],
-    ['geofence-triggers', 'Remove Geofence Trigger', /Are you sure you want to remove "Lycabettus hill"\?/],
+    ['geofence-triggers', 'Remove geofence trigger', /Are you sure you want to remove "Lycabettus hill"\?/],
   ])('%s: Delete opens today\'s confirm; Cancel keeps it, Enter does nothing, Remove removes it', async (id, title, words) => {
     renderAutomations(`${AUTO}/${id}`);
     const before = (await screen.findAllByRole('button', { name: 'Delete' })).length;

@@ -114,7 +114,7 @@ describe('10-01-dm-conversation', () => {
     expect(within(head).getByRole('link', { name: /Kifisia Rooftop/ })).toHaveAttribute('href', `${g2}/node/!a1b2c301`);
     expect(head).toHaveTextContent('Last seen');
     expect(head).toHaveTextContent('2 hops · !a1b2c301');
-    for (const name of ['Ask the node', 'Organise', 'Data']) {
+    for (const name of ['Ask the node', 'Organize', 'Data']) {
       expect(within(head).getByRole('button', { name })).toBeInTheDocument();
     }
   });

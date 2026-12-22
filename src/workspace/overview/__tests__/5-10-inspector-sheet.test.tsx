@@ -17,7 +17,7 @@ vi.mock('../../../contexts/WebSocketContext', async (orig) => ({
   WebSocketProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 
-const HINT = 'Tap a node, route segment, neighbour link or trail to inspect it';
+const HINT = 'Tap a node, route segment, neighbor link or trail to inspect it';
 
 async function openNeighbourLink() {
   fireEvent.click(await lineIn('neighbors'));
@@ -74,7 +74,7 @@ describe('5-10-inspector-sheet', () => {
     fireEvent.click(layers.getByRole('switch', { name: 'GNSS DOP' }));
     fireEvent.click(layers.getByRole('button', { name: 'Close' }));
     fireEvent.click(await marker('KFR'));
-    expect(screen.getByText('Close GNSS DOP to inspect a node, route segment, neighbour link or trail')).toBeInTheDocument();
+    expect(screen.getByText('Close GNSS DOP to inspect a node, route segment, neighbor link or trail')).toBeInTheDocument();
     expect(screen.queryByTestId('analysis-inspector')).toBeNull();
     expect(screen.queryByText(HINT)).toBeNull();
   });

@@ -38,7 +38,7 @@ describe('g4-node', () => {
     renderChat(kifisia, { phone: true });
     await screen.findByRole('heading', { level: 1, name: 'Kifisia Rooftop' }, { timeout: 5000 });
     expect(screen.getByRole('link', { name: 'Message' })).toHaveAttribute('href', `${g2}/dm/!a1b2c301`);
-    for (const tile of ['Ask the node', 'Organise', 'Data']) expect(screen.getByRole('button', { name: tile })).toBeInTheDocument();
+    for (const tile of ['Ask the node', 'Organize', 'Data']) expect(screen.getByRole('button', { name: tile })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Nodes' })).toHaveAttribute('href', `${g2}/nodes`);
     expect(screen.getByRole('button', { name: 'Node actions' })).toBeInTheDocument();
   });

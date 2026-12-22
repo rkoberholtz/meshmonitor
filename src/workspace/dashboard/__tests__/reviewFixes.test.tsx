@@ -118,7 +118,7 @@ describe('Task 8.1 fix round 1', () => {
     expect(cards()).toHaveLength(3);
     fireEvent.click(screen.getByRole('button', { name: /^Filters/ }));
     const sheet = await screen.findByRole('dialog', { name: 'Filters' });
-    fireEvent.change(within(sheet).getByRole('combobox', { name: 'Select Node' }), { target: { value: '!a1b2c301' } });
+    fireEvent.change(within(sheet).getByRole('combobox', { name: 'Select node' }), { target: { value: '!a1b2c301' } });
     fireEvent.click(within(sheet).getByRole('button', { name: 'Close' }));
     // Widgets stay, as today; only the matching charts show.
     expect(cards()).toEqual(['Hop Distribution', expect.stringContaining('Kifisia Rooftop')]);

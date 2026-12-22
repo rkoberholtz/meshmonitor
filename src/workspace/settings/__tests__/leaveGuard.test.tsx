@@ -53,7 +53,7 @@ describe('leave guard', () => {
   it('moving between categories never asks', async () => {
     renderSettings(`${g2}/settings/lora`);
     await editHops();
-    fireEvent.click(within(screen.getByRole('navigation', { name: 'Settings' })).getByRole('link', { name: 'Node Identity' }));
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Settings' })).getByRole('link', { name: 'Node identity' }));
     await waitFor(() => expect(realUrl()).toBe(`${g2}/settings/identity`));
     expect(screen.queryByRole('dialog')).toBeNull();
   });

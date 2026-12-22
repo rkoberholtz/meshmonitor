@@ -61,11 +61,11 @@ async function centerOnMap(phone: boolean) {
   if (phone) {
     fireEvent.click(within(head).getByRole('button', { name: 'Node actions' }));
     const sheet = await screen.findByRole('dialog', { name: /Node actions/ });
-    fireEvent.click(within(sheet).getByRole('tab', { name: 'Organise' }));
+    fireEvent.click(within(sheet).getByRole('tab', { name: 'Organize' }));
     fireEvent.click(within(sheet).getByRole('button', { name: /Center on Map/ }));
   } else {
-    fireEvent.click(within(head).getByRole('button', { name: 'Organise' }));
-    fireEvent.click(within(screen.getByRole('group', { name: 'Organise' })).getByRole('button', { name: /Center on Map/ }));
+    fireEvent.click(within(head).getByRole('button', { name: 'Organize' }));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Organize' })).getByRole('button', { name: /Center on Map/ }));
   }
 }
 

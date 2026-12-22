@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  *
  * Board 10-07 (phone): the DM with its node actions sheet open (⋯): Ask the
- * node / Organise / Data, each item with today's label and its Sends line.
+ * node / Organize / Data, each item with today's label and its Sends line.
  */
 import type { ReactNode } from 'react';
 import { describe, it, expect, vi } from 'vitest';
@@ -35,12 +35,12 @@ describe('10-07-dm-conversation', () => {
     expectBoard('10-07-dm-conversation', joined(container, sheet));
   });
 
-  it('the sheet switches between Ask the node, Organise and Data', async () => {
+  it('the sheet switches between Ask the node, Organize and Data', async () => {
     const { sheet } = await openSheet();
     const s = within(sheet);
     expect(s.getByRole('tab', { name: 'Ask the node' })).toHaveAttribute('aria-selected', 'true');
     expect(s.getByRole('button', { name: /^Exchange Node Info/ })).toBeInTheDocument();
-    fireEvent.click(s.getByRole('tab', { name: 'Organise' }));
+    fireEvent.click(s.getByRole('tab', { name: 'Organize' }));
     expect(s.getByRole('button', { name: /^Add to favorites/ })).toBeInTheDocument();
     expect(s.queryByRole('button', { name: /^Exchange Node Info/ })).toBeNull();
     fireEvent.click(s.getByRole('tab', { name: 'Data' }));

@@ -80,7 +80,7 @@ describe('14-08-auto-acknowledge', () => {
     const { log } = renderAutomations(PAGE);
     await loaded();
     fireEvent.click(screen.getByRole('button', { name: 'Convert to rule' }));
-    const sheet = await screen.findByRole('dialog', { name: 'Convert Auto Acknowledge to a rule' });
+    const sheet = await screen.findByRole('dialog', { name: 'Convert auto acknowledge to a rule' });
     await within(sheet).findByText('Trigger pattern');
     expect(writes(log, '/convert/preview')).toHaveLength(1);
     expect(writes(log, '/convert/create')).toHaveLength(0);

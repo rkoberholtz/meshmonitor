@@ -72,7 +72,7 @@ describe('13-09 / 13-25 scripts', () => {
     expect(log.writes.filter((w) => w.path.endsWith('/update'))).toHaveLength(1);
   });
 
-  it('Delete on a script in use names the automations, Enter does not confirm, and Delete Anyway sends one request', async () => {
+  it('Delete on a script in use names the automations, Enter does not confirm, and Delete anyway sends one request', async () => {
     const { log } = renderServer(PATH);
     fireEvent.click(await screen.findByRole('button', { name: 'Delete weather.py' }));
     const sheet = await screen.findByRole('dialog', { name: 'Delete script' });
@@ -81,7 +81,7 @@ describe('13-09 / 13-25 scripts', () => {
     fireEvent.submit(sheet.querySelector('form') ?? sheet);
     await new Promise((r) => setTimeout(r, 20));
     expect(log.writes.filter((w) => w.method === 'DELETE')).toHaveLength(0);
-    fireEvent.click(within(sheet).getByRole('button', { name: 'Delete Anyway' }));
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Delete anyway' }));
     await waitFor(() => expect(log.writes).toContainEqual({ method: 'DELETE', path: '/api/scripts/weather.py', body: undefined }));
   });
 

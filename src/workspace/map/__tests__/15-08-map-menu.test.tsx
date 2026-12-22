@@ -93,7 +93,7 @@ describe('15-08-map-menu', () => {
     const menu = await openMapMenu();
     expect(within(menu).getByText('Click a second point; snaps to nodes')).toBeInTheDocument();
     await pick(menu, /^Measure from here/);
-    expect(screen.getByRole('button', { name: 'Measure Distance' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Measure distance' })).toHaveAttribute('aria-pressed', 'true');
     // Anchor A: the node nearest the spot the menu opened on, before any click.
     await waitFor(() => expect(measurePaths()).toHaveLength(1));
     // A click far from the spot snaps to another node: B, and the line between them with its distance.

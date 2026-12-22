@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * Board 15-11 (phone): the node page's Organise tile opens the Node actions
+ * Board 15-11 (phone): the node page's Organize tile opens the Node actions
  * sheet on its tab (s15n5). The board's viewer lacks nodes:write, so every
  * item stays listed, off, with today's reason.
  */
@@ -22,7 +22,7 @@ vi.mock('../../../App', async () => ({ default: (await import('../../__tests__/p
 /** Reads the node and its messages; changes nothing. */
 const reader = { permissions: { bySource: { [SOURCE_IDS.g2]: { nodes: { read: true, write: false }, messages: { read: true, write: false } } } } };
 
-async function openTile(name: 'Organise' | 'Data') {
+async function openTile(name: 'Organize' | 'Data') {
   renderChat(kifisia, { phone: true, ...reader });
   await screen.findByRole('heading', { level: 1, name: 'Kifisia Rooftop' }, { timeout: 5000 });
   fireEvent.click(screen.getByRole('button', { name }));
@@ -31,13 +31,13 @@ async function openTile(name: 'Organise' | 'Data') {
 
 describe('15-11-node-menus', () => {
   it('15-11-node-menus shows the board', async () => {
-    const sheet = await openTile('Organise');
-    expect(within(sheet).getByRole('tab', { name: 'Organise' })).toHaveAttribute('aria-selected', 'true');
+    const sheet = await openTile('Organize');
+    expect(within(sheet).getByRole('tab', { name: 'Organize' })).toHaveAttribute('aria-selected', 'true');
     expectBoard('15-11-node-menus', sheet);
   });
 
-  it('every Organise item is off without nodes:write, the Aircraft marks and Apply to all sources too', async () => {
-    const sheet = within(await openTile('Organise'));
+  it('every Organize item is off without nodes:write, the Aircraft marks and Apply to all sources too', async () => {
+    const sheet = within(await openTile('Organize'));
     for (const label of ['Add to favorites', 'Set Favorite Lock', 'Ignore Node', 'Hide from Map', 'Mark as aircraft', 'Clear aircraft override']) {
       expect(sheet.getByRole('button', { name: new RegExp(`^${label}`) })).toBeDisabled();
     }

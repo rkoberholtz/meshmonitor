@@ -99,7 +99,7 @@ describe('IC minors', () => {
     fireEvent.click(await enabled(/Run Test/, within(sheet)));
     expect(await within(sheet).findByText('PARAM_location')).toBeInTheDocument();
     expect(within(sheet).getByText('marousi')).toBeInTheDocument();
-    expect(within(sheet).getByText('Extracted Parameters')).toBeInTheDocument();
+    expect(within(sheet).getByText('Extracted parameters')).toBeInTheDocument();
   });
 
   it('Minor 4: no matching nodes shows today\'s line', async () => {

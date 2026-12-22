@@ -39,7 +39,7 @@ describe('15-21-neighbour-peek', () => {
 
   it('is a bottom sheet with SNR each way', async () => {
     peek(both);
-    const sheet = await screen.findByRole('dialog', { name: /Neighbour link/ });
+    const sheet = await screen.findByRole('dialog', { name: /Neighbor link/ });
     expect(sheet).toHaveAttribute('data-side', 'bottom');
     expect(within(sheet).getByText(/Hymettus Relay/, { selector: 'h2 *' })).toBeInTheDocument();
     expect(sheet).toHaveTextContent('SNR +4.5 dB');
@@ -49,7 +49,7 @@ describe('15-21-neighbour-peek', () => {
   it('Close calls back', async () => {
     let closed = false;
     peek(both, () => { closed = true; });
-    fireEvent.click(within(await screen.findByRole('dialog', { name: /Neighbour link/ })).getByRole('button', { name: 'Close' }));
+    fireEvent.click(within(await screen.findByRole('dialog', { name: /Neighbor link/ })).getByRole('button', { name: 'Close' }));
     expect(closed).toBe(true);
   });
 });

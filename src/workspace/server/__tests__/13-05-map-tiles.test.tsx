@@ -79,8 +79,8 @@ describe('13-05 / 13-22 map & tiles', () => {
     fireEvent.click(screen.getByRole('menuitemcheckbox', { name: 'Disable click popup' }));
     await waitFor(() => expect(log.writes).toContainEqual({ method: 'PUT', path: '/api/geojson/layers/layer-attica', body: { disablePopup: true } }));
     more();
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Colour and style' }));
-    const style = await screen.findByRole('dialog', { name: /Colour and style/ });
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Color and style' }));
+    const style = await screen.findByRole('dialog', { name: /Color and style/ });
     fireEvent.change(within(style).getByLabelText('Color'), { target: { value: '#ff0000' } });
     await waitFor(() =>
       expect(log.writes).toContainEqual({ method: 'PUT', path: '/api/geojson/layers/layer-attica', body: { style: { color: '#ff0000', opacity: 0.8, fillOpacity: 0.2, weight: 2 } } }),
@@ -165,7 +165,7 @@ describe('13-05 / 13-22 map & tiles', () => {
     const { log } = renderServer(PATH);
     expect(await screen.findByText(/37\.9800, 23\.7300 · zoom 11/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Pick on map' }));
-    const sheet = await screen.findByRole('dialog', { name: 'Default map centre' });
+    const sheet = await screen.findByRole('dialog', { name: 'Default map center' });
     expect(sheet.querySelector('.leaflet-container')).not.toBeNull();
     fireEvent.click(within(sheet).getByRole('button', { name: 'Clear' }));
     await waitFor(() =>
@@ -174,13 +174,13 @@ describe('13-05 / 13-22 map & tiles', () => {
     expect(await screen.findByText(/No default center configured/)).toBeInTheDocument();
   });
 
-  it('Save as Default writes the view the map shows', async () => {
+  it('Save as default writes the view the map shows', async () => {
     const maps = captureMaps();
     const { log } = renderServer(PATH);
     fireEvent.click(await screen.findByRole('button', { name: 'Pick on map' }));
-    const sheet = await screen.findByRole('dialog', { name: 'Default map centre' });
+    const sheet = await screen.findByRole('dialog', { name: 'Default map center' });
     maps.at(-1)!.setView([10, 20], 5, { animate: false });
-    fireEvent.click(within(sheet).getByRole('button', { name: 'Save as Default' }));
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Save as default' }));
     await waitFor(() => expect(centreWrites(log)).toEqual([{ defaultMapCenterLat: '10', defaultMapCenterLon: '20', defaultMapCenterZoom: '5' }]));
   });
 
@@ -188,28 +188,28 @@ describe('13-05 / 13-22 map & tiles', () => {
     const maps = captureMaps();
     const { log } = renderServer(PATH);
     fireEvent.click(await screen.findByRole('button', { name: 'Pick on map' }));
-    let sheet = await screen.findByRole('dialog', { name: 'Default map centre' });
+    let sheet = await screen.findByRole('dialog', { name: 'Default map center' });
     maps.at(-1)!.setView([10, 20], 5, { animate: false });
     fireEvent.click(within(sheet).getByRole('button', { name: 'Close' }));
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Default map centre' })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Default map center' })).toBeNull());
     fireEvent.click(screen.getByRole('button', { name: 'Pick on map' }));
-    sheet = await screen.findByRole('dialog', { name: 'Default map centre' });
-    fireEvent.click(within(sheet).getByRole('button', { name: 'Save as Default' }));
+    sheet = await screen.findByRole('dialog', { name: 'Default map center' });
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Save as default' }));
     await waitFor(() => expect(centreWrites(log)).toHaveLength(1));
     expect(centreWrites(log)[0]).toEqual({ defaultMapCenterLat: '37.98', defaultMapCenterLon: '23.73', defaultMapCenterZoom: '11' });
   });
 
-  it('after Clear, Save as Default writes the view the map shows (6.4 I2)', async () => {
+  it('after Clear, Save as default writes the view the map shows (6.4 I2)', async () => {
     const maps = captureMaps();
     const { log } = renderServer(PATH);
     fireEvent.click(await screen.findByRole('button', { name: 'Pick on map' }));
-    let sheet = await screen.findByRole('dialog', { name: 'Default map centre' });
+    let sheet = await screen.findByRole('dialog', { name: 'Default map center' });
     maps.at(-1)!.setView([10, 20], 5, { animate: false });
     fireEvent.click(within(sheet).getByRole('button', { name: 'Clear' }));
     expect(await screen.findByText(/No default center configured/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Pick on map' }));
-    sheet = await screen.findByRole('dialog', { name: 'Default map centre' });
-    fireEvent.click(within(sheet).getByRole('button', { name: 'Save as Default' }));
+    sheet = await screen.findByRole('dialog', { name: 'Default map center' });
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Save as default' }));
     await waitFor(() => expect(centreWrites(log)).toHaveLength(2));
     // Today's picker opens an unset centre on the world view (20, 0, zoom 2).
     expect(centreWrites(log)[1]).toEqual({ defaultMapCenterLat: '20', defaultMapCenterLon: '0', defaultMapCenterZoom: '2' });
@@ -239,7 +239,7 @@ describe('13-05 / 13-22 map & tiles', () => {
     for (const item of screen.getAllByRole('menuitem')) expect(item).toBeDisabled();
     for (const item of screen.getAllByRole('menuitemcheckbox')) expect(item).toBeDisabled();
     fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
-    expect(screen.getByRole('button', { name: /Upload Overlay/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Upload overlay/ })).toBeDisabled();
     // The map styles.
     expect(screen.getByRole('button', { name: /Upload Style/i })).toBeDisabled();
     expect(screen.getByLabelText('Style URL', { exact: false })).toBeDisabled();

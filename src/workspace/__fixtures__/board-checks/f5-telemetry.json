@@ -1,7 +1,7 @@
 {
   "must": [
     "Ask the node",
-    "Organise",
+    "Organize",
     "Data",
     "Battery Level",
     "Voltage",
