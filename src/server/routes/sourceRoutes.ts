@@ -1284,6 +1284,24 @@ router.post('/', requirePermission('sources', 'write'), async (req: Request, res
       }
     }
 
+    // Same guard for a MeshCore TCP companion: a second source on one radio
+    // would hold two connections to it, and a Save retried after a slow first
+    // attempt must not add the device again.
+    if (type === 'meshcore' && config.transport === 'tcp' && config.tcpHost) {
+      const port = config.tcpPort ?? null;
+      const existing = await databaseService.sources.getAllSources();
+      const duplicate = existing.find((s) => {
+        if (s.type !== 'meshcore') return false;
+        const cfg = s.config as { transport?: unknown; tcpHost?: unknown; tcpPort?: unknown };
+        return cfg?.transport === 'tcp' && cfg.tcpHost === config.tcpHost && (cfg.tcpPort ?? null) === port;
+      });
+      if (duplicate) {
+        return res.status(409).json({
+          error: `A source already exists with host ${config.tcpHost}:${port ?? ''} ("${duplicate.name}")`,
+        });
+      }
+    }
+
     // Same guard as host:port above, for the analyzer feed (#5040). Two sources
     // on the same brokerUrl+region would ingest every packet twice, and the
     // per-observer dedup is scoped per source, so nothing downstream would
@@ -1349,7 +1367,12 @@ router.post('/', requirePermission('sources', 'write'), async (req: Request, res
       try {
         const mcConfig = meshcoreConfigFromSource(source);
         if (mcConfig) {
-          await ensureMeshCoreManagerStarted(source, mcConfig);
+          // Not awaited: connecting and syncing a radio can take tens of
+          // seconds, and the source is saved already. The client reads the
+          // connection state after the save (the Add device flow's result).
+          ensureMeshCoreManagerStarted(source, mcConfig).catch((err) => {
+            logger.warn(`Could not start MeshCore manager for new source ${source.id}:`, err);
+          });
         } else {
           logger.warn(`MeshCore source ${source.id} created with incomplete config`);
         }
