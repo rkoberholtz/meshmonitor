@@ -49,8 +49,16 @@ export interface ChannelCollisionRow {
  * Channel shown on a row of the "All Channels" view (#5361). The server names
  * every row; the fallback covers a slot with no name on any source.
  */
+/**
+ * A channel's name for a label that draws its own "#": a MeshCore hashtag
+ * channel's name already starts with one ("#athens"), and would show "##".
+ */
+export function bareChannelName(name: string): string {
+  return name.replace(/^#+/, '');
+}
+
 export function channelTag(msg: { channel: number; channelName?: string }): string {
-  return msg.channelName || `Channel ${msg.channel}`;
+  return msg.channelName ? bareChannelName(msg.channelName) : `Channel ${msg.channel}`;
 }
 
 const PAGE_SIZE = 100;

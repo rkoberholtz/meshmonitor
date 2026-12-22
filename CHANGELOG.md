@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Workspace: routine actions no longer carry a "Sends…" line. It stays on flood sends, repeating or timed sends, saves that send one message per changed field, and dangerous remote commands.
 
 ### Fixed
+- A MeshCore hashtag channel (its name starts with "#", such as "#athens") no longer shows as "##athens" on Overview › Messages (channel list, message tags, channel picker and subtitle), Classic's Unified Messages, and automation step summaries. These labels draw their own "#"; they now leave out the name's.
 - Workspace: a device you are not on now counts everything unread, not only its direct messages. A Meshtastic device adds its channel messages (muted channels and, where you hide them, MQTT messages left out; a reply counts once), from `/api/messages/unread-by-source?includeChannels=true`, which applies each source's own channel grants and mutes, as `/unread-counts?sourceId=` does. A MeshCore device, which the server never counted, adds its unread channels, DMs and rooms, counted in the page from its own read markers; for each MeshCore device this re-reads its channel counts, room stats and DM list every 15 s while you are signed in with unread badges on.
 - Two dialogs or sheets open at once no longer leave the page's scroll locked after both close (or unlock it while one is still open). Sheets, Classic dialogs and the traceroute explorer share one lock that releases with the last of them.
 

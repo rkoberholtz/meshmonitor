@@ -62,6 +62,7 @@ import MessageExportDialog from '../components/MessageExportDialog/MessageExport
 import WorkspaceBanner from '../components/WorkspaceBanner/WorkspaceBanner';
 import { usePublicInstanceView } from '../hooks/usePublicInstanceView';
 import {
+  bareChannelName,
   channelTag,
   formatDateDivider,
   useUnifiedFeedScroll,
@@ -376,7 +377,7 @@ export default function UnifiedMessagesPage() {
             {selectedChannel === ALL_CHANNELS_PARAM
               ? t('unified.messages.subtitle_all_channels')
               : selectedChannel
-                ? t('unified.messages.subtitle_channel', { channel: selectedChannel })
+                ? t('unified.messages.subtitle_channel', { channel: bareChannelName(selectedChannel) })
                 : t('unified.messages.subtitle_none')}
           </p>
         </div>
@@ -401,7 +402,7 @@ export default function UnifiedMessagesPage() {
             )}
             {channels.map((c) => (
               <option key={c.name} value={c.name}>
-                {t('unified.messages.channel_option', { name: c.name, count: c.sources.length })}
+                {t('unified.messages.channel_option', { name: bareChannelName(c.name), count: c.sources.length })}
               </option>
             ))}
           </select>
@@ -541,7 +542,7 @@ export default function UnifiedMessagesPage() {
                 <div className="unified-modal__text">{statsFor.text || t('unified.no_text')}</div>
                 <div className="unified-modal__meta">
                   {t('unified.messages.modal.request_id')}: <code>{statsFor.requestId ?? '—'}</code> · {t('unified.messages.modal.channel')}:{' '}
-                  <code>#{statsFor.channelName || statsFor.channel}</code>
+                  <code>#{statsFor.channelName ? bareChannelName(statsFor.channelName) : statsFor.channel}</code>
                 </div>
               </div>
 

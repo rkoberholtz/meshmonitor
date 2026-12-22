@@ -35,6 +35,7 @@ import { hopDisplay } from '../../pages/unifiedHops';
 import { senderLabel, shortSenderLabel } from '../../pages/unifiedSenderLabels';
 import { writeStoredUnifiedChannel } from '../../pages/unifiedChannelPreference';
 import {
+  bareChannelName,
   channelTag,
   formatDateDivider,
   useUnifiedFeedScroll,
@@ -258,7 +259,7 @@ export default function OverviewMessages() {
   const subtitle = allChannels
     ? t('unified.messages.subtitle_all_channels')
     : selectedChannel
-      ? t('unified.messages.subtitle_channel', { channel: selectedChannel })
+      ? t('unified.messages.subtitle_channel', { channel: bareChannelName(selectedChannel) })
       : t('unified.messages.subtitle_none');
   const sourceSelect = (
     <select
@@ -393,7 +394,7 @@ export default function OverviewMessages() {
             {channels.length > 0 && <option value={ALL_CHANNELS_PARAM}>{t('unified.messages.all_channels')}</option>}
             {channels.map((c) => (
               <option key={c.name} value={c.name}>
-                {t('unified.messages.channel_option', { name: c.name, count: c.sources.length })}
+                {t('unified.messages.channel_option', { name: bareChannelName(c.name), count: c.sources.length })}
               </option>
             ))}
           </select>
@@ -454,7 +455,7 @@ export default function OverviewMessages() {
               onClick={() => choose(c.name)}
             >
               <span className={styles.channelName}>
-                #{c.name}
+                #{bareChannelName(c.name)}
                 {collided.has(c.name.trim().toLowerCase()) && <UiIcon name="alert" size={14} />}
               </span>
               <span className={styles.channelTags}>
