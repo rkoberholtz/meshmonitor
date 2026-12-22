@@ -72,6 +72,7 @@ Most of it is in the **Workspace** layout (You › Layout). [See every differenc
 - A device's Channels opens the channel you last used, instead of the Classic page.
 - On phones, warnings and the traceroute picker no longer run over or off their cards.
 - With two dialogs or sheets open at once, closing them no longer leaves the page unable to scroll until the app is restarted.
+- Adding a MeshCore TCP device saves at once instead of waiting for the radio to connect, so a slow radio no longer leaves the Add device screen up, and pressing Save again no longer adds the device twice.
 - [The changelog](CHANGELOG.md) lists every change.
 
 ### Before and after

@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Workspace: routine actions no longer carry a "Sends…" line. It stays on flood sends, repeating or timed sends, saves that send one message per changed field, and dangerous remote commands.
 
 ### Fixed
+- Adding a MeshCore TCP device no longer waits for the radio to connect and sync before the save answers. A slow radio could outlast a proxy or the browser, so the Add device flow showed an error for a device that was saved, and pressing Save again added it again. A second MeshCore TCP device on the same host and port is now refused (409), as a Meshtastic TCP device already is.
 - Workspace: a device you are not on now counts everything unread, not only its direct messages. A Meshtastic device adds its channel messages (muted channels and, where you hide them, MQTT messages left out; a reply counts once), from `/api/messages/unread-by-source?includeChannels=true`, which applies each source's own channel grants and mutes, as `/unread-counts?sourceId=` does. A MeshCore device, which the server never counted, adds its unread channels, DMs and rooms, counted in the page from its own read markers; for each MeshCore device this re-reads its channel counts, room stats and DM list every 15 s while you are signed in with unread badges on.
 - Two dialogs or sheets open at once no longer leave the page's scroll locked after both close (or unlock it while one is still open). Sheets, Classic dialogs and the traceroute explorer share one lock that releases with the last of them.
 
